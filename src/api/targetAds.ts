@@ -66,6 +66,14 @@ export interface Campaign {
   funnelKey: string | null;
   funnelOutcome: FunnelOutcome | null;
   funnelNote: string | null;
+  /** The dates the ads ran when the funnel was judged; set together with an outcome. */
+  funnelFrom: string | null;
+  funnelTo: string | null;
+  /** The figures for funnelFrom..funnelTo only; null without that period. */
+  funnelTotals: Metrics | null;
+  /** First and last day with stats, to suggest the funnel's period; null without stats. */
+  firstStatDate: string | null;
+  lastStatDate: string | null;
 }
 
 export interface CampaignList {
@@ -86,6 +94,8 @@ export interface CampaignPayload {
   funnelKey: string | null;
   funnelOutcome: FunnelOutcome | null;
   funnelNote: string | null;
+  funnelFrom: string | null;
+  funnelTo: string | null;
 }
 
 export interface StatRow {

@@ -42,6 +42,8 @@ function emptyForm() {
     funnelKey: "",
     funnelOutcome: "" as FunnelOutcome | "",
     funnelNote: "",
+    funnelFrom: "",
+    funnelTo: "",
   };
 }
 
@@ -91,6 +93,8 @@ export function CampaignDrawer({
             funnelKey: campaign.funnelKey ?? "",
             funnelOutcome: (campaign.funnelOutcome ?? "") as FunnelOutcome | "",
             funnelNote: campaign.funnelNote ?? "",
+            funnelFrom: campaign.funnelFrom ?? "",
+            funnelTo: campaign.funnelTo ?? "",
           }
         : emptyForm(),
     );
@@ -104,9 +108,30 @@ export function CampaignDrawer({
     );
   }, [open, campaign, defaultClientId, clients]);
 
+  // Whether the period on screen is the one suggested from the days with stats.
+  const suggestedFromStats =
+    campaign?.firstStatDate != null &&
+    form.funnelFrom === campaign.firstStatDate &&
+    form.funnelTo === campaign.lastStatDate;
+
+  /**
+   * A verdict comes with the dates the ads ran. The first time one is picked the
+   * period is filled in from the days with stats (or the campaign's own dates),
+   * and the member can change it.
+   */
+  function pickOutcome(outcome: FunnelOutcome | "") {
+    setForm((current) => {
+      if (outcome === "" || current.funnelFrom !== "") return { ...current, funnelOutcome: outcome };
+      const from = campaign?.firstStatDate ?? current.startDate;
+      const to = campaign?.lastStatDate ?? (current.endDate !== "" ? current.endDate : toIsoDate(new Date()));
+      return { ...current, funnelOutcome: outcome, funnelFrom: from, funnelTo: to < from ? from : to };
+    });
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
+    const judged = form.funnelKey !== "" && form.funnelOutcome !== "";
     try {
       await onSubmit({
         clientId: form.clientId,
@@ -119,6 +144,8 @@ export function CampaignDrawer({
         funnelKey: form.funnelKey === "" ? null : form.funnelKey,
         funnelOutcome: form.funnelKey === "" || form.funnelOutcome === "" ? null : form.funnelOutcome,
         funnelNote: form.funnelKey === "" || form.funnelNote.trim() === "" ? null : form.funnelNote.trim(),
+        funnelFrom: judged && form.funnelFrom !== "" ? form.funnelFrom : null,
+        funnelTo: judged && form.funnelTo !== "" ? form.funnelTo : null,
       });
     } catch (err) {
       setError(apiErrorMessage(err, t));
@@ -255,7 +282,7 @@ export function CampaignDrawer({
                   <span>{t.campaignDrawer.fields.funnelOutcome}</span>
                   <select
                     value={form.funnelOutcome}
-                    onChange={(event) => setForm({ ...form, funnelOutcome: event.target.value as FunnelOutcome | "" })}
+                    onChange={(event) => pickOutcome(event.target.value as FunnelOutcome | "")}
                   >
                     <option value="">{t.campaignDrawer.outcomeNotYet}</option>
                     {FUNNEL_OUTCOME_ORDER.map((outcome) => (
@@ -265,6 +292,32 @@ export function CampaignDrawer({
                     ))}
                   </select>
                 </label>
+                {form.funnelOutcome !== "" && (
+                  <>
+                    <div className={styles.row}>
+                      <label className={styles.field}>
+                        <span>{t.campaignDrawer.fields.funnelFrom}</span>
+                        <input
+                          type="date"
+                          value={form.funnelFrom}
+                          onChange={(event) => setForm({ ...form, funnelFrom: event.target.value })}
+                          required
+                        />
+                      </label>
+                      <label className={styles.field}>
+                        <span>{t.campaignDrawer.fields.funnelTo}</span>
+                        <input
+                          type="date"
+                          value={form.funnelTo}
+                          min={form.funnelFrom}
+                          onChange={(event) => setForm({ ...form, funnelTo: event.target.value })}
+                          required
+                        />
+                      </label>
+                    </div>
+                    {suggestedFromStats && <p className={styles.hint}>{t.campaignDrawer.funnelPeriodHint}</p>}
+                  </>
+                )}
                 <label className={styles.field}>
                   <span>{t.campaignDrawer.fields.funnelNote}</span>
                   <textarea

@@ -195,6 +195,7 @@ export const en: Dictionary = {
     unsupportedFileType: "This file type is not supported.",
     invalidCampaignStat: "Clicks and reach cannot exceed impressions.",
     invalidCampaignPeriod: "Invalid period: the start must not be after the end (at most 366 days).",
+    invalidFunnelPeriod: "Add the dates the ads ran: a funnel verdict means little without its period.",
   },
   richTextEditor: {
     toolbarLabel: "Note formatting",
@@ -322,6 +323,7 @@ export const en: Dictionary = {
       mediumOrLarge: "medium or large",
     },
     usedTemplate: "In campaigns: {count} · worked: {worked}",
+    historyTemplate: "{campaign}, {client} · {period} · {outcome}",
   },
   metrics: {
     spend: "Spend",
@@ -363,6 +365,8 @@ export const en: Dictionary = {
     deleteConfirmMessageTemplate:
       "The campaign “{name}” will be deleted with all its statistics. Creatives stay, but are unlinked from it.",
     funnelLabel: "Funnel:",
+    funnelPeriodTemplate: "{from} — {to} · {days}",
+    funnelDays: { one: "{count} day", few: "{count} days", many: "{count} days", other: "{count} days" },
   },
   campaignDrawer: {
     createTitle: "New campaign",
@@ -379,7 +383,10 @@ export const en: Dictionary = {
       funnel: "Funnel",
       funnelOutcome: "How it went",
       funnelNote: "Funnel note",
+      funnelFrom: "Ads ran from",
+      funnelTo: "to",
     },
+    funnelPeriodHint: "Filled in from the days with stats. Change it if your verdict is about another period.",
     noFunnel: "No funnel",
     outcomeNotYet: "Too early to say",
     funnelNotePlaceholder: "What worked or not: creative, audience, offer…",

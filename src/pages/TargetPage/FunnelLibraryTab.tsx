@@ -6,11 +6,15 @@ import { usePageFab } from "../../templates/AppShell/PageFabContext";
 import { usePageHeader } from "../../templates/AppShell/PageHeaderContext";
 import { pluralForm } from "../../utils/plural";
 import styles from "./FunnelLibrary.module.css";
+import { funnelPeriodText } from "./funnelPeriod";
 import { useCampaigns } from "./useTargetAds";
+import type { Campaign } from "../../api/targetAds";
 
 interface Usage {
   count: number;
   worked: number;
+  /** The campaigns that ran it, newest verdict first. */
+  history: Campaign[];
 }
 
 /**
@@ -31,10 +35,14 @@ export function FunnelLibraryTab() {
     const byKey = new Map<string, Usage>();
     for (const campaign of data?.campaigns ?? []) {
       if (!campaign.funnelKey) continue;
-      const entry = byKey.get(campaign.funnelKey) ?? { count: 0, worked: 0 };
+      const entry = byKey.get(campaign.funnelKey) ?? { count: 0, worked: 0, history: [] };
       entry.count += 1;
       if (campaign.funnelOutcome === "WORKED") entry.worked += 1;
+      entry.history.push(campaign);
       byKey.set(campaign.funnelKey, entry);
+    }
+    for (const entry of byKey.values()) {
+      entry.history.sort((a, b) => (b.funnelTo ?? "").localeCompare(a.funnelTo ?? ""));
     }
     return byKey;
   }, [data]);
@@ -123,9 +131,26 @@ function FunnelCard({ funnel, usage }: { funnel: Funnel; usage: Usage | undefine
         </div>
       </dl>
       {usage && (
-        <p className={styles.usage}>
-          {interpolate(t.funnelLibrary.usedTemplate, { count: usage.count, worked: usage.worked })}
-        </p>
+        <div className={styles.history}>
+          <p className={styles.usage}>
+            {interpolate(t.funnelLibrary.usedTemplate, { count: usage.count, worked: usage.worked })}
+          </p>
+          <ul>
+            {usage.history.map((campaign) => (
+              <li key={campaign.id}>
+                {interpolate(t.funnelLibrary.historyTemplate, {
+                  campaign: campaign.name,
+                  client: campaign.clientName,
+                  period:
+                    campaign.funnelFrom && campaign.funnelTo
+                      ? funnelPeriodText(campaign.funnelFrom, campaign.funnelTo, t, locale)
+                      : "—",
+                  outcome: campaign.funnelOutcome ? t.funnelOutcome[campaign.funnelOutcome] : t.campaignDrawer.outcomeNotYet,
+                })}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </li>
   );

@@ -14,6 +14,7 @@ const LOCALIZED_CODES: Record<string, keyof Dictionary["apiError"]> = {
   UNSUPPORTED_FILE_TYPE: "unsupportedFileType",
   INVALID_CAMPAIGN_STAT: "invalidCampaignStat",
   INVALID_CAMPAIGN_PERIOD: "invalidCampaignPeriod",
+  INVALID_FUNNEL_PERIOD: "invalidFunnelPeriod",
 };
 
 /**

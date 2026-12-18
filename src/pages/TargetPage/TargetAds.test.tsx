@@ -21,6 +21,7 @@ import { AnalyticsTab } from "./AnalyticsTab";
 import { CampaignsTab } from "./CampaignsTab";
 import { CreativesTab } from "./CreativesTab";
 import { FunnelLibraryTab } from "./FunnelLibraryTab";
+import { daysInPeriod } from "./funnelPeriod";
 import { FUNNEL_NICHES, findFunnel } from "../../data/funnelLibrary";
 
 vi.mock("../../api/targetAds", async (importOriginal) => ({
@@ -78,6 +79,11 @@ function campaign(overrides: Partial<Campaign> = {}): Campaign {
     funnelKey: null,
     funnelOutcome: null,
     funnelNote: null,
+    funnelFrom: null,
+    funnelTo: null,
+    funnelTotals: null,
+    firstStatDate: null,
+    lastStatDate: null,
     totals: metrics(),
     statDays: 5,
     ...overrides,
@@ -293,7 +299,7 @@ describe("Funnels", () => {
       selectedClientId: null,
       clients: CLIENTS,
       campaigns: [
-        campaign({ id: "a", funnelKey: "hotel.direct-booking", funnelOutcome: "WORKED" }),
+        campaign({ id: "a", funnelKey: "hotel.direct-booking", funnelOutcome: "WORKED", funnelFrom: "2026-11-01", funnelTo: "2026-11-30" }),
         campaign({ id: "b", funnelKey: "hotel.direct-booking", funnelOutcome: "FAILED" }),
       ],
     });
@@ -304,6 +310,7 @@ describe("Funnels", () => {
     expect(card.querySelectorAll("ol > li").length).toBe(7); // 4 blocks, 3 arrows
     expect(card).toHaveTextContent(uk.funnelLibrary.budgetLabels.fromMedium);
     await waitFor(() => expect(card).toHaveTextContent("У кампаніях: 2 · спрацювала: 1"));
+    expect(card).toHaveTextContent("30 днів · Спрацювала");
 
     fireEvent.click(screen.getByRole("button", { name: /Усі ніші/ }));
     expect(screen.getByRole("button", { name: /Готелі/ })).toBeInTheDocument();
@@ -313,13 +320,24 @@ describe("Funnels", () => {
     getCampaignsMock.mockResolvedValue({
       selectedClientId: null,
       clients: CLIENTS,
-      campaigns: [campaign({ funnelKey: "hotel.direct-booking", funnelOutcome: "PARTLY" })],
+      campaigns: [
+        campaign({
+          funnelKey: "hotel.direct-booking",
+          funnelOutcome: "PARTLY",
+          funnelFrom: "2026-11-01",
+          funnelTo: "2026-11-30",
+          funnelTotals: metrics({ spend: 18000, revenue: 126000, roas: 7, sales: 36, costPerSale: 500 }),
+        }),
+      ],
     });
     renderTab(<CampaignsTab />);
 
     const card = (await screen.findByText("Осінній розпродаж")).closest("li")!;
     expect(card).toHaveTextContent("Воронка: Пряме бронювання на сайті");
     expect(card).toHaveTextContent(uk.funnelOutcome.PARTLY);
+    // The verdict comes with the dates the ads ran and the figures for those dates alone.
+    expect(card).toHaveTextContent("30 днів");
+    expect(card).toHaveTextContent("на кожну гривню реклами 7,00 грн");
   });
 
   it("finds every funnel by its key, and keys never repeat", () => {
@@ -329,5 +347,13 @@ describe("Funnels", () => {
     const keys = FUNNEL_NICHES.flatMap((niche) => niche.funnels.map((funnel) => funnel.key));
     expect(new Set(keys).size).toBe(keys.length);
     for (const key of keys) expect(key).toMatch(/^[a-z0-9.-]{1,64}$/);
+  });
+});
+
+describe("funnel period", () => {
+  it("counts both ends of the period", () => {
+    expect(daysInPeriod("2026-11-01", "2026-11-30")).toBe(30);
+    expect(daysInPeriod("2026-11-01", "2026-11-01")).toBe(1);
+    expect(daysInPeriod("2025-12-01", "2026-11-30")).toBe(365);
   });
 });

@@ -195,6 +195,7 @@ export const uk: Dictionary = {
     unsupportedFileType: "Такий тип файлу не підтримується.",
     invalidCampaignStat: "Кліки й охоплення не можуть перевищувати покази.",
     invalidCampaignPeriod: "Некоректний період: початок має бути не пізніше за кінець (до 366 днів).",
+    invalidFunnelPeriod: "Вкажи, з якого по яке крутилась реклама: без періоду висновок про воронку не зрозумілий.",
   },
   richTextEditor: {
     toolbarLabel: "Форматування нотатки",
@@ -322,6 +323,7 @@ export const uk: Dictionary = {
       mediumOrLarge: "середній або великий",
     },
     usedTemplate: "У кампаніях: {count} · спрацювала: {worked}",
+    historyTemplate: "{campaign}, {client} · {period} · {outcome}",
   },
   metrics: {
     spend: "Витрати",
@@ -363,6 +365,8 @@ export const uk: Dictionary = {
     deleteConfirmMessageTemplate:
       "Кампанію «{name}» буде видалено разом зі всією її статистикою. Креативи залишаться, але відв'яжуться від кампанії.",
     funnelLabel: "Воронка:",
+    funnelPeriodTemplate: "{from} — {to} · {days}",
+    funnelDays: { one: "{count} день", few: "{count} дні", many: "{count} днів", other: "{count} дня" },
   },
   campaignDrawer: {
     createTitle: "Нова кампанія",
@@ -379,7 +383,10 @@ export const uk: Dictionary = {
       funnel: "Воронка",
       funnelOutcome: "Як спрацювала",
       funnelNote: "Нотатка до воронки",
+      funnelFrom: "Реклама крутилась з",
+      funnelTo: "по",
     },
+    funnelPeriodHint: "Підставила дні, за які є статистика. Виправ, якщо висновок про інший період.",
     noFunnel: "Без воронки",
     outcomeNotYet: "Ще рано казати",
     funnelNotePlaceholder: "Що спрацювало чи ні: креатив, аудиторія, оффер…",

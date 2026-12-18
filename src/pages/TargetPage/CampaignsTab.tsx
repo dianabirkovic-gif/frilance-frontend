@@ -10,7 +10,8 @@ import { CampaignStatsDrawer } from "../../organisms/CampaignStatsDrawer/Campaig
 import { ConfirmationDialog } from "../../organisms/ConfirmationDialog/ConfirmationDialog";
 import { usePageFab } from "../../templates/AppShell/PageFabContext";
 import { usePageHeader } from "../../templates/AppShell/PageHeaderContext";
-import { formatCount, formatPercent, formatUnitMoney } from "../../utils/adMetrics";
+import { formatCount, formatPercent, formatUnitMoney, paybackSentence } from "../../utils/adMetrics";
+import { funnelPeriodText } from "./funnelPeriod";
 import { formatMoney } from "../../utils/money";
 import { ClientFilter } from "./ClientFilter";
 import styles from "./TargetPage.module.css";
@@ -229,12 +230,28 @@ function FunnelLine({ campaign }: { campaign: Campaign }) {
       : campaign.funnelOutcome === "FAILED"
         ? styles.outcomeFailed
         : styles.outcomePartly;
+  const totals = campaign.funnelTotals;
   return (
-    <div className={styles.funnelLine}>
-      <span>
-        {t.campaignsTab.funnelLabel} {found.funnel.title[locale]}
-      </span>
-      {campaign.funnelOutcome && <span className={`${styles.outcome} ${tone}`}>{t.funnelOutcome[campaign.funnelOutcome]}</span>}
+    <div className={styles.funnelBox}>
+      <div className={styles.funnelLine}>
+        <span>
+          {t.campaignsTab.funnelLabel} {found.funnel.title[locale]}
+        </span>
+        {campaign.funnelOutcome && (
+          <span className={`${styles.outcome} ${tone}`}>{t.funnelOutcome[campaign.funnelOutcome]}</span>
+        )}
+      </div>
+      {campaign.funnelOutcome && campaign.funnelFrom && campaign.funnelTo && (
+        <p className={styles.note}>{funnelPeriodText(campaign.funnelFrom, campaign.funnelTo, t, locale)}</p>
+      )}
+      {totals && (
+        <p className={styles.note}>
+          {t.metrics.spend} {formatMoney(totals.spend)} · {t.metrics.sales} {formatCount(totals.sales)}
+          {totals.costPerSale !== null && <> · {t.metrics.costPerSale} {formatUnitMoney(totals.costPerSale)}</>}
+          <br />
+          {paybackSentence(totals, t.metrics, formatMoney)}
+        </p>
+      )}
     </div>
   );
 }

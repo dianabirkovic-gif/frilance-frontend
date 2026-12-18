@@ -231,6 +231,7 @@ export interface Dictionary {
     unsupportedFileType: string;
     invalidCampaignStat: string;
     invalidCampaignPeriod: string;
+    invalidFunnelPeriod: string;
   };
   /** The post note's formatting toolbar (#24) — icon buttons, so every one needs a name. */
   richTextEditor: {
@@ -321,6 +322,7 @@ export interface Dictionary {
     measure: string;
     budgetLabels: Record<FunnelBudget, string>;
     usedTemplate: string;
+    historyTemplate: string;
   };
   /** Advertising figures — used by the campaigns, their stats form and the analysis. */
   metrics: {
@@ -363,6 +365,9 @@ export interface Dictionary {
     deleteConfirmTitle: string;
     deleteConfirmMessageTemplate: string;
     funnelLabel: string;
+    /** "1 лис. 2026 — 30 лис. 2026 · 30 днів" */
+    funnelPeriodTemplate: string;
+    funnelDays: PluralForms;
   };
   campaignDrawer: {
     createTitle: string;
@@ -379,7 +384,10 @@ export interface Dictionary {
       funnel: string;
       funnelOutcome: string;
       funnelNote: string;
+      funnelFrom: string;
+      funnelTo: string;
     };
+    funnelPeriodHint: string;
     noFunnel: string;
     outcomeNotYet: string;
     funnelNotePlaceholder: string;
