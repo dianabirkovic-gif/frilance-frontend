@@ -288,6 +288,7 @@ export const uk: Dictionary = {
     campaigns: "Кампанії",
     analytics: "Аналітика",
     creatives: "Креативи",
+    funnels: "Воронки",
   },
   campaignPlatform: {
     META: "Meta (Facebook / Instagram)",
@@ -299,6 +300,28 @@ export const uk: Dictionary = {
     ACTIVE: "Активна",
     PAUSED: "На паузі",
     FINISHED: "Завершена",
+  },
+  funnelOutcome: {
+    WORKED: "Спрацювала",
+    PARTLY: "Частково",
+    FAILED: "Не спрацювала",
+  },
+  funnelLibrary: {
+    subtitle: "Бібліотека воронок по нішах",
+    intro: "Перевірені схеми реклами для різних ніш. Відкрий нішу, обери воронку й познач її в кампанії, а потім відміть, чи спрацювала.",
+    funnelCount: { one: "{count} воронка", few: "{count} воронки", many: "{count} воронок", other: "{count} воронки" },
+    back: "Усі ніші",
+    when: "Коли брати",
+    budget: "Бюджет",
+    measure: "Що міряти",
+    budgetLabels: {
+      small: "невеликий, до 10 000 ₴ на місяць",
+      fromSmall: "від невеликого",
+      medium: "середній, 10–50 тис. ₴",
+      fromMedium: "від середнього",
+      mediumOrLarge: "середній або великий",
+    },
+    usedTemplate: "У кампаніях: {count} · спрацювала: {worked}",
   },
   metrics: {
     spend: "Витрати",
@@ -339,6 +362,7 @@ export const uk: Dictionary = {
     deleteConfirmTitle: "Видалити кампанію?",
     deleteConfirmMessageTemplate:
       "Кампанію «{name}» буде видалено разом зі всією її статистикою. Креативи залишаться, але відв'яжуться від кампанії.",
+    funnelLabel: "Воронка:",
   },
   campaignDrawer: {
     createTitle: "Нова кампанія",
@@ -352,7 +376,13 @@ export const uk: Dictionary = {
       startDate: "Початок",
       endDate: "Завершення",
       budget: "Бюджет, ₴",
+      funnel: "Воронка",
+      funnelOutcome: "Як спрацювала",
+      funnelNote: "Нотатка до воронки",
     },
+    noFunnel: "Без воронки",
+    outcomeNotYet: "Ще рано казати",
+    funnelNotePlaceholder: "Що спрацювало чи ні: креатив, аудиторія, оффер…",
     noClients: "Немає клієнтів, для яких можна додати кампанію",
     completedClientOptionTemplate: "{name} (завершено)",
     submitIdle: "Зберегти",

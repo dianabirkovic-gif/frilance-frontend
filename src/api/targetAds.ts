@@ -9,6 +9,10 @@ export type CampaignPlatform = (typeof CAMPAIGN_PLATFORM_ORDER)[number];
 export const CAMPAIGN_STATUS_ORDER = ["ACTIVE", "PAUSED", "FINISHED"] as const;
 export type CampaignStatus = (typeof CAMPAIGN_STATUS_ORDER)[number];
 
+/** Mirrors the backend's `FunnelOutcome`: «спрацювала», «частково», «не спрацювала». */
+export const FUNNEL_OUTCOME_ORDER = ["WORKED", "PARTLY", "FAILED"] as const;
+export type FunnelOutcome = (typeof FUNNEL_OUTCOME_ORDER)[number];
+
 /** Mirrors the backend's `CreativeKind`. */
 export type CreativeKind = "IMAGE" | "VIDEO";
 
@@ -58,6 +62,10 @@ export interface Campaign {
   /** Over every day entered so far. */
   totals: Metrics;
   statDays: number;
+  /** A funnel from the library (`data/funnelLibrary`), by its key; null when none was picked. */
+  funnelKey: string | null;
+  funnelOutcome: FunnelOutcome | null;
+  funnelNote: string | null;
 }
 
 export interface CampaignList {
@@ -75,6 +83,9 @@ export interface CampaignPayload {
   startDate: string;
   endDate: string | null;
   budget: number | null;
+  funnelKey: string | null;
+  funnelOutcome: FunnelOutcome | null;
+  funnelNote: string | null;
 }
 
 export interface StatRow {

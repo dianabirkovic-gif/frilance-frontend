@@ -20,6 +20,8 @@ import { PageHeaderProvider } from "../../templates/AppShell/PageHeaderContext";
 import { AnalyticsTab } from "./AnalyticsTab";
 import { CampaignsTab } from "./CampaignsTab";
 import { CreativesTab } from "./CreativesTab";
+import { FunnelLibraryTab } from "./FunnelLibraryTab";
+import { FUNNEL_NICHES, findFunnel } from "../../data/funnelLibrary";
 
 vi.mock("../../api/targetAds", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../api/targetAds")>()),
@@ -73,6 +75,9 @@ function campaign(overrides: Partial<Campaign> = {}): Campaign {
     startDate: "2026-10-01",
     endDate: null,
     budget: 5000,
+    funnelKey: null,
+    funnelOutcome: null,
+    funnelNote: null,
     totals: metrics(),
     statDays: 5,
     ...overrides,
@@ -279,5 +284,50 @@ describe("CreativesTab", () => {
     renderTab(<CreativesTab />);
 
     expect(await screen.findByText(uk.creativesTab.empty)).toBeInTheDocument();
+  });
+});
+
+describe("Funnels", () => {
+  it("draws a niche's funnels as blocks, with how many campaigns used each and how many worked", async () => {
+    getCampaignsMock.mockResolvedValue({
+      selectedClientId: null,
+      clients: CLIENTS,
+      campaigns: [
+        campaign({ id: "a", funnelKey: "hotel.direct-booking", funnelOutcome: "WORKED" }),
+        campaign({ id: "b", funnelKey: "hotel.direct-booking", funnelOutcome: "FAILED" }),
+      ],
+    });
+    renderTab(<FunnelLibraryTab />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Готелі/ }));
+    const card = screen.getByText("Пряме бронювання на сайті").closest("li")!;
+    expect(card.querySelectorAll("ol > li").length).toBe(7); // 4 blocks, 3 arrows
+    expect(card).toHaveTextContent(uk.funnelLibrary.budgetLabels.fromMedium);
+    await waitFor(() => expect(card).toHaveTextContent("У кампаніях: 2 · спрацювала: 1"));
+
+    fireEvent.click(screen.getByRole("button", { name: /Усі ніші/ }));
+    expect(screen.getByRole("button", { name: /Готелі/ })).toBeInTheDocument();
+  });
+
+  it("shows a campaign's funnel and how it went on its card", async () => {
+    getCampaignsMock.mockResolvedValue({
+      selectedClientId: null,
+      clients: CLIENTS,
+      campaigns: [campaign({ funnelKey: "hotel.direct-booking", funnelOutcome: "PARTLY" })],
+    });
+    renderTab(<CampaignsTab />);
+
+    const card = (await screen.findByText("Осінній розпродаж")).closest("li")!;
+    expect(card).toHaveTextContent("Воронка: Пряме бронювання на сайті");
+    expect(card).toHaveTextContent(uk.funnelOutcome.PARTLY);
+  });
+
+  it("finds every funnel by its key, and keys never repeat", () => {
+    expect(findFunnel("hotel.direct-booking")?.niche.key).toBe("hotel");
+    expect(findFunnel("nope")).toBeUndefined();
+    expect(findFunnel(null)).toBeUndefined();
+    const keys = FUNNEL_NICHES.flatMap((niche) => niche.funnels.map((funnel) => funnel.key));
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const key of keys) expect(key).toMatch(/^[a-z0-9.-]{1,64}$/);
   });
 });

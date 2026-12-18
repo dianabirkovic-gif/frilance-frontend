@@ -4,6 +4,7 @@ import { PlusIcon } from "../../atoms/icons/icons";
 import { useAuth } from "../../hooks/useAuth";
 import { interpolate } from "../../i18n/interpolate";
 import { useLocale } from "../../i18n/useLocale";
+import { findFunnel } from "../../data/funnelLibrary";
 import { CampaignDrawer } from "../../organisms/CampaignDrawer/CampaignDrawer";
 import { CampaignStatsDrawer } from "../../organisms/CampaignStatsDrawer/CampaignStatsDrawer";
 import { ConfirmationDialog } from "../../organisms/ConfirmationDialog/ConfirmationDialog";
@@ -134,6 +135,8 @@ export function CampaignsTab() {
               )}
             </div>
 
+            <FunnelLine campaign={campaign} />
+
             {campaign.statDays === 0 ? (
               <p className={styles.note}>{t.campaignsTab.noStats}</p>
             ) : (
@@ -211,6 +214,27 @@ function Metric({ label, value }: { label: string; value: string }) {
     <div className={styles.metric}>
       <span className={styles.metricLabel}>{label}</span>
       <span className={styles.metricValue}>{value}</span>
+    </div>
+  );
+}
+
+/** «Воронка: Пряме бронювання на сайті · спрацювала». Nothing when no funnel was picked. */
+function FunnelLine({ campaign }: { campaign: Campaign }) {
+  const { t, locale } = useLocale();
+  const found = findFunnel(campaign.funnelKey);
+  if (!found) return null;
+  const tone =
+    campaign.funnelOutcome === "WORKED"
+      ? styles.outcomeWorked
+      : campaign.funnelOutcome === "FAILED"
+        ? styles.outcomeFailed
+        : styles.outcomePartly;
+  return (
+    <div className={styles.funnelLine}>
+      <span>
+        {t.campaignsTab.funnelLabel} {found.funnel.title[locale]}
+      </span>
+      {campaign.funnelOutcome && <span className={`${styles.outcome} ${tone}`}>{t.funnelOutcome[campaign.funnelOutcome]}</span>}
     </div>
   );
 }

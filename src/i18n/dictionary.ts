@@ -3,7 +3,8 @@ import type { ClientStage, ClientStatus } from "../api/clients";
 import type { PostStatus, PostType } from "../api/contentPlan";
 import type { EventTag } from "../api/dashboard";
 import type { TargetTaskKind, TargetTaskStatus } from "../api/target";
-import type { CampaignPlatform, CampaignStatus, CreativeKind } from "../api/targetAds";
+import type { CampaignPlatform, CampaignStatus, CreativeKind, FunnelOutcome } from "../api/targetAds";
+import type { FunnelBudget } from "../data/funnelLibrary";
 import type { FinanceEntryType, PaymentMethod, PaymentStatus } from "../api/finance";
 import type { TeamMemberStatus } from "../api/team";
 import type { SubscriptionPlan } from "../api/billing";
@@ -303,9 +304,24 @@ export interface Dictionary {
     campaigns: string;
     analytics: string;
     creatives: string;
+    funnels: string;
   };
   campaignPlatform: Record<CampaignPlatform, string>;
   campaignStatus: Record<CampaignStatus, string>;
+  /** How a campaign's funnel went, as the team marks it. */
+  funnelOutcome: Record<FunnelOutcome, string>;
+  /** The funnel library tab: niche cards, then each funnel drawn as blocks. */
+  funnelLibrary: {
+    subtitle: string;
+    intro: string;
+    funnelCount: PluralForms;
+    back: string;
+    when: string;
+    budget: string;
+    measure: string;
+    budgetLabels: Record<FunnelBudget, string>;
+    usedTemplate: string;
+  };
   /** Advertising figures — used by the campaigns, their stats form and the analysis. */
   metrics: {
     spend: string;
@@ -346,6 +362,7 @@ export interface Dictionary {
     delete: string;
     deleteConfirmTitle: string;
     deleteConfirmMessageTemplate: string;
+    funnelLabel: string;
   };
   campaignDrawer: {
     createTitle: string;
@@ -359,7 +376,13 @@ export interface Dictionary {
       startDate: string;
       endDate: string;
       budget: string;
+      funnel: string;
+      funnelOutcome: string;
+      funnelNote: string;
     };
+    noFunnel: string;
+    outcomeNotYet: string;
+    funnelNotePlaceholder: string;
     noClients: string;
     completedClientOptionTemplate: string;
     submitIdle: string;

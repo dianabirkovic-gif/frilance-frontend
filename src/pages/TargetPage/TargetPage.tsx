@@ -3,10 +3,11 @@ import { useLocale } from "../../i18n/useLocale";
 import { AnalyticsTab } from "./AnalyticsTab";
 import { CampaignsTab } from "./CampaignsTab";
 import { CreativesTab } from "./CreativesTab";
+import { FunnelLibraryTab } from "./FunnelLibraryTab";
 import styles from "./TargetPage.module.css";
 import { TargetTasksTab } from "./TargetTasksTab";
 
-const TABS = ["tasks", "campaigns", "analytics", "creatives"] as const;
+const TABS = ["tasks", "campaigns", "funnels", "analytics", "creatives"] as const;
 type TargetTab = (typeof TABS)[number];
 
 /**
@@ -38,6 +39,7 @@ export function TargetPage() {
       {tab === "tasks" && <TargetTasksTab />}
       {tab === "campaigns" && <CampaignsTab />}
       {tab === "analytics" && <AnalyticsTab />}
+      {tab === "funnels" && <FunnelLibraryTab />}
       {tab === "creatives" && <CreativesTab />}
     </div>
   );

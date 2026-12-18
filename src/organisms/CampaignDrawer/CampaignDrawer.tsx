@@ -3,11 +3,14 @@ import type { TargetClient } from "../../api/target";
 import {
   CAMPAIGN_PLATFORM_ORDER,
   CAMPAIGN_STATUS_ORDER,
+  FUNNEL_OUTCOME_ORDER,
   type Campaign,
   type CampaignPayload,
   type CampaignPlatform,
   type CampaignStatus,
+  type FunnelOutcome,
 } from "../../api/targetAds";
+import { FUNNEL_NICHES } from "../../data/funnelLibrary";
 import { CloseIcon } from "../../atoms/icons/icons";
 import { apiErrorMessage } from "../../i18n/apiErrorMessage";
 import { interpolate } from "../../i18n/interpolate";
@@ -36,6 +39,9 @@ function emptyForm() {
     startDate: toIsoDate(new Date()),
     endDate: "",
     budget: "",
+    funnelKey: "",
+    funnelOutcome: "" as FunnelOutcome | "",
+    funnelNote: "",
   };
 }
 
@@ -56,7 +62,7 @@ export function CampaignDrawer({
   onSubmit,
   onClose,
 }: CampaignDrawerProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState<string | null>(null);
 
@@ -82,6 +88,9 @@ export function CampaignDrawer({
             startDate: campaign.startDate,
             endDate: campaign.endDate ?? "",
             budget: campaign.budget === null ? "" : String(campaign.budget),
+            funnelKey: campaign.funnelKey ?? "",
+            funnelOutcome: (campaign.funnelOutcome ?? "") as FunnelOutcome | "",
+            funnelNote: campaign.funnelNote ?? "",
           }
         : emptyForm(),
     );
@@ -107,6 +116,9 @@ export function CampaignDrawer({
         startDate: form.startDate,
         endDate: form.endDate === "" ? null : form.endDate,
         budget: form.budget.trim() === "" ? null : Number(form.budget),
+        funnelKey: form.funnelKey === "" ? null : form.funnelKey,
+        funnelOutcome: form.funnelKey === "" || form.funnelOutcome === "" ? null : form.funnelOutcome,
+        funnelNote: form.funnelKey === "" || form.funnelNote.trim() === "" ? null : form.funnelNote.trim(),
       });
     } catch (err) {
       setError(apiErrorMessage(err, t));
@@ -220,6 +232,51 @@ export function CampaignDrawer({
                 onChange={(event) => setForm({ ...form, budget: event.target.value })}
               />
             </label>
+
+            <label className={styles.field}>
+              <span>{t.campaignDrawer.fields.funnel}</span>
+              <select value={form.funnelKey} onChange={(event) => setForm({ ...form, funnelKey: event.target.value })}>
+                <option value="">{t.campaignDrawer.noFunnel}</option>
+                {FUNNEL_NICHES.map((niche) => (
+                  <optgroup key={niche.key} label={niche.title[locale]}>
+                    {niche.funnels.map((funnel) => (
+                      <option key={funnel.key} value={funnel.key}>
+                        {funnel.title[locale]}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+
+            {form.funnelKey !== "" && (
+              <>
+                <label className={styles.field}>
+                  <span>{t.campaignDrawer.fields.funnelOutcome}</span>
+                  <select
+                    value={form.funnelOutcome}
+                    onChange={(event) => setForm({ ...form, funnelOutcome: event.target.value as FunnelOutcome | "" })}
+                  >
+                    <option value="">{t.campaignDrawer.outcomeNotYet}</option>
+                    {FUNNEL_OUTCOME_ORDER.map((outcome) => (
+                      <option key={outcome} value={outcome}>
+                        {t.funnelOutcome[outcome]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className={styles.field}>
+                  <span>{t.campaignDrawer.fields.funnelNote}</span>
+                  <textarea
+                    rows={2}
+                    maxLength={500}
+                    value={form.funnelNote}
+                    placeholder={t.campaignDrawer.funnelNotePlaceholder}
+                    onChange={(event) => setForm({ ...form, funnelNote: event.target.value })}
+                  />
+                </label>
+              </>
+            )}
 
             {error && <div className={styles.error}>{error}</div>}
           </div>

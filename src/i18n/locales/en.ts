@@ -288,6 +288,7 @@ export const en: Dictionary = {
     campaigns: "Campaigns",
     analytics: "Analytics",
     creatives: "Creatives",
+    funnels: "Funnels",
   },
   campaignPlatform: {
     META: "Meta (Facebook / Instagram)",
@@ -299,6 +300,28 @@ export const en: Dictionary = {
     ACTIVE: "Active",
     PAUSED: "Paused",
     FINISHED: "Finished",
+  },
+  funnelOutcome: {
+    WORKED: "Worked",
+    PARTLY: "Partly",
+    FAILED: "Didn't work",
+  },
+  funnelLibrary: {
+    subtitle: "Funnel library by niche",
+    intro: "Proven ad funnels for different niches. Open a niche, pick a funnel for a campaign, then mark whether it worked.",
+    funnelCount: { one: "{count} funnel", few: "{count} funnels", many: "{count} funnels", other: "{count} funnels" },
+    back: "All niches",
+    when: "When to use",
+    budget: "Budget",
+    measure: "What to measure",
+    budgetLabels: {
+      small: "small, up to ₴10,000 a month",
+      fromSmall: "from small",
+      medium: "medium, ₴10–50k",
+      fromMedium: "from medium",
+      mediumOrLarge: "medium or large",
+    },
+    usedTemplate: "In campaigns: {count} · worked: {worked}",
   },
   metrics: {
     spend: "Spend",
@@ -339,6 +362,7 @@ export const en: Dictionary = {
     deleteConfirmTitle: "Delete campaign?",
     deleteConfirmMessageTemplate:
       "The campaign “{name}” will be deleted with all its statistics. Creatives stay, but are unlinked from it.",
+    funnelLabel: "Funnel:",
   },
   campaignDrawer: {
     createTitle: "New campaign",
@@ -352,7 +376,13 @@ export const en: Dictionary = {
       startDate: "Start",
       endDate: "End",
       budget: "Budget, ₴",
+      funnel: "Funnel",
+      funnelOutcome: "How it went",
+      funnelNote: "Funnel note",
     },
+    noFunnel: "No funnel",
+    outcomeNotYet: "Too early to say",
+    funnelNotePlaceholder: "What worked or not: creative, audience, offer…",
     noClients: "No clients a campaign can be added for",
     completedClientOptionTemplate: "{name} (completed)",
     submitIdle: "Save",
