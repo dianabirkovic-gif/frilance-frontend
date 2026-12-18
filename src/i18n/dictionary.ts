@@ -320,6 +320,14 @@ export interface Dictionary {
     cpm: string;
     roas: string;
     reachNote: string;
+    sales: string;
+    costPerSale: string;
+    leadToSale: string;
+    profit: string;
+    /** "Вклали {spend}, повернули {revenue}: на кожну гривню реклами {perHryvnia} грн." */
+    paybackTemplate: string;
+    paybackLossTemplate: string;
+    paybackMissing: string;
   };
   campaignsTab: {
     subtitleTemplate: string;
@@ -382,8 +390,31 @@ export interface Dictionary {
     deleteRow: string;
     deleteRowConfirm: string;
     editRow: string;
+    resultsTitle: string;
+    resultsHint: string;
+    resultFields: { from: string; to: string; sales: string; revenue: string };
+    saveResult: string;
+    resultsEmpty: string;
+    periodColumn: string;
+    deleteResultConfirm: string;
+    importSales: string;
   };
   /** «Імпорт CSV» in the campaign statistics drawer: fill many days from an ad cabinet's export. */
+  salesImport: {
+    title: string;
+    hint: string;
+    fileLabel: string;
+    fileTooLarge: string;
+    fileUnreadable: string;
+    noTable: string;
+    fields: { date: string; amount: string; count: string };
+    eachRowIsASale: string;
+    noRows: string;
+    summaryTemplate: string;
+    problemsTemplate: string;
+    doneTemplate: string;
+    submit: string;
+  };
   statsImport: {
     button: string;
     title: string;

@@ -42,3 +42,27 @@ export function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+
+interface PaybackText {
+  paybackTemplate: string;
+  paybackLossTemplate: string;
+  paybackMissing: string;
+}
+
+/**
+ * Payback in plain words: "Вклали ₴10 000, повернули ₴35 000: на кожну гривню
+ * реклами 3,50 грн." Without revenue or spend there is nothing to say, and the
+ * sentence says what to add instead of guessing that the ads did not pay off.
+ */
+export function paybackSentence(
+  metrics: { spend: number; revenue: number; roas: number | null },
+  text: PaybackText,
+  money: (value: number) => string,
+): string {
+  if (metrics.roas === null || metrics.revenue <= 0) return text.paybackMissing;
+  const template = metrics.roas < 1 ? text.paybackLossTemplate : text.paybackTemplate;
+  return template
+    .replace("{spend}", money(metrics.spend))
+    .replace("{revenue}", money(metrics.revenue))
+    .replace("{perHryvnia}", RATIO.format(metrics.roas));
+}

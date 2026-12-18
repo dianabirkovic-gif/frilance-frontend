@@ -1,12 +1,19 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import type { StatRow } from "../../api/targetAds";
+import type { ResultRow, StatRow } from "../../api/targetAds";
 import { CloseIcon } from "../../atoms/icons/icons";
 import { apiErrorMessage } from "../../i18n/apiErrorMessage";
 import { useLocale } from "../../i18n/useLocale";
-import { useCampaignStats, useDeleteCampaignStat, useSaveCampaignStat } from "../../pages/TargetPage/useTargetAds";
+import {
+  useCampaignStats,
+  useCreateCampaignResult,
+  useDeleteCampaignResult,
+  useDeleteCampaignStat,
+  useSaveCampaignStat,
+} from "../../pages/TargetPage/useTargetAds";
+import { SalesImportDialog } from "../SalesImportDialog/SalesImportDialog";
 import { StatsImportDialog } from "../StatsImportDialog/StatsImportDialog";
 import { toIsoDate } from "../../utils/calendarDays";
-import { formatCount, formatPercent, formatRoas, formatUnitMoney } from "../../utils/adMetrics";
+import { formatCount, formatPercent, formatRoas, formatUnitMoney, paybackSentence } from "../../utils/adMetrics";
 import { formatMoney } from "../../utils/money";
 import styles from "./CampaignStatsDrawer.module.css";
 
@@ -15,6 +22,10 @@ interface CampaignStatsDrawerProps {
   campaignId: string | null;
   canEdit: boolean;
   onClose: () => void;
+}
+
+function emptyResult(date: string) {
+  return { periodFrom: date, periodTo: date, sales: "", revenue: "" };
 }
 
 function emptyForm(date: string) {
@@ -37,6 +48,11 @@ export function CampaignStatsDrawer({ campaignId, canEdit, onClose }: CampaignSt
   const [form, setForm] = useState(() => emptyForm(toIsoDate(new Date())));
   const [error, setError] = useState<string | null>(null);
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const [isSalesImportOpen, setIsSalesImportOpen] = useState(false);
+  const [resultForm, setResultForm] = useState(() => emptyResult(toIsoDate(new Date())));
+  const [resultError, setResultError] = useState<string | null>(null);
+  const createResult = useCreateCampaignResult();
+  const removeResult = useDeleteCampaignResult();
   const existingDates = useMemo(() => new Set(data?.rows.map((row) => row.date) ?? []), [data]);
 
   // A fresh form for every campaign opened — never the previous campaign's half-typed day.
@@ -44,6 +60,8 @@ export function CampaignStatsDrawer({ campaignId, canEdit, onClose }: CampaignSt
     if (open) {
       setForm(emptyForm(toIsoDate(new Date())));
       setError(null);
+      setResultForm(emptyResult(toIsoDate(new Date())));
+      setResultError(null);
     }
   }, [campaignId, open]);
 
@@ -97,6 +115,40 @@ export function CampaignStatsDrawer({ campaignId, canEdit, onClose }: CampaignSt
     }
   }
 
+  async function handleResultSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (!campaignId) return;
+    setResultError(null);
+    try {
+      await createResult.mutateAsync({
+        id: campaignId,
+        payload: {
+          periodFrom: resultForm.periodFrom,
+          periodTo: resultForm.periodTo,
+          sales: Number(resultForm.sales || 0),
+          revenue: Number(resultForm.revenue || 0),
+        },
+      });
+      setResultForm(emptyResult(resultForm.periodTo));
+    } catch (err) {
+      setResultError(apiErrorMessage(err, t));
+    }
+  }
+
+  async function handleResultDelete(row: ResultRow) {
+    if (!campaignId || !window.confirm(t.statsDrawer.deleteResultConfirm)) return;
+    setResultError(null);
+    try {
+      await removeResult.mutateAsync({ campaignId, resultId: row.id });
+    } catch (err) {
+      setResultError(apiErrorMessage(err, t));
+    }
+  }
+
+  const dateText = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale);
+  const periodText = (row: ResultRow) =>
+    row.periodFrom === row.periodTo ? dateText(row.periodFrom) : `${dateText(row.periodFrom)} – ${dateText(row.periodTo)}`;
+
   function numberField(key: "spend" | "impressions" | "reach" | "clicks" | "leads" | "revenue", whole: boolean) {
     return (
       <label className={styles.field}>
@@ -147,6 +199,114 @@ export function CampaignStatsDrawer({ campaignId, canEdit, onClose }: CampaignSt
               <Tile label={t.metrics.ctr} value={formatPercent(totals.ctr)} />
               <Tile label={t.metrics.cpc} value={formatUnitMoney(totals.cpc)} />
               <Tile label={t.metrics.roas} value={formatRoas(totals.roas)} />
+              <Tile label={t.metrics.sales} value={formatCount(totals.sales)} />
+              <Tile label={t.metrics.costPerSale} value={formatUnitMoney(totals.costPerSale)} />
+              <Tile label={t.metrics.leadToSale} value={formatPercent(totals.leadToSale)} />
+            </div>
+          )}
+          {totals && (
+            <p className={styles.payback} role="status">
+              {paybackSentence(totals, t.metrics, formatMoney)}
+            </p>
+          )}
+
+          {data && (
+            <div>
+              <div className={styles.formHeader}>
+                <div className={styles.sectionTitle}>{t.statsDrawer.resultsTitle}</div>
+                {canEdit && (
+                  <button type="button" className={styles.linkBtn} onClick={() => setIsSalesImportOpen(true)}>
+                    {t.statsDrawer.importSales}
+                  </button>
+                )}
+              </div>
+              {canEdit && (
+                <form className={styles.form} onSubmit={handleResultSubmit}>
+                  <p className={styles.hint}>{t.statsDrawer.resultsHint}</p>
+                  <div className={styles.grid}>
+                    <label className={styles.field}>
+                      <span>{t.statsDrawer.resultFields.from}</span>
+                      <input
+                        type="date"
+                        value={resultForm.periodFrom}
+                        onChange={(event) => setResultForm({ ...resultForm, periodFrom: event.target.value })}
+                        required
+                      />
+                    </label>
+                    <label className={styles.field}>
+                      <span>{t.statsDrawer.resultFields.to}</span>
+                      <input
+                        type="date"
+                        value={resultForm.periodTo}
+                        min={resultForm.periodFrom}
+                        onChange={(event) => setResultForm({ ...resultForm, periodTo: event.target.value })}
+                        required
+                      />
+                    </label>
+                    <label className={styles.field}>
+                      <span>{t.statsDrawer.resultFields.sales}</span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        inputMode="numeric"
+                        value={resultForm.sales}
+                        onChange={(event) => setResultForm({ ...resultForm, sales: event.target.value })}
+                        required
+                      />
+                    </label>
+                    <label className={styles.field}>
+                      <span>{t.statsDrawer.resultFields.revenue}</span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        inputMode="decimal"
+                        value={resultForm.revenue}
+                        onChange={(event) => setResultForm({ ...resultForm, revenue: event.target.value })}
+                        required
+                      />
+                    </label>
+                  </div>
+                  {resultError && <div className={styles.error}>{resultError}</div>}
+                  <button type="submit" className={styles.submit} disabled={createResult.isPending}>
+                    {createResult.isPending ? t.statsDrawer.saving : t.statsDrawer.saveResult}
+                  </button>
+                </form>
+              )}
+              {!canEdit && resultError && <div className={styles.error}>{resultError}</div>}
+              {data.results.length === 0 ? (
+                <p className={styles.state}>{t.statsDrawer.resultsEmpty}</p>
+              ) : (
+                <div className={styles.tableWrap}>
+                  <table className={styles.table}>
+                    <thead>
+                      <tr>
+                        <th>{t.statsDrawer.periodColumn}</th>
+                        <th>{t.metrics.sales}</th>
+                        <th>{t.metrics.revenue}</th>
+                        {canEdit && <th />}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.results.map((row) => (
+                        <tr key={row.id}>
+                          <td>{periodText(row)}</td>
+                          <td>{formatCount(row.sales)}</td>
+                          <td>{formatMoney(row.revenue)}</td>
+                          {canEdit && (
+                            <td className={styles.rowActions}>
+                              <button type="button" className={styles.linkBtn} onClick={() => handleResultDelete(row)}>
+                                {t.statsDrawer.deleteRow}
+                              </button>
+                            </td>
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
 
@@ -245,6 +405,14 @@ export function CampaignStatsDrawer({ campaignId, canEdit, onClose }: CampaignSt
           campaignName={data.campaign.name}
           existingDates={existingDates}
           onClose={() => setIsImportOpen(false)}
+        />
+      )}
+      {canEdit && data && (
+        <SalesImportDialog
+          open={isSalesImportOpen}
+          campaignId={campaignId}
+          campaignName={data.campaign.name}
+          onClose={() => setIsSalesImportOpen(false)}
         />
       )}
     </>

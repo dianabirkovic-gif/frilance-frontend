@@ -20,7 +20,7 @@ const CLIENTS = [{ id: "c1", name: "MUSE'23", archived: false }];
 
 const m: Metrics = {
   spend: 100, impressions: 1000, reach: 900, clicks: 10, leads: 2, revenue: 0,
-  ctr: 1, cpc: 10, cpl: 50, cpm: 100, roas: null,
+  ctr: 1, cpc: 10, cpl: 50, cpm: 100, roas: null, sales: 0, costPerSale: null, leadToSale: null, profit: null,
 };
 
 function analytics(withData: boolean): Analytics {

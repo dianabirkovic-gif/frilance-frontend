@@ -4,7 +4,7 @@ import { useLocale } from "../../i18n/useLocale";
 import { interpolate } from "../../i18n/interpolate";
 import { usePageFab } from "../../templates/AppShell/PageFabContext";
 import { usePageHeader } from "../../templates/AppShell/PageHeaderContext";
-import { formatCount, formatPercent, formatRoas, formatUnitMoney } from "../../utils/adMetrics";
+import { formatCount, formatPercent, formatRoas, formatUnitMoney, paybackSentence } from "../../utils/adMetrics";
 import { shiftDays, toIsoDate } from "../../utils/calendarDays";
 import { formatMoney } from "../../utils/money";
 import { AdReportDialog } from "../../organisms/AdReportDialog/AdReportDialog";
@@ -135,7 +135,13 @@ export function AnalyticsTab() {
                 <Card label={t.metrics.cpl} value={formatUnitMoney(data.totals.cpl)} />
                 <Card label={t.metrics.cpm} value={formatUnitMoney(data.totals.cpm)} />
                 <Card label={t.metrics.roas} value={formatRoas(data.totals.roas)} />
+                <Card label={t.metrics.sales} value={formatCount(data.totals.sales)} />
+                <Card label={t.metrics.costPerSale} value={formatUnitMoney(data.totals.costPerSale)} />
+                <Card label={t.metrics.leadToSale} value={formatPercent(data.totals.leadToSale)} />
               </div>
+              <p className={styles.payback} role="status">
+                {paybackSentence(data.totals, t.metrics, formatMoney)}
+              </p>
               <p className={styles.note}>{t.metrics.reachNote}</p>
             </section>
 
@@ -232,6 +238,8 @@ function MetricHeaders() {
       <th>{t.metrics.ctr}</th>
       <th>{t.metrics.cpc}</th>
       <th>{t.metrics.roas}</th>
+      <th>{t.metrics.sales}</th>
+      <th>{t.metrics.costPerSale}</th>
     </>
   );
 }
@@ -245,6 +253,8 @@ function MetricCells({ metrics, highlightCpl = false }: { metrics: Metrics; high
       <td>{formatPercent(metrics.ctr)}</td>
       <td>{formatUnitMoney(metrics.cpc)}</td>
       <td>{formatRoas(metrics.roas)}</td>
+      <td>{formatCount(metrics.sales)}</td>
+      <td>{formatUnitMoney(metrics.costPerSale)}</td>
     </>
   );
 }

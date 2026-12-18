@@ -4,19 +4,23 @@ import {
   campaignStatsQueryKey,
   campaignsQueryKey,
   createCampaign,
+  createCampaignResult,
   creativesQueryKey,
   deleteCampaign,
+  deleteCampaignResult,
   deleteCampaignStat,
   deleteCreative,
   getAnalytics,
   getCampaignStats,
   getCampaigns,
   getCreatives,
+  importCampaignResults,
   importCampaignStats,
   saveCampaignStat,
   updateCampaign,
   uploadCreative,
   type CampaignPayload,
+  type ResultPayload,
   type StatPayload,
 } from "../../api/targetAds";
 
@@ -103,4 +107,18 @@ export function useUploadCreative() {
 
 export function useDeleteCreative() {
   return useAdsMutation((id: string) => deleteCreative(id));
+}
+
+export function useCreateCampaignResult() {
+  return useAdsMutation(({ id, payload }: { id: string; payload: ResultPayload }) => createCampaignResult(id, payload));
+}
+
+export function useImportCampaignResults() {
+  return useAdsMutation(({ id, rows }: { id: string; rows: ResultPayload[] }) => importCampaignResults(id, rows));
+}
+
+export function useDeleteCampaignResult() {
+  return useAdsMutation(({ campaignId, resultId }: { campaignId: string; resultId: string }) =>
+    deleteCampaignResult(campaignId, resultId),
+  );
 }

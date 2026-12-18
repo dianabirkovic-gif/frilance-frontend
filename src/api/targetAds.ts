@@ -33,6 +33,14 @@ export interface Metrics {
   cpm: number | null;
   /** Revenue per unit of spend; null without revenue and spend. */
   roas: number | null;
+  /** Sales the client reported for periods in range. */
+  sales: number;
+  /** Spend per sale; null without sales. */
+  costPerSale: number | null;
+  /** Sales per 100 leads, %; null without leads or sales. */
+  leadToSale: number | null;
+  /** Revenue minus spend; null when no revenue is known — never a guess at "no payback". */
+  profit: number | null;
 }
 
 /** Mirrors CampaignResponse.CampaignDto. */
@@ -75,9 +83,27 @@ export interface StatRow {
   metrics: Metrics;
 }
 
+/** Mirrors CampaignResponse.ResultRowDto: sales and revenue over a period (a day, a week, a month). */
+export interface ResultRow {
+  id: string;
+  periodFrom: string;
+  periodTo: string;
+  sales: number;
+  revenue: number;
+}
+
 export interface CampaignStats {
   campaign: Campaign;
   rows: StatRow[];
+  results: ResultRow[];
+}
+
+/** Mirrors CampaignRequests.CampaignResultRequest. Both dates inclusive; one day is from = to. */
+export interface ResultPayload {
+  periodFrom: string;
+  periodTo: string;
+  sales: number;
+  revenue: number;
 }
 
 /** Mirrors CampaignRequests.CampaignStatRequest. Saving a date that has a row replaces it. */
@@ -189,6 +215,23 @@ export function importCampaignStats(id: string, rows: StatPayload[]): Promise<St
 
 export function deleteCampaignStat(campaignId: string, statId: string): Promise<void> {
   return apiRequest<void>(`/target/campaigns/${campaignId}/stats/${statId}`, { method: "DELETE" });
+}
+
+export function createCampaignResult(id: string, payload: ResultPayload): Promise<ResultRow> {
+  return apiRequest<ResultRow>(`/target/campaigns/${id}/results`, { method: "POST", body: payload });
+}
+
+export function updateCampaignResult(id: string, resultId: string, payload: ResultPayload): Promise<ResultRow> {
+  return apiRequest<ResultRow>(`/target/campaigns/${id}/results/${resultId}`, { method: "PUT", body: payload });
+}
+
+/** A sales file (a shop's or CRM's export): many periods, all or nothing; the same period is replaced. */
+export function importCampaignResults(id: string, rows: ResultPayload[]): Promise<StatImportResult> {
+  return apiRequest<StatImportResult>(`/target/campaigns/${id}/results/bulk`, { method: "PUT", body: { rows } });
+}
+
+export function deleteCampaignResult(campaignId: string, resultId: string): Promise<void> {
+  return apiRequest<void>(`/target/campaigns/${campaignId}/results/${resultId}`, { method: "DELETE" });
 }
 
 export function getAnalytics(clientId: string | null, from: string, to: string): Promise<Analytics> {

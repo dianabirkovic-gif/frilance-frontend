@@ -16,6 +16,10 @@ function metrics(overrides: Partial<Metrics> = {}): Metrics {
     cpl: 50,
     cpm: 20,
     roas: null,
+    sales: 0,
+    costPerSale: null,
+    leadToSale: null,
+    profit: null,
     ...overrides,
   };
 }

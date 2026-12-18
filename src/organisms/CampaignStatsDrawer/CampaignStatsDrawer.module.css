@@ -264,3 +264,15 @@
 .formHeader .sectionTitle {
   margin-bottom: 0;
 }
+
+/* "Вклали X, повернули Y" — the one sentence a client reads first. */
+.payback {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-1);
+  background: var(--brand-50, var(--ink-800));
+  border: 1px solid var(--brand-400, var(--line));
+  border-radius: var(--r-md);
+  padding: var(--sp-2) var(--sp-3);
+}
