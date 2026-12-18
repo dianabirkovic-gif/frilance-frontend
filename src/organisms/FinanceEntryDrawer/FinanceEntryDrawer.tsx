@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
-  FINANCE_ENTRY_TYPE_ORDER,
+  entryTypesFor,
   PAYMENT_METHOD_ORDER,
   PAYMENT_STATUS_ORDER,
   type FinanceClient,
@@ -21,6 +21,8 @@ interface FinanceEntryDrawerProps {
   open: boolean;
   /** The operation being edited, or null when creating a new one. */
   entry: FinanceEntry | null;
+  /** The signed-in user's role: a freelancer is not offered «Виплата команді». */
+  role?: string;
   clients: FinanceClient[];
   /** Active team members a payout can be addressed to. */
   members: FinanceMember[];
@@ -64,6 +66,7 @@ export function FinanceEntryDrawer({
   onMarkPaid,
   onDelete,
   onClose,
+  role,
 }: FinanceEntryDrawerProps) {
   const { t } = useLocale();
   const [form, setForm] = useState({
@@ -83,8 +86,8 @@ export function FinanceEntryDrawer({
   const [error, setError] = useState<string | null>(null);
 
   const typeOptions = useMemo(
-    () => FINANCE_ENTRY_TYPE_ORDER.map((value) => ({ value, label: t.financeEntryType[value] })),
-    [t],
+    () => entryTypesFor(role, entry?.type).map((value) => ({ value, label: t.financeEntryType[value] })),
+    [t, role, entry?.type],
   );
   const methodOptions = useMemo(
     () => PAYMENT_METHOD_ORDER.map((value) => ({ value, label: t.paymentMethod[value] })),

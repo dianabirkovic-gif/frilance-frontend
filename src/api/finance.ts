@@ -10,6 +10,17 @@ export const FINANCE_ENTRY_TYPE_ORDER = ["INCOME", "EXPENSE", "PAYOUT", "TAX"] a
 export type FinanceEntryType = (typeof FINANCE_ENTRY_TYPE_ORDER)[number];
 
 /**
+ * The operation types a user may file. A freelancer works alone, so
+ * «Виплата команді» is not offered to them (the backend refuses it too).
+ * `keep` is the type of an operation being edited: an existing payout keeps
+ * its own type in the picker so it stays editable.
+ */
+export function entryTypesFor(role: string | undefined, keep?: FinanceEntryType): FinanceEntryType[] {
+  if (role !== "FREELANCER") return [...FINANCE_ENTRY_TYPE_ORDER];
+  return FINANCE_ENTRY_TYPE_ORDER.filter((type) => type !== "PAYOUT" || type === keep);
+}
+
+/**
  * The two stored payment states — the drawer's stepper offers exactly these.
  *
  * «Прострочено», the third status DESIGN_SYSTEM.md 12.7 names, is not one of

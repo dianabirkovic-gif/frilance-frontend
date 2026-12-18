@@ -170,6 +170,7 @@ export function MobileTabBar({ navGroups, tabItems, trailingTabItems }: MobileTa
                   >
                     <item.icon width={17} height={17} />
                     {t.nav.items[item.labelKey]}
+                    <span className={styles.soon}>{t.sidebar.comingSoonBadge}</span>
                   </div>
                 ),
               )}

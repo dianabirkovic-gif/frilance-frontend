@@ -979,7 +979,10 @@ export interface Dictionary {
     noAccess: string;
   };
   sidebar: {
+    /** Tooltip on a nav item whose module isn't built yet: says when it comes. */
     disabledTooltip: string;
+    /** Short label beside such an item, e.g. "з січня". */
+    comingSoonBadge: string;
     /** The footer pill linking to «Тариф» during a trial, e.g. "Пробний період · 12 дн.". */
     trialPillTemplate: string;
     trialExpiredPill: string;

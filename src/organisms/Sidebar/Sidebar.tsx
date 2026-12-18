@@ -77,7 +77,7 @@ export function Sidebar({ userName, userRole, navGroups, subscription = null }: 
               >
                 <item.icon width={16} height={16} />
                 {t.nav.items[item.labelKey]}
-                <NavBadge item={item} />
+                <span className={styles.soon}>{t.sidebar.comingSoonBadge}</span>
               </div>
             ),
           )}

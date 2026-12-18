@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { FinanceEntry } from "../../api/finance";
 import { LocaleProvider } from "../../i18n/LocaleProvider";
@@ -178,6 +178,18 @@ describe("FinanceEntryDrawer", () => {
         expect.objectContaining({ type: "PAYOUT", recipientUserId: "member-1" }),
       ),
     );
+  });
+
+  it("offers a freelancer no team payout, but keeps an existing one", () => {
+    const options = () =>
+      Array.from(
+        (screen.getByLabelText(uk.financeEntryDrawer.fields.type) as HTMLSelectElement).options,
+      ).map((option) => option.value);
+    renderDrawer({ role: "FREELANCER" });
+    expect(options()).not.toContain("PAYOUT");
+    cleanup();
+    renderDrawer({ role: "FREELANCER", entry: entry({ type: "PAYOUT", direction: "OUT" }) });
+    expect(options()).toContain("PAYOUT");
   });
 
   it("never sends a recipient on a type other than a payout", async () => {

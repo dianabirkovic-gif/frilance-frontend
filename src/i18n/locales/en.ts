@@ -1017,7 +1017,8 @@ export const en: Dictionary = {
     noAccess: "No access to agency finances.",
   },
   sidebar: {
-    disabledTooltip: "This module isn't built yet",
+    disabledTooltip: "In development, available in January",
+    comingSoonBadge: "from January",
     trialPillTemplate: "Trial · {count}d left",
     trialExpiredPill: "Free trial ended",
   },

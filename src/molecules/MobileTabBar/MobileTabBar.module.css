@@ -143,3 +143,10 @@
 .moreMenuItem.disabled {
   opacity: 0.5;
 }
+
+/* "з січня" beside a module that isn't built yet. */
+.soon {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--text-3, var(--text-2));
+}

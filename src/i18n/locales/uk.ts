@@ -1018,7 +1018,8 @@ export const uk: Dictionary = {
     noAccess: "Немає доступу до фінансів агентства.",
   },
   sidebar: {
-    disabledTooltip: "Цей модуль ще не реалізовано",
+    disabledTooltip: "У розробці, буде доступно в січні",
+    comingSoonBadge: "з січня",
     trialPillTemplate: "Пробний період · {count} дн.",
     trialExpiredPill: "Пробний період закінчився",
   },

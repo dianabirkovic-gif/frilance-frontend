@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import {
-  FINANCE_ENTRY_TYPE_ORDER,
+  entryTypesFor,
   type FinanceEntry,
   type FinanceEntryType,
   type UpdateFinanceEntryPayload,
@@ -33,7 +33,8 @@ export function FinancePage() {
   const { t, locale } = useLocale();
   // READ opens the register but not its writes — the backend rejects them
   // either way (FinanceService); this just doesn't offer buttons that would 403.
-  const canEdit = useAuth().canEdit("FINANCE");
+  const { canEdit: canEditSection, user } = useAuth();
+  const canEdit = canEditSection("FINANCE");
   const today = useToday();
 
   const [month, setMonth] = useState(() => monthOf(new Date()));
@@ -71,8 +72,8 @@ export function FinancePage() {
   });
 
   const typeChips = useMemo(
-    () => FINANCE_ENTRY_TYPE_ORDER.map((value) => ({ value, label: t.financeEntryType[value] })),
-    [t],
+    () => entryTypesFor(user?.role).map((value) => ({ value, label: t.financeEntryType[value] })),
+    [t, user?.role],
   );
 
   function openEntry(entry: FinanceEntry) {
@@ -204,6 +205,7 @@ export function FinancePage() {
           unreachable form is still a form somebody can tab into. */}
       {canEdit && (
         <FinanceEntryDrawer
+          role={user?.role}
           open={isDrawerOpen}
           entry={editingEntry}
           clients={clients}

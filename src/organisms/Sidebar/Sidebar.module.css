@@ -222,3 +222,11 @@
   font-size: 11px;
   color: var(--text-3);
 }
+
+/* "з січня" beside a module that isn't built yet. */
+.soon {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: var(--text-3, var(--text-2));
+  white-space: nowrap;
+}
