@@ -22,9 +22,6 @@ export function EventLedger({ entries }: { entries: LedgerEntry[] }) {
     <Panel flush className={styles.panel}>
       <div className={styles.head}>
         <div className={styles.title}>{t.eventLedger.title}</div>
-        <a className={styles.link} href="#">
-          {t.eventLedger.link}
-        </a>
       </div>
 
       {entries.length === 0 ? (

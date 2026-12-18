@@ -43,7 +43,8 @@ interface ClientDetailDrawerProps {
    * Omitted, the tab keeps the mockup's placeholder copy.
    */
   contentTab?: ReactNode;
-  /** The «Файли» and «Нотатки» tabs, passed as elements for the same reason as `contentTab`. */
+  /** The «Фінанси», «Файли» and «Нотатки» tabs, passed as elements for the same reason as `contentTab`. */
+  financeTab?: ReactNode;
   filesTab?: ReactNode;
   notesTab?: ReactNode;
   /**
@@ -64,8 +65,8 @@ interface ClientDetailDrawerProps {
  * Right-side drawer (desktop) / bottom sheet (mobile) — one markup, two
  * behaviors via CSS media query at 900px (DESIGN_SYSTEM.md §12). The overview
  * tab is this component's own; the content tab is whatever `contentTab` was
- * given (`ClientsPage` fills it with the client's own content plan); finance and
- * files stay the mockup's empty-state copy — and FR-06's encrypted notes are
+ * given (`ClientsPage` fills it with the client's own content plan); finance, files
+ * and notes are likewise given by `ClientsPage` — and FR-06's encrypted notes are
  * explicitly out of scope, so notes never becomes more than the lock-note
  * warning.
  */
@@ -80,6 +81,7 @@ export function ClientDetailDrawer({
   canEdit,
   assignableMembers,
   contentTab,
+  financeTab,
   filesTab,
   notesTab,
   canManageClient,
@@ -117,6 +119,7 @@ export function ClientDetailDrawer({
             canEdit={canEdit}
             assignableMembers={assignableMembers}
             contentTab={contentTab}
+            financeTab={financeTab}
             filesTab={filesTab}
             notesTab={notesTab}
             canManageClient={canManageClient}
@@ -140,6 +143,7 @@ function ClientDetailContent({
   canEdit,
   assignableMembers,
   contentTab,
+  financeTab,
   filesTab,
   notesTab,
   canManageClient,
@@ -156,6 +160,7 @@ function ClientDetailContent({
   canEdit: boolean;
   assignableMembers: ClientAssignee[];
   contentTab?: ReactNode;
+  financeTab?: ReactNode;
   filesTab?: ReactNode;
   notesTab?: ReactNode;
   canManageClient: boolean;
@@ -212,12 +217,13 @@ function ClientDetailContent({
           </button>
         </div>
         <div className={styles.quickActions}>
-          <button className={`${styles.qaBtn} ${styles.primary}`} disabled title={t.clientDetailDrawer.notImplemented}>
-            {t.clientDetailDrawer.writeAction}
-          </button>
-          <button className={styles.qaBtn} disabled title={t.clientDetailDrawer.notImplemented}>
-            {t.clientDetailDrawer.invoiceAction}
-          </button>
+          {/* «Написати» opens the user's own mail app to the client's contact.
+              «Виставити рахунок» comes back with invoices (January). */}
+          {detail.contactEmail && (
+            <a className={`${styles.qaBtn} ${styles.primary}`} href={`mailto:${detail.contactEmail}`}>
+              {t.clientDetailDrawer.writeAction}
+            </a>
+          )}
           {canManageClient && (
             <button className={styles.qaBtn} onClick={onEdit}>
               {t.clientDetailDrawer.editClient}
@@ -270,11 +276,12 @@ function ClientDetailContent({
             <div className={styles.empty}>{t.clientDetailDrawer.contentEmpty}</div>
           </div>
         ))}
-      {activeTab === "finance" && (
-        <div className={styles.body}>
-          <div className={styles.empty}>{t.clientDetailDrawer.financeEmpty}</div>
-        </div>
-      )}
+      {activeTab === "finance" &&
+        (financeTab ?? (
+          <div className={styles.body}>
+            <div className={styles.empty}>{t.clientDetailDrawer.financeEmpty}</div>
+          </div>
+        ))}
       {activeTab === "files" &&
         (filesTab ?? (
           <div className={styles.body}>
@@ -450,12 +457,24 @@ function OverviewTab({
               )}
             </div>
             <div className={styles.contactActions}>
-              <button disabled title={t.clientDetailDrawer.notImplemented} aria-label={t.clientDetailDrawer.callAriaLabel}>
-                <PhoneIcon width={13} height={13} />
-              </button>
-              <button disabled title={t.clientDetailDrawer.notImplemented} aria-label={t.clientDetailDrawer.messageAriaLabel}>
-                <MessageIcon width={13} height={13} />
-              </button>
+              {detail.contactPhone && (
+                <a
+                  href={`tel:${detail.contactPhone.replace(/[^\d+]/g, "")}`}
+                  aria-label={t.clientDetailDrawer.callAriaLabel}
+                  title={t.clientDetailDrawer.callAriaLabel}
+                >
+                  <PhoneIcon width={13} height={13} />
+                </a>
+              )}
+              {detail.contactEmail && (
+                <a
+                  href={`mailto:${detail.contactEmail}`}
+                  aria-label={t.clientDetailDrawer.messageAriaLabel}
+                  title={t.clientDetailDrawer.messageAriaLabel}
+                >
+                  <MessageIcon width={13} height={13} />
+                </a>
+              )}
             </div>
           </div>
         </>

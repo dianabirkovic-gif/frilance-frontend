@@ -1,7 +1,9 @@
 import { initials } from "../../utils/initials";
-import { BellIcon, ChevronDownIcon, SearchIcon } from "../../atoms/icons/icons";
+import { LogoutIcon } from "../../atoms/icons/icons";
 import { LocaleToggleButton } from "../../atoms/LocaleToggleButton/LocaleToggleButton";
 import { ThemeToggleButton } from "../../atoms/ThemeToggleButton/ThemeToggleButton";
+import { useAuth } from "../../hooks/useAuth";
+import { useLogout } from "../../hooks/useLogout";
 import { useLocale } from "../../i18n/useLocale";
 import styles from "./MobileHeader.module.css";
 
@@ -13,6 +15,8 @@ interface MobileHeaderProps {
 
 export function MobileHeader({ title, greeting, userName }: MobileHeaderProps) {
   const { t } = useLocale();
+  const { user } = useAuth();
+  const logout = useLogout();
   return (
     <header className={styles.header}>
       <div className={styles.safeTop} />
@@ -27,21 +31,22 @@ export function MobileHeader({ title, greeting, userName }: MobileHeaderProps) {
         <div className={styles.actions}>
           <LocaleToggleButton size="mobile" />
           <ThemeToggleButton size="mobile" />
-          <button className={styles.iconBtn} aria-label={t.mobileHeader.searchAriaLabel}>
-            <SearchIcon width={16} height={16} />
-          </button>
-          <button className={styles.iconBtn} aria-label={t.mobileHeader.notificationsAriaLabel}>
-            <span className={styles.dot} />
-            <BellIcon width={16} height={16} />
+          <button
+            type="button"
+            className={styles.iconBtn}
+            aria-label={t.mobileHeader.logoutLabel}
+            title={t.mobileHeader.logoutLabel}
+            onClick={logout}
+          >
+            <LogoutIcon width={16} height={16} />
           </button>
         </div>
       </div>
       <div className={styles.wsChip}>
         <div className={styles.wsLeft}>
           <span className={styles.wsDot} />
-          {t.workspace.modeLabel}: {t.workspace.value}
+          {t.workspace.modeLabel}: {user?.role === "FREELANCER" ? t.workspace.freelancer : t.workspace.agency}
         </div>
-        <ChevronDownIcon width={14} height={14} className={styles.wsCaret} />
       </div>
     </header>
   );

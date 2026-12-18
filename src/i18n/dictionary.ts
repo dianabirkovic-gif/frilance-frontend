@@ -671,7 +671,9 @@ export interface Dictionary {
   };
   workspace: {
     modeLabel: string;
-    value: string;
+    /** What the account is: a freelancer's own or an agency (owner and the team). */
+    freelancer: string;
+    agency: string;
   };
   addClientDrawer: {
     title: string;
@@ -785,6 +787,22 @@ export interface Dictionary {
    * The client drawer's «Контент-план» tab — owned by `ClientsPage`
    * (`ClientContentPlanTab`), not by the drawer, which only gives it the slot.
    */
+  /** The client drawer's «Фінанси» tab: one month of this client's money. */
+  clientFinanceTab: {
+    loading: string;
+    loadError: string;
+    retry: string;
+    empty: string;
+    /** The member's grant on FINANCE is NONE. */
+    noAccess: string;
+    received: string;
+    awaiting: string;
+    overdue: string;
+    /** Beside an entry's type when its due date has passed unpaid. */
+    overdueMark: string;
+    previousMonth: string;
+    nextMonth: string;
+  };
   clientContentPlanTab: {
     loading: string;
     loadError: string;
@@ -843,7 +861,6 @@ export interface Dictionary {
   };
   eventLedger: {
     title: string;
-    link: string;
     empty: string;
     headers: {
       time: string;
@@ -1032,8 +1049,7 @@ export interface Dictionary {
     noAccess: string;
   };
   mobileHeader: {
-    searchAriaLabel: string;
-    notificationsAriaLabel: string;
+    logoutLabel: string;
   };
   revenueHero: {
     kickerTemplate: string;
@@ -1056,9 +1072,7 @@ export interface Dictionary {
     clientCountTemplate: string;
   };
   topbar: {
-    searchPlaceholder: string;
-    notificationsAriaLabel: string;
-    settingsAriaLabel: string;
+    logoutLabel: string;
   };
   mobileTabBar: {
     moreTab: string;

@@ -142,6 +142,7 @@
 
 .qaBtn {
   flex: 1;
+  text-decoration: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -313,7 +314,8 @@
   gap: 6px;
 }
 
-.contactActions button {
+.contactActions button,
+.contactActions a {
   width: 28px;
   height: 28px;
   border-radius: var(--r-sm);
@@ -328,7 +330,8 @@
     color var(--dur-fast) var(--ease-standard);
 }
 
-.contactActions button:hover:not(:disabled) {
+.contactActions button:hover:not(:disabled),
+.contactActions a:hover {
   background: var(--ink-700);
   color: var(--text-1);
 }

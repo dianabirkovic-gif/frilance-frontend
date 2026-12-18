@@ -4,7 +4,6 @@ import type { Role } from "../../api/auth";
 import type { SubscriptionResponse } from "../../api/billing";
 import { interpolate } from "../../i18n/interpolate";
 import { initials } from "../../utils/initials";
-import { ChevronDownIcon } from "../../atoms/icons/icons";
 import { BRAND_NAME } from "../../config/brand";
 import { type NavItem } from "../../config/navItems/navItems";
 import { useLocale } from "../../i18n/useLocale";
@@ -45,10 +44,9 @@ export function Sidebar({ userName, userRole, navGroups, subscription = null }: 
           <div className={styles.wsLabel}>{t.workspace.modeLabel}</div>
           <div className={styles.wsValue}>
             <span className={styles.wsDot} />
-            {t.workspace.value}
+            {userRole === "FREELANCER" ? t.workspace.freelancer : t.workspace.agency}
           </div>
         </div>
-        <ChevronDownIcon width={14} height={14} />
       </div>
 
       {navGroups.map((group) => (

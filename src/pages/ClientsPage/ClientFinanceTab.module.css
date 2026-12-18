@@ -1,0 +1,78 @@
+/* The three figures over the list: what came in, what is still owed, and the
+   part of that which is past its due date. */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-3);
+}
+
+.stat {
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--ink-800);
+}
+
+.stat dt {
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+
+.stat dd {
+  margin: 2px 0 0;
+  font-family: var(--f-mono);
+  font-size: 13px;
+  color: var(--text-1);
+  white-space: nowrap;
+}
+
+.danger {
+  color: var(--danger) !important;
+}
+
+.amountCol {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.amountIn,
+.amountOut {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.amountIn {
+  color: var(--success);
+}
+
+.amountOut {
+  color: var(--text-2);
+}
+
+.statusChip {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px var(--sp-2);
+  border-radius: var(--r-sm);
+  white-space: nowrap;
+}
+
+.paid {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.pending {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.late {
+  background: var(--danger-bg);
+  color: var(--danger);
+}

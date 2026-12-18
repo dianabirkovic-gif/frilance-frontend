@@ -723,7 +723,8 @@ export const en: Dictionary = {
   },
   workspace: {
     modeLabel: "Mode",
-    value: "Agency",
+    freelancer: "Freelancer",
+    agency: "Agency",
   },
   addClientDrawer: {
     title: "New client",
@@ -835,6 +836,19 @@ export const en: Dictionary = {
   cooperationTimeline: {
     completedOverride: "Completed",
   },
+  clientFinanceTab: {
+    loading: "Loading the client’s finances...",
+    loadError: "Couldn’t load the client’s finances.",
+    retry: "Try again",
+    empty: "No operations with this client this month.",
+    noAccess: "No access to finances.",
+    received: "Received",
+    awaiting: "Expected",
+    overdue: "Overdue",
+    overdueMark: "overdue",
+    previousMonth: "Previous month",
+    nextMonth: "Next month",
+  },
   clientContentPlanTab: {
     loading: "Loading the content plan...",
     loadError: "Couldn't load this client's content plan.",
@@ -882,7 +896,6 @@ export const en: Dictionary = {
   },
   eventLedger: {
     title: "Event ledger",
-    link: "Full log →",
     empty: "No events yet.",
     headers: {
       time: "Time",
@@ -1071,8 +1084,7 @@ export const en: Dictionary = {
     noAccess: "No access to agency finances.",
   },
   mobileHeader: {
-    searchAriaLabel: "Search",
-    notificationsAriaLabel: "Notifications",
+    logoutLabel: "Sign out",
   },
   revenueHero: {
     kickerTemplate: "Agency revenue · {month}",
@@ -1096,9 +1108,7 @@ export const en: Dictionary = {
     clientCountTemplate: "{count} cl.",
   },
   topbar: {
-    searchPlaceholder: "Search clients, tasks...",
-    notificationsAriaLabel: "Notifications",
-    settingsAriaLabel: "Settings",
+    logoutLabel: "Sign out",
   },
   mobileTabBar: {
     moreTab: "More",

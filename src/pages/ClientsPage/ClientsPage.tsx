@@ -14,6 +14,7 @@ import { usePageFab } from "../../templates/AppShell/PageFabContext";
 import { usePageHeader } from "../../templates/AppShell/PageHeaderContext";
 import { ClientContentPlanTab } from "./ClientContentPlanTab";
 import { ClientFilesTab } from "./ClientFilesTab";
+import { ClientFinanceTab } from "./ClientFinanceTab";
 import { ClientNotesTab } from "./ClientNotesTab";
 import styles from "./ClientsPage.module.css";
 import { useArchiveClient } from "./useArchiveClient";
@@ -257,6 +258,7 @@ export function ClientsPage() {
            while its «Контент-план» tab is selected, so opening a client — which
            always lands on Огляд — costs the content plan no request. */
         contentTab={selectedClientId ? <ClientContentPlanTab clientId={selectedClientId} /> : undefined}
+        financeTab={selectedClientId ? <ClientFinanceTab clientId={selectedClientId} /> : undefined}
         filesTab={selectedClientId ? <ClientFilesTab clientId={selectedClientId} /> : undefined}
         notesTab={selectedClientId ? <ClientNotesTab clientId={selectedClientId} /> : undefined}
         canManageClient={canManageClient}

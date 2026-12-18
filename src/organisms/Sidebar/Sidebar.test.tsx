@@ -8,13 +8,16 @@ import { interpolate } from "../../i18n/interpolate";
 import { uk } from "../../i18n/locales/uk";
 import { Sidebar } from "./Sidebar";
 
-function renderSidebar(subscription: Pick<SubscriptionResponse, "status" | "daysLeft"> | null) {
+function renderSidebar(
+  subscription: Pick<SubscriptionResponse, "status" | "daysLeft"> | null,
+  userRole: "OWNER" | "FREELANCER" = "OWNER",
+) {
   return render(
     <LocaleProvider>
       <MemoryRouter>
         <Sidebar
           userName="Діана"
-          userRole="OWNER"
+          userRole={userRole}
           navGroups={visibleNavGroups(() => true, true, false)}
           subscription={subscription}
         />
@@ -24,6 +27,16 @@ function renderSidebar(subscription: Pick<SubscriptionResponse, "status" | "days
 }
 
 describe("Sidebar", () => {
+  it("names a freelancer's account as a freelancer's and an owner's as an agency", () => {
+    const { unmount } = renderSidebar(null, "FREELANCER");
+    // Once as the mode, once as the role under the name.
+    expect(screen.getAllByText(uk.workspace.freelancer)).toHaveLength(2);
+    expect(screen.queryByText(uk.workspace.agency)).not.toBeInTheDocument();
+    unmount();
+    renderSidebar(null, "OWNER");
+    expect(screen.getByText(uk.workspace.agency)).toBeInTheDocument();
+  });
+
   it("links the plan page for everyone", () => {
     renderSidebar(null);
     expect(screen.getByRole("link", { name: uk.nav.items.plan })).toHaveAttribute("href", "/plan");

@@ -1,6 +1,7 @@
-import { BellIcon, SearchIcon, SettingsIcon } from "../../atoms/icons/icons";
+import { LogoutIcon } from "../../atoms/icons/icons";
 import { LocaleToggleButton } from "../../atoms/LocaleToggleButton/LocaleToggleButton";
 import { ThemeToggleButton } from "../../atoms/ThemeToggleButton/ThemeToggleButton";
+import { useLogout } from "../../hooks/useLogout";
 import { useLocale } from "../../i18n/useLocale";
 import styles from "./Topbar.module.css";
 
@@ -9,8 +10,14 @@ interface TopbarProps {
   subtitle: string;
 }
 
+/**
+ * The page title and the few controls that work everywhere: language, theme
+ * and «Вийти». Search, notifications and settings were drawn here before any
+ * of them did anything; they come back when they work.
+ */
 export function Topbar({ title, subtitle }: TopbarProps) {
   const { t } = useLocale();
+  const logout = useLogout();
   return (
     <header className={styles.topbar}>
       <div>
@@ -18,19 +25,16 @@ export function Topbar({ title, subtitle }: TopbarProps) {
         <div className={styles.pageSub}>{subtitle}</div>
       </div>
       <div className={styles.actions}>
-        <div className={styles.cmdk}>
-          <SearchIcon width={14} height={14} />
-          {t.topbar.searchPlaceholder}
-          <kbd className={styles.kbd}>⌘K</kbd>
-        </div>
         <LocaleToggleButton />
         <ThemeToggleButton />
-        <button className={styles.iconBtn} aria-label={t.topbar.notificationsAriaLabel}>
-          <span className={styles.dot} />
-          <BellIcon width={16} height={16} />
-        </button>
-        <button className={styles.iconBtn} aria-label={t.topbar.settingsAriaLabel}>
-          <SettingsIcon width={16} height={16} />
+        <button
+          type="button"
+          className={styles.iconBtn}
+          aria-label={t.topbar.logoutLabel}
+          title={t.topbar.logoutLabel}
+          onClick={logout}
+        >
+          <LogoutIcon width={16} height={16} />
         </button>
       </div>
     </header>

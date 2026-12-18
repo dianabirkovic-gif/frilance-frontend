@@ -32,7 +32,7 @@ export const uk: Dictionary = {
     password: "Пароль",
     passwordHint: "Щонайменше 6 символів",
     workModeLegend: "Як ви працюєте?",
-    workModeFreelancer: "Я фрилансер",
+    workModeFreelancer: "Я фрілансер",
     workModeAgency: "У мене агенція",
     submitIdle: "Зареєструватися",
     submitLoading: "Реєструємо...",
@@ -724,7 +724,8 @@ export const uk: Dictionary = {
   },
   workspace: {
     modeLabel: "Режим",
-    value: "Агентство",
+    freelancer: "Фрілансер",
+    agency: "Агенція",
   },
   addClientDrawer: {
     title: "Новий клієнт",
@@ -758,7 +759,7 @@ export const uk: Dictionary = {
     writeAction: "Написати",
     invoiceAction: "Виставити рахунок",
     callAriaLabel: "Подзвонити",
-    messageAriaLabel: "Написати повідомлення",
+    messageAriaLabel: "Написати листа",
     archiveIdle: "Архівувати",
     archiving: "Архівуємо...",
     archiveDone: "Заархівовано",
@@ -836,6 +837,19 @@ export const uk: Dictionary = {
   cooperationTimeline: {
     completedOverride: "Завершено",
   },
+  clientFinanceTab: {
+    loading: "Завантажуємо фінанси клієнта...",
+    loadError: "Не вдалося завантажити фінанси клієнта.",
+    retry: "Спробувати ще раз",
+    empty: "За цей місяць з цим клієнтом операцій немає.",
+    noAccess: "Немає доступу до фінансів.",
+    received: "Отримано",
+    awaiting: "Очікується",
+    overdue: "Прострочено",
+    overdueMark: "прострочено",
+    previousMonth: "Попередній місяць",
+    nextMonth: "Наступний місяць",
+  },
   clientContentPlanTab: {
     loading: "Завантажуємо контент-план...",
     loadError: "Не вдалося завантажити контент-план клієнта.",
@@ -883,7 +897,6 @@ export const uk: Dictionary = {
   },
   eventLedger: {
     title: "Реєстр подій",
-    link: "Повний журнал →",
     empty: "Ще немає подій.",
     headers: {
       time: "Час",
@@ -1072,8 +1085,7 @@ export const uk: Dictionary = {
     noAccess: "Немає доступу до фінансів агентства.",
   },
   mobileHeader: {
-    searchAriaLabel: "Пошук",
-    notificationsAriaLabel: "Сповіщення",
+    logoutLabel: "Вийти",
   },
   revenueHero: {
     kickerTemplate: "Дохід агентства · {month}",
@@ -1097,9 +1109,7 @@ export const uk: Dictionary = {
     clientCountTemplate: "{count} кл.",
   },
   topbar: {
-    searchPlaceholder: "Пошук клієнта, задачі...",
-    notificationsAriaLabel: "Сповіщення",
-    settingsAriaLabel: "Налаштування",
+    logoutLabel: "Вийти",
   },
   mobileTabBar: {
     moreTab: "Ще",
