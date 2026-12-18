@@ -9,6 +9,7 @@ import { ClaimInvitePage } from "./pages/ClaimInvitePage/ClaimInvitePage";
 import { RegisterPage } from "./pages/RegisterPage/RegisterPage";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage/ForgotPasswordPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage/ResetPasswordPage";
+import { LegalPage } from "./pages/LegalPage/LegalPage";
 import { DashboardPage } from "./pages/DashboardPage/DashboardPage";
 import { ClientsPage } from "./pages/ClientsPage/ClientsPage";
 import { ContentPlanPage } from "./pages/ContentPlanPage/ContentPlanPage";
@@ -29,6 +30,9 @@ export const router = createBrowserRouter([
   { path: "/forgot-password", element: <ForgotPasswordPage /> },
   // The emailed reset link lands here as /reset-password?token=…
   { path: "/reset-password", element: <ResetPasswordPage /> },
+  // Public, linked from the sign-up consent line.
+  { path: "/terms", element: <LegalPage document="terms" /> },
+  { path: "/privacy", element: <LegalPage document="privacy" /> },
   {
     path: "/",
     element: (

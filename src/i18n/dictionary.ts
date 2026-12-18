@@ -77,6 +77,13 @@ export interface Dictionary {
     haveAccount: string;
     loginLink: string;
   };
+  legalPage: {
+    termsTitle: string;
+    privacyTitle: string;
+    /** Shown above the text when the UI is not in Ukrainian: the documents exist in Ukrainian only. */
+    ukrainianOnly: string;
+    backToSignUp: string;
+  };
   forgotPasswordPage: {
     title: string;
     intro: string;

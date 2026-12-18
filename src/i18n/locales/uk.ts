@@ -48,6 +48,12 @@ export const uk: Dictionary = {
     haveAccount: "Вже маєте акаунт?",
     loginLink: "Увійти",
   },
+  legalPage: {
+    termsTitle: "Умови користування",
+    privacyTitle: "Політика конфіденційності",
+    ukrainianOnly: "Документи доступні українською мовою.",
+    backToSignUp: "До реєстрації",
+  },
   forgotPasswordPage: {
     title: "Відновлення пароля",
     intro: "Вкажіть email свого акаунта, і ми надішлемо лист із посиланням для зміни пароля.",

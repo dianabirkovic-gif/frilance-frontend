@@ -48,6 +48,12 @@ export const en: Dictionary = {
     haveAccount: "Already have an account?",
     loginLink: "Log in",
   },
+  legalPage: {
+    termsTitle: "Terms of Use",
+    privacyTitle: "Privacy Policy",
+    ukrainianOnly: "These documents are available in Ukrainian only.",
+    backToSignUp: "Back to sign-up",
+  },
   forgotPasswordPage: {
     title: "Reset your password",
     intro: "Enter your account's email and we'll send you a link to change your password.",
