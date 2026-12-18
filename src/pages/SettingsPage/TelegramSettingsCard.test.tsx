@@ -28,7 +28,7 @@ describe("TelegramSettingsCard", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("gives a link to the bot when not connected", async () => {
-    vi.mocked(getTelegramStatus).mockResolvedValue({ available: true, connected: false });
+    vi.mocked(getTelegramStatus).mockResolvedValue({ available: true, connected: false, botUrl: "https://t.me/FreelanceOSBot" });
     vi.mocked(startTelegramLink).mockResolvedValue({ url: "https://t.me/FreelanceOSBot?start=abc" });
     renderCard();
 
@@ -42,8 +42,8 @@ describe("TelegramSettingsCard", () => {
   });
 
   it("disconnects a connected chat", async () => {
-    vi.mocked(getTelegramStatus).mockResolvedValue({ available: true, connected: true });
-    vi.mocked(disconnectTelegram).mockResolvedValue({ available: true, connected: false });
+    vi.mocked(getTelegramStatus).mockResolvedValue({ available: true, connected: true, botUrl: "https://t.me/FreelanceOSBot" });
+    vi.mocked(disconnectTelegram).mockResolvedValue({ available: true, connected: false, botUrl: "https://t.me/FreelanceOSBot" });
     renderCard();
 
     expect(await screen.findByText(uk.settingsPage.telegramConnected)).toBeInTheDocument();
@@ -54,7 +54,7 @@ describe("TelegramSettingsCard", () => {
   });
 
   it("says Telegram isn't set up yet when the server has no bot", async () => {
-    vi.mocked(getTelegramStatus).mockResolvedValue({ available: false, connected: false });
+    vi.mocked(getTelegramStatus).mockResolvedValue({ available: false, connected: false, botUrl: null });
     renderCard();
 
     expect(await screen.findByText(uk.settingsPage.telegramUnavailable)).toBeInTheDocument();

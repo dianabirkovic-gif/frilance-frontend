@@ -1,6 +1,8 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { FEEDBACK_MAX_LENGTH, FEEDBACK_MIN_LENGTH, type SubscriptionResponse } from "../../api/billing";
 import { ApiError } from "../../api/client";
+import { getTelegramStatus, telegramStatusQueryKey } from "../../api/telegram";
 import type { Dictionary } from "../../i18n/dictionary";
 import { interpolate } from "../../i18n/interpolate";
 import { useLocale } from "../../i18n/useLocale";
@@ -62,6 +64,9 @@ export function PlanPage() {
   const { t, locale } = useLocale();
   const { data, isLoading, isError, refetch } = usePlan();
   const submitReview = useSubmitReview();
+  // Only for the "or write to the bot" line; the page works the same without it.
+  const telegram = useQuery({ queryKey: telegramStatusQueryKey, queryFn: getTelegramStatus });
+  const botUrl = telegram.data?.botUrl ?? null;
   const [text, setText] = useState("");
   const [outcome, setOutcome] = useState<ReviewOutcome | null>(null);
 
@@ -183,6 +188,14 @@ export function PlanPage() {
                 </p>
               )}
             </form>
+            {botUrl && (
+              <p className={styles.note}>
+                {t.planPage.reviewTelegram}{" "}
+                <a href={botUrl} target="_blank" rel="noreferrer">
+                  {t.planPage.reviewTelegramLink}
+                </a>
+              </p>
+            )}
           </section>
         </>
       )}

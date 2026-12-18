@@ -1168,6 +1168,8 @@ export const uk: Dictionary = {
     reviewTooShort: "Відгук закороткий: напишіть хоча б 20 символів.",
     reviewLimit: "Сьогодні ви вже надіслали кілька відгуків. Спробуйте завтра.",
     reviewError: "Не вдалося надіслати відгук. Спробуйте ще раз.",
+    reviewTelegram: "Можна й у Telegram: підключіть бота в Налаштуваннях і надішліть йому /feedback з відгуком.",
+    reviewTelegramLink: "Відкрити бота",
     support: "Питання й підтримка: Telegram-бот і пошта.",
   },
   financeStatCards: {

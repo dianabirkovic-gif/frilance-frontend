@@ -16,6 +16,11 @@ vi.mock("../../api/billing", async (importOriginal) => ({
   submitFeedback: vi.fn(),
 }));
 
+vi.mock("../../api/telegram", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../api/telegram")>()),
+  getTelegramStatus: vi.fn().mockResolvedValue({ available: true, connected: false, botUrl: "https://t.me/FreelanceOSBot" }),
+}));
+
 const getSubscriptionMock = vi.mocked(getSubscription);
 const submitFeedbackMock = vi.mocked(submitFeedback);
 
@@ -157,6 +162,14 @@ describe("PlanPage", () => {
     fireEvent.click(screen.getByRole("button", { name: uk.planPage.submitIdle }));
 
     expect(await screen.findByText(uk.planPage.reviewTooShort)).toBeInTheDocument();
+  });
+
+  it("points to the Telegram bot as another way to leave a review", async () => {
+    getSubscriptionMock.mockResolvedValue(subscription());
+    renderPage();
+
+    const link = await screen.findByRole("link", { name: uk.planPage.reviewTelegramLink });
+    expect(link).toHaveAttribute("href", "https://t.me/FreelanceOSBot");
   });
 
   it("offers a retry when the plan will not load", async () => {

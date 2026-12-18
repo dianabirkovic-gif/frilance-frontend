@@ -1118,6 +1118,8 @@ export interface Dictionary {
     reviewTooShort: string;
     reviewLimit: string;
     reviewError: string;
+    reviewTelegram: string;
+    reviewTelegramLink: string;
     /** No handle, address or phone number on purpose — none is settled yet. */
     support: string;
   };

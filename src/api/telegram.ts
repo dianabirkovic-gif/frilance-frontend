@@ -6,6 +6,8 @@ export interface TelegramStatus {
   available: boolean;
   /** This person's Telegram chat gets the notices. */
   connected: boolean;
+  /** The bot's t.me page; null until the bot is set up. */
+  botUrl: string | null;
 }
 
 export const telegramStatusQueryKey = ["telegram", "status"] as const;

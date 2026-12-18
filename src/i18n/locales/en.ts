@@ -1167,6 +1167,8 @@ export const en: Dictionary = {
     reviewTooShort: "Your review is too short: please write at least 20 characters.",
     reviewLimit: "You've already sent several reviews today. Please try again tomorrow.",
     reviewError: "Couldn't send your review. Please try again.",
+    reviewTelegram: "You can also use Telegram: connect the bot in Settings and send it /feedback with your review.",
+    reviewTelegramLink: "Open the bot",
     support: "Questions and support: Telegram bot and email.",
   },
   financeStatCards: {
