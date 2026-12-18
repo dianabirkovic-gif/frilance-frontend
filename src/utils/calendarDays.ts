@@ -167,3 +167,16 @@ export function formatDayMonth(iso: string, monthsShort: string[]): string {
 export function formatRangeLabel(from: string, to: string, monthsShort: string[]): string {
   return `${formatDayMonth(from, monthsShort)} — ${formatDayMonth(to, monthsShort)}`;
 }
+
+/**
+ * "18 січня 2027 р." / "18 January 2027" — a server instant (ISO, with a time
+ * and zone) as a calendar date in the user's own time zone. Used where the date
+ * itself is the message, e.g. how long a trial lasts.
+ */
+export function formatLongDate(instant: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(instant));
+}

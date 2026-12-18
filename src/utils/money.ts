@@ -13,7 +13,12 @@ const AMOUNT_FORMAT = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 0 
 
 /** Whole hryvnia — kopiykas are stored but never shown in a register meant to be scanned. */
 export function formatMoney(amount: number): string {
-  return `₴${AMOUNT_FORMAT.format(amount)}`;
+  return `₴${formatAmount(amount)}`;
+}
+
+/** The bare number, for copy that names the currency in words («299 грн / місяць»). */
+export function formatAmount(amount: number): string {
+  return AMOUNT_FORMAT.format(amount);
 }
 
 /**

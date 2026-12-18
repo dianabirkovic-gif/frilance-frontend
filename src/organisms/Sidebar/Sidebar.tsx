@@ -1,6 +1,8 @@
 import { NavLink } from "react-router-dom";
 import type { NavGroup } from "../../config/navItems/navItems";
 import type { Role } from "../../api/auth";
+import type { SubscriptionResponse } from "../../api/billing";
+import { interpolate } from "../../i18n/interpolate";
 import { initials } from "../../utils/initials";
 import { ChevronDownIcon } from "../../atoms/icons/icons";
 import { BRAND_NAME } from "../../config/brand";
@@ -13,6 +15,12 @@ interface SidebarProps {
   userRole: Role;
   /** Already filtered to what this member may open — see `visibleNavGroups`. */
   navGroups: NavGroup[];
+  /**
+   * The signed-in user's subscription, for the trial pill above the footer.
+   * Null while it loads or when it failed — the pill is a courtesy and never
+   * holds the shell up. A paid plan shows no pill.
+   */
+  subscription?: Pick<SubscriptionResponse, "status" | "daysLeft"> | null;
 }
 
 function NavBadge({ item }: { item: NavItem }) {
@@ -22,7 +30,7 @@ function NavBadge({ item }: { item: NavItem }) {
   );
 }
 
-export function Sidebar({ userName, userRole, navGroups }: SidebarProps) {
+export function Sidebar({ userName, userRole, navGroups, subscription = null }: SidebarProps) {
   const { t } = useLocale();
 
   return (
@@ -76,7 +84,20 @@ export function Sidebar({ userName, userRole, navGroups }: SidebarProps) {
         </nav>
       ))}
 
-      <div className={styles.sidebarFoot}>
+      {subscription && subscription.status !== "ACTIVE" && (
+        <NavLink
+          to="/plan"
+          className={
+            subscription.status === "EXPIRED" ? `${styles.trialPill} ${styles.trialExpired}` : styles.trialPill
+          }
+        >
+          {subscription.status === "TRIAL"
+            ? interpolate(t.sidebar.trialPillTemplate, { count: subscription.daysLeft })
+            : t.sidebar.trialExpiredPill}
+        </NavLink>
+      )}
+
+      <div className={subscription && subscription.status !== "ACTIVE" ? `${styles.sidebarFoot} ${styles.afterPill}` : styles.sidebarFoot}>
         <div className={styles.avatar}>{initials(userName)}</div>
         <div>
           <div className={styles.userName}>{userName}</div>

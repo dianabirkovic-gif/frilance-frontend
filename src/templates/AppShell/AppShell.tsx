@@ -7,6 +7,7 @@ import {
 } from "../../config/navItems/navItems";
 import { useAuth } from "../../hooks/useAuth";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { useSubscription } from "../../hooks/useSubscription";
 import { MobileHeader } from "../../organisms/MobileHeader/MobileHeader";
 import { MobileTabBar } from "../../molecules/MobileTabBar/MobileTabBar";
 import { Sidebar } from "../../organisms/Sidebar/Sidebar";
@@ -41,6 +42,8 @@ function AppShellChrome() {
   // OWNER and FREELANCER are the tenant; everyone else was invited into it and is paid by it.
   const isTeamMember = user?.role !== undefined && user.role !== "OWNER" && user.role !== "FREELANCER";
   const { title, subtitle } = useCurrentPageHeader();
+  // The sidebar's trial pill. Loading or failed simply means no pill — the shell never waits on it.
+  const { data: subscription } = useSubscription();
   const userName = user?.fullName ?? "";
   const userRole = user?.role ?? "FREELANCER";
 
@@ -56,7 +59,7 @@ function AppShellChrome() {
   if (isDesktop) {
     return (
       <div className={styles.desktopShell}>
-        <Sidebar userName={userName} userRole={userRole} navGroups={navGroups} />
+        <Sidebar userName={userName} userRole={userRole} navGroups={navGroups} subscription={subscription ?? null} />
         <div className={styles.main}>
           <Topbar title={title} subtitle={subtitle} />
           <div className={styles.content}>

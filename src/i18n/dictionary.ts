@@ -6,10 +6,12 @@ import type { TargetTaskKind, TargetTaskStatus } from "../api/target";
 import type { CampaignPlatform, CampaignStatus, CreativeKind } from "../api/targetAds";
 import type { FinanceEntryType, PaymentMethod, PaymentStatus } from "../api/finance";
 import type { TeamMemberStatus } from "../api/team";
+import type { SubscriptionPlan } from "../api/billing";
+import type { PluralForms } from "../utils/plural";
 import type { ChipTone } from "../atoms/Chip/Chip";
 
 export type NavGroupKey = "work" | "business";
-export type NavItemKey = "overview" | "clients" | "content" | "target" | "finance" | "reports" | "analytics" | "team" | "mySalary";
+export type NavItemKey = "overview" | "clients" | "content" | "target" | "finance" | "reports" | "analytics" | "team" | "mySalary" | "plan";
 export type FilterId = "all" | "active" | "attention" | "archived";
 export type ClientDetailTab = "overview" | "content" | "finance" | "files" | "notes";
 /** The content plan's three renderings of the same posts — the mockup's view toggle. */
@@ -842,6 +844,47 @@ export interface Dictionary {
     empty: string;
     headers: { payment: string; date: string; method: string; status: string; amount: string };
   };
+  planPage: {
+    title: string;
+    loading: string;
+    loadErrorPrefix: string;
+    retry: string;
+    planName: Record<SubscriptionPlan, string>;
+    /** "299 грн / місяць" — the price comes from the server. */
+    priceTemplate: string;
+    /**
+     * The trial line, one template per plural form of the days left, e.g.
+     * "Пробний період: лишилося 12 днів, до 30 грудня 2026 р.". Placeholders: {count}, {date}.
+     */
+    trialStatusTemplates: PluralForms;
+    /** "Оплачено до {date}". */
+    activeStatusTemplate: string;
+    expiredStatus: string;
+    /** No payment button exists yet — this says so instead of pretending to charge. */
+    paymentSoon: string;
+    /** "{count} днів" / "{count} тижні" — the review bonus spelled out; weeks when it divides evenly. */
+    days: PluralForms;
+    weeks: PluralForms;
+    /** "Отримайте ще {period} безкоштовно". */
+    reviewBonusHeadingTemplate: string;
+    reviewBonusText: string;
+    reviewThanksHeading: string;
+    reviewThanksText: string;
+    reviewLabel: string;
+    reviewPlaceholder: string;
+    /** Under the textarea: "{count} / {min} символів мінімум" while it is too short. */
+    reviewCounterTemplate: string;
+    submitIdle: string;
+    submitLoading: string;
+    /** After the first review: "Додали {period}. Тепер доступ до {date}." */
+    reviewBonusSuccessTemplate: string;
+    reviewSuccess: string;
+    reviewTooShort: string;
+    reviewLimit: string;
+    reviewError: string;
+    /** No handle, address or phone number on purpose — none is settled yet. */
+    support: string;
+  };
   financeStatCards: {
     income: string;
     expenses: string;
@@ -930,6 +973,9 @@ export interface Dictionary {
   };
   sidebar: {
     disabledTooltip: string;
+    /** The footer pill linking to «Тариф» during a trial, e.g. "Пробний період · 12 дн.". */
+    trialPillTemplate: string;
+    trialExpiredPill: string;
   };
   teamWorkload: {
     title: string;

@@ -14,6 +14,7 @@ import { ClientsPage } from "./pages/ClientsPage/ClientsPage";
 import { ContentPlanPage } from "./pages/ContentPlanPage/ContentPlanPage";
 import { FinancePage } from "./pages/FinancePage/FinancePage";
 import { MySalaryPage } from "./pages/MySalaryPage/MySalaryPage";
+import { PlanPage } from "./pages/PlanPage/PlanPage";
 import { TargetPage } from "./pages/TargetPage/TargetPage";
 import { TeamPage } from "./pages/TeamPage/TeamPage";
 
@@ -88,6 +89,8 @@ export const router = createBrowserRouter([
           </RequireOwner>
         ),
       },
+      // Every signed-in user: a member reads their agency owner's plan, and anyone may leave a review.
+      { path: "plan", element: <PlanPage /> },
     ],
   },
 ]);

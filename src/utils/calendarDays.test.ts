@@ -4,6 +4,7 @@ import {
   buildMonthDays,
   buildWeekDays,
   formatDayMonth,
+  formatLongDate,
   formatRangeLabel,
   fromIsoDate,
   monthOf,
@@ -223,5 +224,13 @@ describe("monthTitle", () => {
   it("keeps January in its own year", () => {
     expect(monthTitle("2026-01", "en")).toBe("January 2026");
     expect(monthTitle("2026-12", "en")).toBe("December 2026");
+  });
+});
+
+describe("formatLongDate", () => {
+  // Midday UTC so the calendar date is the same in any test-runner time zone.
+  it("writes the day, month name and year for the locale", () => {
+    expect(formatLongDate("2027-01-18T12:00:00Z", "uk")).toBe("18 січня 2027 р.");
+    expect(formatLongDate("2027-01-18T12:00:00Z", "en")).toBe("18 January 2027");
   });
 });

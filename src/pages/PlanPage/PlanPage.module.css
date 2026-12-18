@@ -1,0 +1,159 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-width: 720px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  background: var(--ink-800);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+}
+
+.planRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.planName,
+.reviewHeading {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.price {
+  font-family: var(--f-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--brand-500);
+  white-space: nowrap;
+}
+
+.status {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.status.expired {
+  color: var(--danger);
+}
+
+.note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.fieldLabel {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.field textarea {
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-1);
+  background: var(--ink-900);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  resize: vertical;
+  min-height: 110px;
+}
+
+.field textarea:focus {
+  outline: 2px solid var(--brand-400);
+  outline-offset: -1px;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.submit {
+  align-self: stretch;
+  background: var(--brand-500);
+  color: var(--on-brand);
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 11px var(--sp-5);
+  border-radius: var(--r-md);
+  transition: background var(--dur-fast) var(--ease-standard);
+}
+
+.submit:hover:not(:disabled) {
+  background: var(--brand-600);
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.outcome {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-md);
+}
+
+.success {
+  color: var(--success);
+  background: var(--success-bg);
+}
+
+.failure {
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.support {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.state {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.retry {
+  color: var(--brand-400);
+  font-weight: 600;
+}
+
+@media (min-width: 900px) {
+  .submit {
+    align-self: flex-start;
+  }
+}

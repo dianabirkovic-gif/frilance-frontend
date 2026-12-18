@@ -46,7 +46,7 @@ export interface NavGroup {
 }
 
 /**
- * Overview, Clients, the content plan, Таргет and Фінанси have real routes; the rest
+ * Overview, Clients, the content plan, Таргет, Фінанси and «Тариф» have real routes; the rest
  * are placeholders. Add a `path` here the same release you add the route in
  * router.tsx — see frontend CLAUDE.md "Adding a new module".
  */
@@ -68,6 +68,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { labelKey: "reports", icon: ReportsIcon },
       { labelKey: "analytics", icon: AnalyticsIcon, section: "ANALYTICS" },
       { labelKey: "team", icon: TeamIcon, path: "/team", ownerOnly: true },
+      // No section and no role flag: everyone has a plan (a member's is the owner's).
+      { labelKey: "plan", icon: FinanceIcon, path: "/plan" },
     ],
   },
 ];
