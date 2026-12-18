@@ -45,6 +45,9 @@ function portal(overrides: Partial<Portal> = {}): Portal {
     campaigns: [
       { name: "Грудень — заявки", platform: "META", status: "ACTIVE", startDate: "2026-12-01", endDate: null, metrics: METRICS },
     ],
+    financeEnabled: true,
+    invoices: [],
+    paymentDetails: null,
     ...overrides,
   };
 }
@@ -143,8 +146,34 @@ describe("ClientPortalPage", () => {
     expect(screen.getByText("×4.3")).toBeInTheDocument();
   });
 
+  it("shows what the client owes and where to pay on the payments tab", async () => {
+    getMock.mockResolvedValue(
+      portal({
+        invoices: [
+          { id: "i1", title: "SMM за листопад", invoiceNumber: "0141", amount: 12000, currency: "UAH",
+            issueDate: "2026-11-25", dueDate: "2026-12-05", status: "OVERDUE" },
+          { id: "i2", title: "SMM за грудень", invoiceNumber: null, amount: 12000, currency: "UAH",
+            issueDate: "2026-12-15", dueDate: "2026-12-25", status: "PENDING" },
+          { id: "i3", title: "Таргет за грудень", invoiceNumber: null, amount: 5000, currency: "UAH",
+            issueDate: "2026-12-01", dueDate: "2026-12-05", status: "PAID" },
+        ],
+        paymentDetails: "ФОП Тест\nIBAN UA00 0000",
+      }),
+    );
+    renderPage();
+
+    fireEvent.click(await screen.findByRole("tab", { name: uk.clientPortal.tabs.payments }));
+    expect(
+      screen.getByText((_, el) => el?.tagName === "P" && el.textContent === `До оплати: ${formatMoney(24000)}`),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Рахунок № 0141")).toBeInTheDocument();
+    expect(screen.getByText(uk.clientPortal.invoiceStatus.OVERDUE)).toBeInTheDocument();
+    expect(screen.getByText(uk.clientPortal.invoiceStatus.PAID)).toBeInTheDocument();
+    expect(screen.getByText(/IBAN UA00 0000/)).toBeInTheDocument();
+  });
+
   it("hides a section the agency turned off", async () => {
-    getMock.mockResolvedValue(portal({ targetEnabled: false }));
+    getMock.mockResolvedValue(portal({ targetEnabled: false, financeEnabled: false }));
     renderPage();
 
     await screen.findByRole("heading", { name: "Кав’ярня Зерно" });

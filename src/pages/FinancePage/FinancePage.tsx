@@ -25,6 +25,7 @@ import { useFinance } from "./useFinance";
 import {
   useCreateFinanceEntry,
   useDeleteFinanceEntry,
+  useRemindClient,
   useUpdateFinanceEntry,
   useUpdatePaymentStatus,
 } from "./useFinanceMutations";
@@ -64,6 +65,7 @@ export function FinancePage() {
   const updateEntry = useUpdateFinanceEntry();
   const markPaid = useUpdatePaymentStatus();
   const deleteEntry = useDeleteFinanceEntry();
+  const remindClient = useRemindClient();
 
   const clients = data?.clients ?? [];
   const selectedClientName = clients.find((client) => client.id === selectedClientId)?.name;
@@ -217,6 +219,7 @@ export function FinancePage() {
           onSubmit={handleSubmit}
           onMarkPaid={handleMarkPaid}
           onDelete={setEntryPendingDeletion}
+          onRemindClient={(entry) => remindClient.mutateAsync(entry.id)}
           onClose={() => setIsDrawerOpen(false)}
         />
       )}

@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createFinanceEntry,
   deleteFinanceEntry,
+  remindClient,
   updateFinanceEntry,
   updatePaymentStatus,
   type CreateFinanceEntryPayload,
@@ -52,6 +53,11 @@ export function useUpdatePaymentStatus() {
   return useFinanceMutation(({ id, paymentStatus }: { id: string; paymentStatus: PaymentStatus }) =>
     updatePaymentStatus(id, paymentStatus),
   );
+}
+
+/** Emails the client about an unpaid invoice; the register then shows when they were last reminded. */
+export function useRemindClient() {
+  return useFinanceMutation((id: string) => remindClient(id));
 }
 
 export function useDeleteFinanceEntry() {

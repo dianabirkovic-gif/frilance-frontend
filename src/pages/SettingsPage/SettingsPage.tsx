@@ -4,6 +4,7 @@ import { getSectionSettings, sectionSettingsQueryKey, updateSectionSettings } fr
 import { useAuth } from "../../hooks/useAuth";
 import { useLocale } from "../../i18n/useLocale";
 import { usePageHeader } from "../../templates/AppShell/PageHeaderContext";
+import { PaymentSettingsCard } from "./PaymentSettingsCard";
 import styles from "./SettingsPage.module.css";
 
 type SwitchableSection = "CONTENT" | "TARGET" | "FINANCE";
@@ -113,6 +114,8 @@ export function SettingsPage() {
           </p>
         )}
       </section>
+
+      {!disabled.has("FINANCE") && <PaymentSettingsCard />}
 
       {canManageTeam && <p className={styles.note}>{t.settingsPage.teamNote}</p>}
     </div>

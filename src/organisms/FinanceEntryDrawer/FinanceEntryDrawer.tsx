@@ -9,10 +9,12 @@ import {
   type FinanceMember,
   type PaymentMethod,
   type PaymentStatus,
+  type ReminderSent,
   type UpdateFinanceEntryPayload,
 } from "../../api/finance";
 import { CloseIcon, TrashIcon } from "../../atoms/icons/icons";
 import { apiErrorMessage } from "../../i18n/apiErrorMessage";
+import { interpolate } from "../../i18n/interpolate";
 import { useLocale } from "../../i18n/useLocale";
 import { formatSignedMoney } from "../../utils/money";
 import styles from "./FinanceEntryDrawer.module.css";
@@ -35,7 +37,24 @@ interface FinanceEntryDrawerProps {
   onSubmit: (payload: UpdateFinanceEntryPayload) => Promise<unknown>;
   onMarkPaid: (entry: FinanceEntry) => Promise<unknown>;
   onDelete: (entry: FinanceEntry) => void;
+  /**
+   * Emails the client a reminder about this unpaid invoice. Left out, the
+   * drawer offers no reminder at all.
+   */
+  onRemindClient?: (entry: FinanceEntry) => Promise<ReminderSent>;
   onClose: () => void;
+}
+
+/** The server refuses a second reminder about one invoice within this window. */
+const REMINDER_COOLDOWN_MS = 20 * 60 * 60 * 1000;
+
+function formatReminderTime(iso: string, locale: string): string {
+  return new Date(iso).toLocaleString(locale === "en" ? "en-GB" : "uk-UA", {
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 /**
@@ -48,10 +67,11 @@ interface FinanceEntryDrawerProps {
  * the sum matters more than the name attached to it. Creating has no amount
  * yet, so it gets a plain title instead.
  *
- * Two of the mockup's actions are deliberately absent. «Завантажити PDF» is
- * FR-17 (invoice generation, the unbuilt `reports` module) and «Надіслати
- * нагадування» needs outbound notifications, which nothing in this product has
- * yet. A button that silently does nothing is worse than one that isn't there.
+ * «Завантажити PDF» is still deliberately absent: it is FR-17 (invoice
+ * generation, the unbuilt `reports` module), and a button that silently does
+ * nothing is worse than one that isn't there. «Нагадати клієнту» is here for
+ * an unpaid invoice with a client: it emails the client's contact address, so
+ * it asks once before sending.
  */
 export function FinanceEntryDrawer({
   open,
@@ -65,10 +85,14 @@ export function FinanceEntryDrawer({
   onSubmit,
   onMarkPaid,
   onDelete,
+  onRemindClient,
   onClose,
   role,
 }: FinanceEntryDrawerProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const [remindedAt, setRemindedAt] = useState<string | null>(null);
+  const [isConfirmingReminder, setIsConfirmingReminder] = useState(false);
+  const [isReminding, setIsReminding] = useState(false);
   const [form, setForm] = useState({
     type: "INCOME" as FinanceEntryType,
     title: "",
@@ -105,6 +129,8 @@ export function FinanceEntryDrawer({
   useEffect(() => {
     if (!open) return;
     setError(null);
+    setRemindedAt(entry?.clientRemindedAt ?? null);
+    setIsConfirmingReminder(false);
     setForm(
       entry
         ? {
@@ -183,6 +209,30 @@ export function FinanceEntryDrawer({
       setError(apiErrorMessage(err, t));
     }
   }
+
+  async function handleRemindClient() {
+    if (!entry || !onRemindClient) return;
+    setError(null);
+    setIsReminding(true);
+    try {
+      const sent = await onRemindClient(entry);
+      setRemindedAt(sent.remindedAt);
+      setIsConfirmingReminder(false);
+    } catch (err) {
+      setError(apiErrorMessage(err, t));
+    } finally {
+      setIsReminding(false);
+    }
+  }
+
+  const canRemind =
+    !!entry &&
+    !!onRemindClient &&
+    entry.type === "INCOME" &&
+    entry.paymentStatus === "PENDING" &&
+    !!entry.clientId;
+  const remindedRecently =
+    remindedAt !== null && Date.now() - new Date(remindedAt).getTime() < REMINDER_COOLDOWN_MS;
 
   return (
     <>
@@ -404,12 +454,56 @@ export function FinanceEntryDrawer({
               </label>
             </div>
 
+            {canRemind && (
+              <div className={styles.reminder}>
+                <div className={styles.reminderText}>
+                  {isConfirmingReminder
+                    ? interpolate(t.financeEntryDrawer.reminderConfirmTemplate, {
+                        client: entry.clientName ?? "",
+                      })
+                    : remindedAt
+                      ? interpolate(t.financeEntryDrawer.reminderSentTemplate, {
+                          date: formatReminderTime(remindedAt, locale),
+                        })
+                      : t.financeEntryDrawer.reminderHint}
+                </div>
+                {isConfirmingReminder ? (
+                  <div className={styles.reminderActions}>
+                    <button
+                      type="button"
+                      className={styles.reminderBtn}
+                      onClick={handleRemindClient}
+                      disabled={isReminding}
+                    >
+                      {isReminding ? t.financeEntryDrawer.reminderSending : t.financeEntryDrawer.reminderSend}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.reminderCancel}
+                      onClick={() => setIsConfirmingReminder(false)}
+                      disabled={isReminding}
+                    >
+                      {t.financeEntryDrawer.reminderCancel}
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className={styles.reminderBtn}
+                    onClick={() => setIsConfirmingReminder(true)}
+                    disabled={remindedRecently || isSubmitting || isMarkingPaid}
+                  >
+                    {t.financeEntryDrawer.remindClient}
+                  </button>
+                )}
+              </div>
+            )}
+
             {error && <div className={styles.error}>{error}</div>}
           </div>
 
           <div className={styles.footer}>
-            {/* One click for the write this module does most often, in the
-                slot the mockup gave to a reminder nothing can send yet. It
+            {/* One click for the write this module does most often. It
                 goes through the narrow PATCH, so it cannot blank a field the
                 form has half-edited. */}
             {entry && entry.paymentStatus === "PENDING" && (

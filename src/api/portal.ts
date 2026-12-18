@@ -50,6 +50,22 @@ export interface PortalCampaign {
   metrics: Metrics;
 }
 
+export type PortalInvoiceStatus = "PENDING" | "OVERDUE" | "PAID";
+
+/** Mirrors PortalDtos.PortalInvoiceDto — an invoice as the client sees it, with no internal note. */
+export interface PortalInvoice {
+  id: string;
+  title: string;
+  invoiceNumber: string | null;
+  amount: number;
+  currency: string;
+  /** `YYYY-MM-DD`. */
+  issueDate: string;
+  /** `YYYY-MM-DD`, or null when no deadline was set. */
+  dueDate: string | null;
+  status: PortalInvoiceStatus;
+}
+
 /** Mirrors PortalDtos.PortalDto — one month of the client cabinet. */
 export interface Portal {
   clientName: string;
@@ -59,6 +75,12 @@ export interface Portal {
   targetEnabled: boolean;
   posts: PortalPost[];
   campaigns: PortalCampaign[];
+  /** Whether the agency keeps finances here; off, the cabinet has no «Оплата» tab. */
+  financeEnabled: boolean;
+  /** Every unpaid invoice, whatever month it is from, plus those issued in the month on screen. */
+  invoices: PortalInvoice[];
+  /** The agency's payment details as they typed them, or null. */
+  paymentDetails: string | null;
 }
 
 export type PortalDecision = "APPROVE" | "REQUEST_CHANGES";

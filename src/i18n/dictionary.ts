@@ -233,6 +233,10 @@ export interface Dictionary {
     invalidCampaignStat: string;
     invalidCampaignPeriod: string;
     invalidFunnelPeriod: string;
+    remindedRecently: string;
+    clientHasNoEmail: string;
+    notRemindable: string;
+    paymentDetailsTooLong: string;
   };
   /** The post note's formatting toolbar (#24) — icon buttons, so every one needs a name. */
   richTextEditor: {
@@ -344,11 +348,21 @@ export interface Dictionary {
     fromTemplate: string;
     prevMonth: string;
     nextMonth: string;
-    tabs: { content: string; ads: string };
+    tabs: { content: string; ads: string; payments: string };
     waitingTemplate: string;
     nothingWaiting: string;
     emptyContent: string;
     emptyAds: string;
+    /** `{amount}` — the unpaid total, per currency. */
+    owedTemplate: string;
+    nothingOwed: string;
+    emptyInvoices: string;
+    invoiceNumberTemplate: string;
+    issuedTemplate: string;
+    dueTemplate: string;
+    invoiceStatus: { PENDING: string; OVERDUE: string; PAID: string };
+    paymentDetailsTitle: string;
+    noPaymentDetails: string;
     status: { REVIEW: string; READY: string; PUBLISHED: string };
     approve: string;
     requestChanges: string;
@@ -390,6 +404,15 @@ export interface Dictionary {
     saveError: string;
     keepOneNote: string;
     teamNote: string;
+    paymentsTitle: string;
+    paymentsHint: string;
+    paymentDetailsLabel: string;
+    paymentDetailsPlaceholder: string;
+    reminderEmailsLabel: string;
+    reminderEmailsHint: string;
+    save: string;
+    saving: string;
+    saved: string;
   };
   /** The targetologist's task board (the Таргет section). */
   targetKind: Record<TargetTaskKind, string>;
@@ -1151,6 +1174,15 @@ export interface Dictionary {
     submitLoading: string;
     markPaid: string;
     deleteLabel: string;
+    remindClient: string;
+    reminderHint: string;
+    /** `{client}` — the client's name. */
+    reminderConfirmTemplate: string;
+    reminderSend: string;
+    reminderSending: string;
+    reminderCancel: string;
+    /** `{date}` — when the last reminder went out. */
+    reminderSentTemplate: string;
   };
   financeEntryType: Record<FinanceEntryType, string>;
   /** The two stored states. «Прострочено» is `financeRegister.overdueBadge` — it is not one of these. */

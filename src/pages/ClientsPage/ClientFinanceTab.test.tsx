@@ -41,6 +41,7 @@ function entry(overrides: Partial<FinanceEntry> = {}): FinanceEntry {
     invoiceNumber: null,
     carriedOver: false,
     recipientUserId: null,
+    clientRemindedAt: null,
     ...overrides,
   } as FinanceEntry;
 }

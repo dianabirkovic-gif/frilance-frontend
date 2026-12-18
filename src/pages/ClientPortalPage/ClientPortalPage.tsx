@@ -9,16 +9,18 @@ import {
   type Portal,
   type PortalCampaign,
   type PortalDecision,
+  type PortalInvoice,
+  type PortalInvoiceStatus,
   type PortalPost,
 } from "../../api/portal";
 import type { Metrics } from "../../api/targetAds";
 import { interpolate } from "../../i18n/interpolate";
 import { useLocale } from "../../i18n/useLocale";
 import { formatDayMonth, monthOf, monthTitle, shiftMonth } from "../../utils/calendarDays";
-import { formatMoney } from "../../utils/money";
+import { formatAmount, formatMoney } from "../../utils/money";
 import styles from "./ClientPortalPage.module.css";
 
-type Tab = "content" | "ads";
+type Tab = "content" | "ads" | "payments";
 
 const COUNT_FORMAT = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 0 });
 
@@ -69,7 +71,11 @@ export function ClientPortalPage() {
     );
   }
 
-  const tabs: Tab[] = [...(data.contentEnabled ? (["content"] as const) : []), ...(data.targetEnabled ? (["ads"] as const) : [])];
+  const tabs: Tab[] = [
+    ...(data.contentEnabled ? (["content"] as const) : []),
+    ...(data.targetEnabled ? (["ads"] as const) : []),
+    ...(data.financeEnabled ? (["payments"] as const) : []),
+  ];
   const active: Tab | undefined = tab && tabs.includes(tab) ? tab : tabs[0];
 
   return (
@@ -109,6 +115,7 @@ export function ClientPortalPage() {
 
       {active === "content" && <ContentSection portal={data} token={token} month={month} />}
       {active === "ads" && <AdsSection campaigns={data.campaigns} />}
+      {active === "payments" && <PaymentsSection invoices={data.invoices} paymentDetails={data.paymentDetails} />}
 
       <footer className={styles.footer}>{copy.footer}</footer>
     </Shell>
@@ -260,6 +267,79 @@ function AdsSection({ campaigns }: { campaigns: PortalCampaign[] }) {
       {campaigns.map((campaign, index) => (
         <CampaignCard key={`${campaign.name}-${index}`} campaign={campaign} />
       ))}
+    </section>
+  );
+}
+
+function invoiceAmount(amount: number, currency: string): string {
+  return currency === "UAH" ? formatMoney(amount) : `${formatAmount(amount)} ${currency}`;
+}
+
+const INVOICE_STATUS_CLASS: Record<PortalInvoiceStatus, string> = {
+  OVERDUE: styles.statusOverdue,
+  PENDING: styles.statusReview,
+  PAID: styles.statusPublished,
+};
+
+/**
+ * «Оплата»: what the client owes and has paid, and where to pay. Unpaid
+ * invoices stay here whatever month is on screen, so a client never has to
+ * hunt for the one they forgot.
+ */
+function PaymentsSection({ invoices, paymentDetails }: { invoices: PortalInvoice[]; paymentDetails: string | null }) {
+  const { t } = useLocale();
+  const copy = t.clientPortal;
+  const months = t.calendar.monthsShort;
+  const unpaid = invoices.filter((invoice) => invoice.status !== "PAID");
+  const totals = new Map<string, number>();
+  for (const invoice of unpaid) {
+    totals.set(invoice.currency, (totals.get(invoice.currency) ?? 0) + invoice.amount);
+  }
+  const owed = [...totals.entries()].map(([currency, amount]) => invoiceAmount(amount, currency)).join(" + ");
+
+  return (
+    <section className={styles.section}>
+      <p className={unpaid.length > 0 ? styles.waiting : styles.muted}>
+        {unpaid.length > 0 ? interpolate(copy.owedTemplate, { amount: owed }) : copy.nothingOwed}
+      </p>
+
+      {invoices.length === 0 ? (
+        <p className={styles.muted}>{copy.emptyInvoices}</p>
+      ) : (
+        invoices.map((invoice) => (
+          <article key={invoice.id} className={styles.post}>
+            <div className={styles.postHead}>
+              {invoice.invoiceNumber && (
+                <span className={styles.chip}>{interpolate(copy.invoiceNumberTemplate, { number: invoice.invoiceNumber })}</span>
+              )}
+              <span className={styles.date}>
+                {interpolate(copy.issuedTemplate, { date: formatDayMonth(invoice.issueDate, months) })}
+              </span>
+              <span className={`${styles.status} ${INVOICE_STATUS_CLASS[invoice.status]}`}>
+                {copy.invoiceStatus[invoice.status]}
+              </span>
+            </div>
+            <h2 className={styles.postTitle}>{invoice.title}</h2>
+            <div className={styles.invoiceRow}>
+              <span className={styles.invoiceAmount}>{invoiceAmount(invoice.amount, invoice.currency)}</span>
+              {invoice.dueDate && invoice.status !== "PAID" && (
+                <span className={invoice.status === "OVERDUE" ? styles.overdueText : styles.date}>
+                  {interpolate(copy.dueTemplate, { date: formatDayMonth(invoice.dueDate, months) })}
+                </span>
+              )}
+            </div>
+          </article>
+        ))
+      )}
+
+      {paymentDetails ? (
+        <div className={styles.paymentDetails}>
+          <h2 className={styles.postTitle}>{copy.paymentDetailsTitle}</h2>
+          <p className={styles.paymentDetailsText}>{paymentDetails}</p>
+        </div>
+      ) : (
+        unpaid.length > 0 && <p className={styles.muted}>{copy.noPaymentDetails}</p>
+      )}
     </section>
   );
 }

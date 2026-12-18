@@ -300,3 +300,57 @@
   opacity: 0.6;
   cursor: default;
 }
+
+/* «Нагадати клієнту»: a quiet panel under the fields, so the footer keeps
+   its two main actions. The confirm step lives in the same panel. */
+.reminder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--ink-800);
+}
+
+.reminderText {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.reminderActions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.reminderBtn,
+.reminderCancel {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  transition: background var(--dur-fast) var(--ease-standard);
+}
+
+.reminderBtn {
+  align-self: flex-start;
+  background: var(--brand-500);
+  color: var(--on-brand);
+}
+
+.reminderBtn:hover:not(:disabled) {
+  background: var(--brand-600);
+}
+
+.reminderCancel {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text-1);
+}
+
+.reminderBtn:disabled,
+.reminderCancel:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

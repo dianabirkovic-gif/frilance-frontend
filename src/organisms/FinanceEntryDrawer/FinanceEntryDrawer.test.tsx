@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { ApiError } from "../../api/client";
 import type { FinanceEntry } from "../../api/finance";
 import { LocaleProvider } from "../../i18n/LocaleProvider";
 import { uk } from "../../i18n/locales/uk";
@@ -25,6 +26,7 @@ function entry(overrides: Partial<FinanceEntry> = {}): FinanceEntry {
     invoiceNumber: "0144",
     carriedOver: false,
     recipientUserId: null,
+    clientRemindedAt: null,
     ...overrides,
   };
 }
@@ -207,5 +209,46 @@ describe("FinanceEntryDrawer", () => {
     await waitFor(() =>
       expect(props.onSubmit).toHaveBeenCalledWith(expect.objectContaining({ recipientUserId: null })),
     );
+  });
+
+  /** The reminder emails a real person, so it asks once before it sends. */
+  it("asks before emailing the client a payment reminder, then says when it went", async () => {
+    const onRemindClient = vi
+      .fn()
+      .mockResolvedValue({ sentTo: "hello@brookside.test", remindedAt: new Date().toISOString() });
+    renderDrawer({ entry: entry(), onRemindClient });
+
+    fireEvent.click(screen.getByRole("button", { name: uk.financeEntryDrawer.remindClient }));
+    expect(onRemindClient).not.toHaveBeenCalled();
+    expect(screen.getByText(/Надіслати Brookside Wellness лист-нагадування/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: uk.financeEntryDrawer.reminderSend }));
+
+    await waitFor(() => expect(onRemindClient).toHaveBeenCalledWith(expect.objectContaining({ id: "entry-1" })));
+    expect(await screen.findByText(/Нагадування надіслано/)).toBeInTheDocument();
+    // A second one the same day would be refused by the server, so it is not offered.
+    expect(screen.getByRole("button", { name: uk.financeEntryDrawer.remindClient })).toBeDisabled();
+  });
+
+  it("offers no reminder for a paid invoice or one with no client", () => {
+    const onRemindClient = vi.fn();
+    renderDrawer({ entry: entry({ paymentStatus: "PAID" }), onRemindClient });
+    expect(screen.queryByRole("button", { name: uk.financeEntryDrawer.remindClient })).not.toBeInTheDocument();
+    cleanup();
+
+    renderDrawer({ entry: entry({ clientId: null, clientName: null }), onRemindClient });
+    expect(screen.queryByRole("button", { name: uk.financeEntryDrawer.remindClient })).not.toBeInTheDocument();
+  });
+
+  it("shows the server's reason when the reminder can't go", async () => {
+    const onRemindClient = vi
+      .fn()
+      .mockRejectedValue(new ApiError(400, "No email", "CLIENT_HAS_NO_EMAIL"));
+    renderDrawer({ entry: entry(), onRemindClient });
+
+    fireEvent.click(screen.getByRole("button", { name: uk.financeEntryDrawer.remindClient }));
+    fireEvent.click(screen.getByRole("button", { name: uk.financeEntryDrawer.reminderSend }));
+
+    expect(await screen.findByText(uk.apiError.clientHasNoEmail)).toBeInTheDocument();
   });
 });

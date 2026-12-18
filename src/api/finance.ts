@@ -68,6 +68,8 @@ export interface FinanceEntry {
   carriedOver: boolean;
   /** The team member a payout is paid to — it is what puts the row on their «Моя зп». */
   recipientUserId: string | null;
+  /** When the client was last sent a payment reminder by email, or null. */
+  clientRemindedAt: string | null;
 }
 
 /** Mirrors FinanceResponse.FinanceSummaryDto — the four stat cards. */
@@ -183,6 +185,37 @@ export function updatePaymentStatus(id: string, paymentStatus: PaymentStatus): P
 
 export function deleteFinanceEntry(id: string): Promise<void> {
   return apiRequest<void>(`/finance/entries/${id}`, { method: "DELETE" });
+}
+
+/** Mirrors PaymentReminderService.ReminderSent. */
+export interface ReminderSent {
+  sentTo: string;
+  remindedAt: string;
+}
+
+/**
+ * Emails the client a reminder about one unpaid invoice: the sum, the due
+ * date, the agency's payment details and a link to their cabinet. The server
+ * refuses a second one within a day (REMINDED_RECENTLY).
+ */
+export function remindClient(id: string): Promise<ReminderSent> {
+  return apiRequest<ReminderSent>(`/finance/entries/${id}/remind-client`, { method: "POST" });
+}
+
+/** Mirrors PaymentReminderService.PaymentSettings. */
+export interface PaymentSettings {
+  /** Free text the client sees in their cabinet and in a reminder: IBAN, card, FOP details. */
+  paymentDetails: string | null;
+  /** Whether the owner gets the morning email about invoices due or overdue. */
+  reminderEmails: boolean;
+}
+
+export function getPaymentSettings(): Promise<PaymentSettings> {
+  return apiRequest<PaymentSettings>("/settings/payments");
+}
+
+export function updatePaymentSettings(payload: PaymentSettings): Promise<PaymentSettings> {
+  return apiRequest<PaymentSettings>("/settings/payments", { method: "PUT", body: payload });
 }
 
 /** Mirrors FinanceResponse.MySalaryPaymentDto — one payout, with nothing about clients or invoices. */

@@ -121,3 +121,81 @@
   font-size: 13px;
   color: var(--danger);
 }
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 110px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--ink-900, transparent);
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--brand-500);
+}
+
+.counter,
+.counterOver {
+  align-self: flex-end;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.counterOver {
+  color: var(--danger);
+}
+
+.checkRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.checkRow input {
+  margin-top: 3px;
+  accent-color: var(--brand-500);
+}
+
+.formFooter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.save {
+  padding: 9px 16px;
+  border-radius: var(--r-md);
+  background: var(--brand-500);
+  color: var(--on-brand);
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.save:disabled {
+  opacity: 0.5;
+}
+
+.savedNote {
+  font-size: 12.5px;
+  color: var(--brand-400);
+}

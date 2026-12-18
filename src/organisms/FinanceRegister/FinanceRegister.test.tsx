@@ -25,6 +25,7 @@ function entry(overrides: Partial<FinanceEntry> = {}): FinanceEntry {
     invoiceNumber: "0142",
     carriedOver: false,
     recipientUserId: null,
+    clientRemindedAt: null,
     ...overrides,
   };
 }

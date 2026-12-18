@@ -16,6 +16,10 @@ const LOCALIZED_CODES: Record<string, keyof Dictionary["apiError"]> = {
   INVALID_CAMPAIGN_STAT: "invalidCampaignStat",
   INVALID_CAMPAIGN_PERIOD: "invalidCampaignPeriod",
   INVALID_FUNNEL_PERIOD: "invalidFunnelPeriod",
+  REMINDED_RECENTLY: "remindedRecently",
+  CLIENT_HAS_NO_EMAIL: "clientHasNoEmail",
+  NOT_REMINDABLE: "notRemindable",
+  PAYMENT_DETAILS_TOO_LONG: "paymentDetailsTooLong",
 };
 
 /**

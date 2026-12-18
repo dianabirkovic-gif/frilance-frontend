@@ -302,3 +302,44 @@
   color: var(--text-3);
   text-align: center;
 }
+
+.statusOverdue {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.invoiceRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.invoiceAmount {
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.overdueText {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.paymentDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--brand-500);
+}
+
+.paymentDetailsText {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
