@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   POST_STATUS_ORDER,
   POST_TYPE_ORDER,
+  SOCIAL_PLATFORM_ORDER,
+  type SocialPlatform,
   type ContentPlanClient,
   type Post,
   type PostStatus,
@@ -69,6 +71,7 @@ export function PostDrawer({
     scheduledDate: defaultDate,
     status: "DRAFT" as PostStatus,
     note: null as string | null,
+    platforms: ["INSTAGRAM"] as SocialPlatform[],
   });
   const [error, setError] = useState<string | null>(null);
 
@@ -112,6 +115,7 @@ export function PostDrawer({
             scheduledDate: post.scheduledDate,
             status: post.status,
             note: post.note,
+            platforms: post.platforms?.length ? post.platforms : ["INSTAGRAM"],
           }
         : {
             clientId: "",
@@ -120,6 +124,7 @@ export function PostDrawer({
             scheduledDate: defaultDate,
             status: "DRAFT",
             note: null,
+            platforms: ["INSTAGRAM"],
           },
     );
   }, [open, post, defaultDate]);
@@ -146,6 +151,7 @@ export function PostDrawer({
         scheduledDate: form.scheduledDate,
         status: form.status,
         note: form.note,
+        platforms: form.platforms,
       });
     } catch (err) {
       // Never `err.message` — that is the backend's English, and a validation
@@ -242,6 +248,39 @@ export function PostDrawer({
                 />
               </label>
             </div>
+
+            {/* Cross-posting: one piece of work, several networks. At least
+                one stays picked — a post goes out somewhere. */}
+            <fieldset className={styles.field}>
+              <legend>{t.postDrawer.fields.platforms}</legend>
+              <div className={styles.platforms}>
+                {SOCIAL_PLATFORM_ORDER.map((platform) => {
+                  const picked = form.platforms.includes(platform);
+                  return (
+                    <button
+                      key={platform}
+                      type="button"
+                      className={picked ? `${styles.platform} ${styles.platformOn}` : styles.platform}
+                      aria-pressed={picked}
+                      onClick={() =>
+                        setForm({
+                          ...form,
+                          platforms: picked
+                            ? form.platforms.length > 1
+                              ? form.platforms.filter((value) => value !== platform)
+                              : form.platforms
+                            : SOCIAL_PLATFORM_ORDER.filter(
+                                (value) => value === platform || form.platforms.includes(value),
+                              ),
+                        })
+                      }
+                    >
+                      {t.socialPlatform[platform]}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
 
             {/* The mockup's stepper: the lifecycle laid out in order, so the
                 next state is a click away rather than a dropdown away. */}

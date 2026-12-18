@@ -15,6 +15,23 @@ export const POST_TYPE_ORDER = ["REELS", "CAROUSEL", "POST", "STORIES", "TIKTOK"
 
 export type PostType = (typeof POST_TYPE_ORDER)[number];
 
+/**
+ * Where a publication goes out — mirrors the backend's `SocialPlatform`.
+ * Several on one post is cross-posting: one piece of work, several networks.
+ */
+export const SOCIAL_PLATFORM_ORDER = [
+  "INSTAGRAM",
+  "FACEBOOK",
+  "TIKTOK",
+  "YOUTUBE",
+  "TELEGRAM",
+  "THREADS",
+  "LINKEDIN",
+  "PINTEREST",
+] as const;
+
+export type SocialPlatform = (typeof SOCIAL_PLATFORM_ORDER)[number];
+
 /** The highest rating FR-08 allows ("оцінювати за 3-бальною шкалою"). */
 export const MAX_POST_RATING = 3;
 
@@ -47,6 +64,8 @@ export interface Post {
    * rendering it is a decision about markup you own.
    */
   note: string | null;
+  /** Where it goes out; never empty (old posts read as their type's network). */
+  platforms: SocialPlatform[];
 }
 
 /** Mirrors ContentPlanResponse.ContentPlanClientDto — the section's own client picker. */
@@ -82,6 +101,8 @@ export interface CreatePostPayload {
   status?: PostStatus;
   /** Null clears it; on update, omitting it means the same — the PUT is a full replacement. */
   note: string | null;
+  /** Omitted or empty keeps what the post has (a new post gets its type's network). */
+  platforms?: SocialPlatform[];
 }
 
 /** Mirrors UpdatePostRequest — a full replacement, every field required. */

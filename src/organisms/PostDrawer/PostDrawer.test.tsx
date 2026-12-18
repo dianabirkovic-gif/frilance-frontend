@@ -27,6 +27,7 @@ const existingPost: Post = {
   authorId: "author-1",
   authorName: "Оксана Коваль",
     note: null,
+    platforms: ["INSTAGRAM"],
 };
 
 function renderDrawer(props: Partial<Parameters<typeof PostDrawer>[0]> = {}) {
@@ -63,7 +64,21 @@ describe("PostDrawer", () => {
       scheduledDate: "2026-08-13",
       status: "DRAFT",
       note: null,
+      platforms: ["INSTAGRAM"],
     });
+  });
+
+  it("cross-posts to the networks picked, keeping at least one", () => {
+    const { onSubmit } = renderDrawer();
+
+    fireEvent.change(screen.getByLabelText(uk.postDrawer.fields.title), { target: { value: "Сторіс з кавою" } });
+    fireEvent.click(screen.getByRole("button", { name: uk.socialPlatform.TIKTOK }));
+    fireEvent.click(screen.getByRole("button", { name: uk.socialPlatform.FACEBOOK }));
+    fireEvent.click(screen.getByRole("button", { name: uk.postDrawer.submitIdle }));
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ platforms: ["INSTAGRAM", "FACEBOOK", "TIKTOK"] }),
+    );
   });
 
   it("pre-selects the client the page is filtered to", () => {
@@ -90,6 +105,7 @@ describe("PostDrawer", () => {
       scheduledDate: "2026-08-20",
       status: "PUBLISHED",
       note: existingPost.note,
+      platforms: ["INSTAGRAM"],
     });
   });
 

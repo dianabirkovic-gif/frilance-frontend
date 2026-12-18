@@ -28,6 +28,32 @@ export interface DashboardOverview {
   /** Empty for non-owners — the roster is owner-only. */
   teamWorkload: TeamMember[];
   eventLedger: LedgerEntry[];
+  /**
+   * «На сьогодні»: overdue first, then today, then tomorrow. Each source is
+   * gated server-side on its own section and on the caller's own clients;
+   * payments only ever reach the owner.
+   */
+  today: TodayItem[];
+}
+
+export type TodayKind = "PUBLICATION" | "APPROVAL" | "TARGET_TASK" | "PAYMENT";
+export type TodayWhen = "OVERDUE" | "TODAY" | "TOMORROW";
+
+export interface TodayItem {
+  kind: TodayKind;
+  when: TodayWhen;
+  /** `YYYY-MM-DD`. */
+  date: string;
+  title: string;
+  clientId: string | null;
+  clientName: string | null;
+  /** Post type for publications/approvals, task kind for targeting, null for payments. */
+  detail: string | null;
+  /** Payments only. */
+  amount: number | null;
+  currency: string | null;
+  /** Publications/approvals only — several means cross-posting. */
+  platforms: string[];
 }
 
 export interface Revenue {

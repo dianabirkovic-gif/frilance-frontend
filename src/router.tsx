@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router-dom";
 import { RequireAuth } from "./guards/RequireAuth/RequireAuth";
 import { RequireOwner } from "./guards/RequireOwner/RequireOwner";
 import { RequireTeamMember } from "./guards/RequireTeamMember/RequireTeamMember";
+import { RequireTenantOwner } from "./guards/RequireTenantOwner/RequireTenantOwner";
 import { RequireSection } from "./guards/RequireSection/RequireSection";
 import { AppShell } from "./templates/AppShell/AppShell";
 import { LoginPage } from "./pages/LoginPage/LoginPage";
@@ -18,6 +19,7 @@ import { MySalaryPage } from "./pages/MySalaryPage/MySalaryPage";
 import { PlanPage } from "./pages/PlanPage/PlanPage";
 import { TargetPage } from "./pages/TargetPage/TargetPage";
 import { TeamPage } from "./pages/TeamPage/TeamPage";
+import { SettingsPage } from "./pages/SettingsPage/SettingsPage";
 
 /**
  * New modules add a sibling route here and a nav entry in
@@ -91,6 +93,15 @@ export const router = createBrowserRouter([
           <RequireOwner>
             <TeamPage />
           </RequireOwner>
+        ),
+      },
+      // The account owner (agency owner or freelancer) switches sections on and off.
+      {
+        path: "settings",
+        element: (
+          <RequireTenantOwner>
+            <SettingsPage />
+          </RequireTenantOwner>
         ),
       },
       // Every signed-in user: a member reads their agency owner's plan, and anyone may leave a review.

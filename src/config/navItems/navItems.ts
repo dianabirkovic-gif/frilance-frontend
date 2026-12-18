@@ -8,6 +8,7 @@ import {
   FinanceIcon,
   OverviewIcon,
   ReportsIcon,
+  SettingsIcon,
   TargetIcon,
   TeamIcon,
 } from "../../atoms/icons/icons";
@@ -36,6 +37,11 @@ export interface NavItem {
    * whatever their section grants say — it is their own pay, not a section.
    */
   memberOnly?: boolean;
+  /**
+   * Only for whoever owns the account (OWNER, FREELANCER): their own account
+   * settings. Hidden from invited members.
+   */
+  tenantOwnerOnly?: boolean;
   badge?: number;
   danger?: boolean;
 }
@@ -70,6 +76,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { labelKey: "team", icon: TeamIcon, path: "/team", ownerOnly: true },
       // No section and no role flag: everyone has a plan (a member's is the owner's).
       { labelKey: "plan", icon: FinanceIcon, path: "/plan" },
+      { labelKey: "settings", icon: SettingsIcon, path: "/settings", tenantOwnerOnly: true },
     ],
   },
 ];
@@ -137,6 +144,9 @@ function isVisible(
     return false;
   }
   if (item.memberOnly && !isTeamMember) {
+    return false;
+  }
+  if (item.tenantOwnerOnly && isTeamMember) {
     return false;
   }
   return !item.section || canView(item.section);

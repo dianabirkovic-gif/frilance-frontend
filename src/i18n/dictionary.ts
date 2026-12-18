@@ -1,7 +1,7 @@
 import type { AccessLevel, AppSection, Role } from "../api/auth";
 import type { ClientStage, ClientStatus } from "../api/clients";
-import type { PostStatus, PostType } from "../api/contentPlan";
-import type { EventTag } from "../api/dashboard";
+import type { PostStatus, PostType, SocialPlatform } from "../api/contentPlan";
+import type { EventTag, TodayKind, TodayWhen } from "../api/dashboard";
 import type { TargetTaskKind, TargetTaskStatus } from "../api/target";
 import type { CampaignPlatform, CampaignStatus, CreativeKind, FunnelOutcome } from "../api/targetAds";
 import type { FunnelBudget } from "../data/funnelLibrary";
@@ -12,7 +12,7 @@ import type { PluralForms } from "../utils/plural";
 import type { ChipTone } from "../atoms/Chip/Chip";
 
 export type NavGroupKey = "work" | "business";
-export type NavItemKey = "overview" | "clients" | "content" | "target" | "finance" | "reports" | "analytics" | "team" | "mySalary" | "plan";
+export type NavItemKey = "overview" | "clients" | "content" | "target" | "finance" | "reports" | "analytics" | "team" | "mySalary" | "plan" | "settings";
 export type FilterId = "all" | "active" | "attention" | "archived";
 export type ClientDetailTab = "overview" | "content" | "finance" | "files" | "notes";
 /** The content plan's three renderings of the same posts — the mockup's view toggle. */
@@ -264,6 +264,8 @@ export interface Dictionary {
       date: string;
       status: string;
       note: string;
+      /** Where the post goes out; several is cross-posting. */
+      platforms: string;
     };
     /** Sits under the note field: what it is for, in one line. */
     noteHint: string;
@@ -276,6 +278,34 @@ export interface Dictionary {
   /** The same statuses where the room is a chip or a stepper segment, not a table cell. */
   postStatusShort: Record<PostStatus, string>;
   postType: Record<PostType, string>;
+  socialPlatform: Record<SocialPlatform, string>;
+  /** The «На сьогодні» block at the top of the Overview. */
+  todayPanel: {
+    title: string;
+    /** `{count}` things in the block. */
+    countTemplate: string;
+    empty: string;
+    groups: Record<TodayWhen, string>;
+    kinds: Record<TodayKind, string>;
+    /** Shown when there are more than the block lists. */
+    openLabel: string;
+  };
+  /** Workspace settings — owner or freelancer only. */
+  settingsPage: {
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    retry: string;
+    sectionsTitle: string;
+    sectionsHint: string;
+    sectionHints: Record<"CONTENT" | "TARGET" | "FINANCE", string>;
+    on: string;
+    off: string;
+    saveError: string;
+    keepOneNote: string;
+    teamNote: string;
+  };
   /** The targetologist's task board (the Таргет section). */
   targetKind: Record<TargetTaskKind, string>;
   targetStatus: Record<TargetTaskStatus, string>;

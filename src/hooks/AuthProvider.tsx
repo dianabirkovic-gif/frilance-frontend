@@ -41,6 +41,8 @@ interface AuthContextValue {
   /** Self-service sign-up (FREELANCER or agency OWNER); signs the new account in exactly like `login`. */
   register: (request: authApi.RegisterRequest) => Promise<authApi.AuthResponse>;
   logout: () => void;
+  /** Re-reads grants from `/auth/me` — after switching a section on or off, say. */
+  refreshSession: () => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -119,6 +121,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [accessToken, logout]);
 
+  const refreshSession = useCallback(async () => {
+    const current = await authApi.getCurrentUser();
+    const storedUser: StoredUser = {
+      fullName: current.fullName,
+      role: current.role,
+      access: current.access,
+    };
+    setStoredUser(storedUser);
+    setUser(storedUser);
+  }, []);
+
   const login = useCallback(
     async (email: string, password: string) => {
       const response = await authApi.login({ email, password });
@@ -168,6 +181,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         claimInvite,
         register,
         logout,
+        refreshSession,
       }}
     >
       {children}

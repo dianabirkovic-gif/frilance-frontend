@@ -10,7 +10,7 @@ import { DashboardPage } from "./DashboardPage";
 
 let role: Role = "OWNER";
 vi.mock("../../hooks/useAuth", () => ({
-  useAuth: () => ({ user: { role } }),
+  useAuth: () => ({ user: { role }, canView: () => true }),
 }));
 
 let overview: DashboardOverview;
@@ -35,6 +35,7 @@ const ownerOverview = (): DashboardOverview => ({
   },
   teamWorkload: [{ name: "Оксана", role: "SMM", loadPercent: 80, clientCount: 3 }],
   eventLedger: [],
+  today: [],
 });
 
 const memberOverview = (): DashboardOverview => ({

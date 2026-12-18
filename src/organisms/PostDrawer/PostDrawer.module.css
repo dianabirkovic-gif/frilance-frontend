@@ -288,3 +288,25 @@
   opacity: 0.6;
   cursor: default;
 }
+
+.platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+.platform {
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--ink-800);
+  color: var(--text-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.platformOn {
+  background: var(--brand-500);
+  border-color: var(--brand-500);
+  color: var(--on-brand);
+}

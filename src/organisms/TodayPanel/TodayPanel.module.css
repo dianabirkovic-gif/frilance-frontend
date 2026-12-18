@@ -1,0 +1,155 @@
+.panel {
+  padding: 16px 18px;
+  border-radius: var(--r-lg, 16px);
+  border: 1px solid var(--brand-500);
+  background: linear-gradient(135deg, var(--brand-100), var(--brand-50));
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.count {
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  background: var(--brand-500);
+  color: var(--on-brand);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.empty {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+
+.groups {
+  display: grid;
+  gap: 14px;
+}
+
+@media (min-width: 900px) {
+  .groups {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+}
+
+.groupLabel {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--brand-400);
+  margin-bottom: 6px;
+}
+
+.groupLabel.overdue {
+  color: var(--danger);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--ink-800);
+  border: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.item:hover {
+  border-color: var(--brand-400);
+}
+
+.kind {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--brand-100);
+  color: var(--brand-400);
+}
+
+.kind.approval {
+  background: rgba(217, 164, 65, 0.16);
+  color: var(--gold-500);
+}
+
+.kind.target_task {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.kind.payment {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.itemTitle {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.meta {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.platform {
+  padding: 1px 6px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  font-size: 10.5px;
+  color: var(--text-2);
+}
+
+.amount {
+  flex: 0 0 auto;
+  font-family: var(--f-mono, inherit);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-1);
+}

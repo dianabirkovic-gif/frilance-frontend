@@ -6,6 +6,7 @@ import { EventLedger } from "../../organisms/EventLedger/EventLedger";
 import { FinanceStrip } from "../../organisms/FinanceStrip/FinanceStrip";
 import { RevenueHero } from "../../organisms/RevenueHero/RevenueHero";
 import { TeamWorkload } from "../../organisms/TeamWorkload/TeamWorkload";
+import { TodayPanel } from "../../organisms/TodayPanel/TodayPanel";
 import { usePageHeader } from "../../templates/AppShell/PageHeaderContext";
 import styles from "./DashboardPage.module.css";
 import { useDashboardOverview } from "./useDashboardOverview";
@@ -13,7 +14,7 @@ import { useDashboardOverview } from "./useDashboardOverview";
 export function DashboardPage() {
   const { data, isLoading, isError, error, refetch } = useDashboardOverview();
   const { t } = useLocale();
-  const { user } = useAuth();
+  const { user, canView } = useAuth();
   // Team load is for the people who balance it. The backend already sends an
   // empty list to everyone else; this keeps the panel from rendering as an
   // empty box in the layout.
@@ -40,6 +41,8 @@ export function DashboardPage() {
 
   return (
     <div className={styles.page}>
+      <TodayPanel items={data.today ?? []} />
+
       {/* The agency's income is the owner's. A team member has no revenue to show,
           so the panel is absent rather than an empty box, and the attention list
           takes the full row. */}
@@ -49,8 +52,10 @@ export function DashboardPage() {
       </div>
 
       <div className={showTeamWorkload ? styles.gridStrip : styles.gridStripPair}>
-        <ContentPlanStrip days={data.contentPlanWeek} />
-        <FinanceStrip summary={data.financeSummary} />
+        {canView("CONTENT") && <ContentPlanStrip days={data.contentPlanWeek} />}
+        {(user?.role !== "OWNER" && user?.role !== "FREELANCER") || canView("FINANCE") ? (
+          <FinanceStrip summary={data.financeSummary} />
+        ) : null}
         {showTeamWorkload && <TeamWorkload members={data.teamWorkload} />}
       </div>
 
