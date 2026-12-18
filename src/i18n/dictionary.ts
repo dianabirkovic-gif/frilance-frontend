@@ -929,6 +929,7 @@ export interface Dictionary {
     /** "Оплачено до {date}". */
     activeStatusTemplate: string;
     expiredStatus: string;
+    freeStatus: string;
     /** No payment button exists yet — this says so instead of pretending to charge. */
     paymentSoon: string;
     /** "{count} днів" / "{count} тижні" — the review bonus spelled out; weeks when it divides evenly. */

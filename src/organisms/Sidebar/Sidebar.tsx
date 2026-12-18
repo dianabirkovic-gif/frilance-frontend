@@ -84,7 +84,7 @@ export function Sidebar({ userName, userRole, navGroups, subscription = null }: 
         </nav>
       ))}
 
-      {subscription && subscription.status !== "ACTIVE" && (
+      {subscription && subscription.status !== "ACTIVE" && subscription.status !== "FREE" && (
         <NavLink
           to="/plan"
           className={
@@ -97,7 +97,7 @@ export function Sidebar({ userName, userRole, navGroups, subscription = null }: 
         </NavLink>
       )}
 
-      <div className={subscription && subscription.status !== "ACTIVE" ? `${styles.sidebarFoot} ${styles.afterPill}` : styles.sidebarFoot}>
+      <div className={subscription && subscription.status !== "ACTIVE" && subscription.status !== "FREE" ? `${styles.sidebarFoot} ${styles.afterPill}` : styles.sidebarFoot}>
         <div className={styles.avatar}>{initials(userName)}</div>
         <div>
           <div className={styles.userName}>{userName}</div>

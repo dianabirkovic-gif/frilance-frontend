@@ -4,7 +4,7 @@ import { apiRequest } from "./client";
 export type SubscriptionPlan = "FREELANCER" | "AGENCY";
 
 /** Mirrors the backend's subscription status. */
-export type SubscriptionStatus = "TRIAL" | "ACTIVE" | "EXPIRED";
+export type SubscriptionStatus = "TRIAL" | "ACTIVE" | "EXPIRED" | "FREE";
 
 /** Mirrors the backend's `SubscriptionResponse` exactly — keep in sync. */
 export interface SubscriptionResponse {

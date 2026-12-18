@@ -41,6 +41,8 @@ function statusLine(subscription: SubscriptionResponse, t: Dictionary, locale: s
       });
     case "EXPIRED":
       return t.planPage.expiredStatus;
+    case "FREE":
+      return t.planPage.freeStatus;
   }
 }
 
@@ -135,7 +137,7 @@ export function PlanPage() {
             <p className={data.status === "EXPIRED" ? `${styles.status} ${styles.expired}` : styles.status}>
               {statusLine(data, t, locale)}
             </p>
-            <p className={styles.note}>{t.planPage.paymentSoon}</p>
+            {data.status !== "FREE" && <p className={styles.note}>{t.planPage.paymentSoon}</p>}
           </section>
 
           <section className={styles.card}>

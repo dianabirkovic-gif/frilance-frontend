@@ -968,6 +968,7 @@ export const uk: Dictionary = {
     },
     activeStatusTemplate: "Оплачено до {date}",
     expiredStatus: "Пробний період закінчився",
+    freeStatus: "Безкоштовно назавжди, разом із командою",
     paymentSoon: "Оплату карткою підключимо найближчим часом. Поки ви користуєтеся сервісом безкоштовно.",
     days: { one: "{count} день", few: "{count} дні", many: "{count} днів", other: "{count} дня" },
     weeks: { one: "{count} тиждень", few: "{count} тижні", many: "{count} тижнів", other: "{count} тижня" },

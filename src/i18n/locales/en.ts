@@ -967,6 +967,7 @@ export const en: Dictionary = {
     },
     activeStatusTemplate: "Paid until {date}",
     expiredStatus: "Your free trial has ended",
+    freeStatus: "Free for good, team included",
     paymentSoon: "Card payments are coming soon. Until then, you can use the service for free.",
     days: { one: "{count} day", few: "{count} days", many: "{count} days", other: "{count} days" },
     weeks: { one: "{count} week", few: "{count} weeks", many: "{count} weeks", other: "{count} weeks" },

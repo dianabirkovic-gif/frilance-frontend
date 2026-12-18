@@ -89,6 +89,14 @@ describe("PlanPage", () => {
     expect(screen.queryByText("Отримайте ще 2 тижні безкоштовно")).not.toBeInTheDocument();
   });
 
+  it("says a free account is free for good and does not mention paying", async () => {
+    getSubscriptionMock.mockResolvedValue(subscription({ plan: "AGENCY", priceUah: 699, status: "FREE" }));
+    renderPage();
+
+    expect(await screen.findByText(uk.planPage.freeStatus)).toBeInTheDocument();
+    expect(screen.queryByText(uk.planPage.paymentSoon)).not.toBeInTheDocument();
+  });
+
   it("keeps the send button off until the review is long enough", async () => {
     getSubscriptionMock.mockResolvedValue(subscription());
     renderPage();
