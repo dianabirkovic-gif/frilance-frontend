@@ -109,7 +109,10 @@ export async function apiRequest<TResponse>(path: string, options: RequestOption
     );
   }
 
-  if (response.status === 204) {
+  // 204, or any success the server sent with an explicitly empty body (a bare
+  // `ResponseEntity.ok().build()`), has nothing to parse — `response.json()`
+  // would throw on it and turn a success into an error.
+  if (response.status === 204 || response.headers.get("Content-Length") === "0") {
     return undefined as TResponse;
   }
 

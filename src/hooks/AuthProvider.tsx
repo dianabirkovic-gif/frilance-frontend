@@ -38,6 +38,8 @@ interface AuthContextValue {
   ownsTenant: boolean;
   login: (email: string, password: string) => Promise<authApi.AuthResponse>;
   claimInvite: (email: string, token: string, password: string) => Promise<authApi.AuthResponse>;
+  /** Self-service sign-up (FREELANCER or agency OWNER); signs the new account in exactly like `login`. */
+  register: (request: authApi.RegisterRequest) => Promise<authApi.AuthResponse>;
   logout: () => void;
 }
 
@@ -135,6 +137,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [applySession],
   );
 
+  const register = useCallback(
+    async (request: authApi.RegisterRequest) => {
+      const response = await authApi.register(request);
+      applySession(response);
+      return response;
+    },
+    [applySession],
+  );
+
   // Unknown grants deny rather than allow: the tab appearing a moment late is
   // better than one appearing that the member can't actually open.
   const canView = useCallback((section: AppSection) => user?.access?.[section] !== "NONE" && !!user?.access, [user]);
@@ -155,6 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ownsTenant,
         login,
         claimInvite,
+        register,
         logout,
       }}
     >

@@ -35,6 +35,69 @@ export interface Dictionary {
     submitIdle: string;
     submitLoading: string;
     genericError: string;
+    forgotPassword: string;
+    noAccount: string;
+    registerLink: string;
+  };
+  /** Shared by the public auth screens (sign-up, forgot / reset password). */
+  authForm: {
+    emailInvalid: string;
+    passwordTooShort: string;
+    tooManyAttempts: string;
+    backToLogin: string;
+  };
+  registerPage: {
+    title: string;
+    intro: string;
+    fullName: string;
+    email: string;
+    password: string;
+    passwordHint: string;
+    workModeLegend: string;
+    workModeFreelancer: string;
+    workModeAgency: string;
+    submitIdle: string;
+    submitLoading: string;
+    fullNameRequired: string;
+    workModeRequired: string;
+    emailTaken: string;
+    genericError: string;
+    /**
+     * The consent line is four pieces so the two phrases can be links:
+     * prefix + <terms link> + joiner + <privacy link> + suffix.
+     */
+    consentPrefix: string;
+    consentTerms: string;
+    consentJoiner: string;
+    consentPrivacy: string;
+    consentSuffix: string;
+    haveAccount: string;
+    loginLink: string;
+  };
+  forgotPasswordPage: {
+    title: string;
+    intro: string;
+    email: string;
+    submitIdle: string;
+    submitLoading: string;
+    /** Shown after every accepted request — never says whether the account exists. */
+    sent: string;
+    spamHint: string;
+    genericError: string;
+  };
+  resetPasswordPage: {
+    title: string;
+    intro: string;
+    newPassword: string;
+    repeatPassword: string;
+    submitIdle: string;
+    submitLoading: string;
+    mismatch: string;
+    success: string;
+    loginLink: string;
+    invalidLink: string;
+    requestNewLink: string;
+    genericError: string;
   };
   claimInvitePage: {
     intro: string;

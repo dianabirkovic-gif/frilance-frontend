@@ -63,6 +63,22 @@ export interface ClaimInviteRequest {
   password: string;
 }
 
+/**
+ * Asks the backend to email a reset link (`<site>/reset-password?token=…`).
+ * Answers 204 whether or not the address has an account — the UI must say
+ * the same neutral thing either way, never "no such account". 429 when the
+ * address or client asked too often.
+ */
+export interface PasswordResetRequest {
+  email: string;
+}
+
+/** The one-time `token` from the emailed link plus the new password (min 6, same rule as sign-up). */
+export interface PasswordResetConfirmRequest {
+  token: string;
+  newPassword: string;
+}
+
 /** FR-01 only — see backend CLAUDE.md for why FR-02 (agency role login) isn't here yet. */
 export function login(request: LoginRequest): Promise<AuthResponse> {
   return apiRequest<AuthResponse>("/auth/login", { method: "POST", body: request, auth: false });
@@ -86,4 +102,17 @@ export function claimInvite(request: ClaimInviteRequest): Promise<AuthResponse> 
  */
 export function getCurrentUser(): Promise<CurrentUser> {
   return apiRequest<CurrentUser>("/auth/me");
+}
+
+/** 204 No Content — `apiRequest` resolves an empty 204 to `undefined`. */
+export function requestPasswordReset(request: PasswordResetRequest): Promise<void> {
+  return apiRequest<void>("/auth/password-reset/request", { method: "POST", body: request, auth: false });
+}
+
+/**
+ * 204 on success. A bad, expired or already-used token is a 400 with one
+ * generic message — the backend doesn't say which, and the UI doesn't either.
+ */
+export function confirmPasswordReset(request: PasswordResetConfirmRequest): Promise<void> {
+  return apiRequest<void>("/auth/password-reset/confirm", { method: "POST", body: request, auth: false });
 }

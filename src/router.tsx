@@ -6,6 +6,9 @@ import { RequireSection } from "./guards/RequireSection/RequireSection";
 import { AppShell } from "./templates/AppShell/AppShell";
 import { LoginPage } from "./pages/LoginPage/LoginPage";
 import { ClaimInvitePage } from "./pages/ClaimInvitePage/ClaimInvitePage";
+import { RegisterPage } from "./pages/RegisterPage/RegisterPage";
+import { ForgotPasswordPage } from "./pages/ForgotPasswordPage/ForgotPasswordPage";
+import { ResetPasswordPage } from "./pages/ResetPasswordPage/ResetPasswordPage";
 import { DashboardPage } from "./pages/DashboardPage/DashboardPage";
 import { ClientsPage } from "./pages/ClientsPage/ClientsPage";
 import { ContentPlanPage } from "./pages/ContentPlanPage/ContentPlanPage";
@@ -21,6 +24,10 @@ import { TeamPage } from "./pages/TeamPage/TeamPage";
 export const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
   { path: "/claim-invite", element: <ClaimInvitePage /> },
+  { path: "/register", element: <RegisterPage /> },
+  { path: "/forgot-password", element: <ForgotPasswordPage /> },
+  // The emailed reset link lands here as /reset-password?token=…
+  { path: "/reset-password", element: <ResetPasswordPage /> },
   {
     path: "/",
     element: (
