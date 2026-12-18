@@ -76,7 +76,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { labelKey: "team", icon: TeamIcon, path: "/team", ownerOnly: true },
       // No section and no role flag: everyone has a plan (a member's is the owner's).
       { labelKey: "plan", icon: FinanceIcon, path: "/plan" },
-      { labelKey: "settings", icon: SettingsIcon, path: "/settings", tenantOwnerOnly: true },
+      // Everyone: a member connects their own Telegram here.
+      { labelKey: "settings", icon: SettingsIcon, path: "/settings" },
     ],
   },
 ];

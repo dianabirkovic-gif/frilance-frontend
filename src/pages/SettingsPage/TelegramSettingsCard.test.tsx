@@ -1,0 +1,63 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { disconnectTelegram, getTelegramStatus, startTelegramLink } from "../../api/telegram";
+import { LocaleProvider } from "../../i18n/LocaleProvider";
+import { uk } from "../../i18n/locales/uk";
+import { TelegramSettingsCard } from "./TelegramSettingsCard";
+
+vi.mock("../../api/telegram", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../api/telegram")>()),
+  getTelegramStatus: vi.fn(),
+  startTelegramLink: vi.fn(),
+  disconnectTelegram: vi.fn(),
+}));
+
+function renderCard() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={queryClient}>
+      <LocaleProvider>
+        <TelegramSettingsCard />
+      </LocaleProvider>
+    </QueryClientProvider>,
+  );
+}
+
+describe("TelegramSettingsCard", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("gives a link to the bot when not connected", async () => {
+    vi.mocked(getTelegramStatus).mockResolvedValue({ available: true, connected: false });
+    vi.mocked(startTelegramLink).mockResolvedValue({ url: "https://t.me/FreelanceOSBot?start=abc" });
+    renderCard();
+
+    expect(await screen.findByText(uk.settingsPage.telegramNotConnected)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: uk.settingsPage.telegramConnect }));
+
+    const link = await screen.findByRole("link", { name: uk.settingsPage.telegramOpenBot });
+    expect(link).toHaveAttribute("href", "https://t.me/FreelanceOSBot?start=abc");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(screen.getByText(uk.settingsPage.telegramLinkNote)).toBeInTheDocument();
+  });
+
+  it("disconnects a connected chat", async () => {
+    vi.mocked(getTelegramStatus).mockResolvedValue({ available: true, connected: true });
+    vi.mocked(disconnectTelegram).mockResolvedValue({ available: true, connected: false });
+    renderCard();
+
+    expect(await screen.findByText(uk.settingsPage.telegramConnected)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: uk.settingsPage.telegramDisconnect }));
+
+    await waitFor(() => expect(disconnectTelegram).toHaveBeenCalled());
+    expect(await screen.findByText(uk.settingsPage.telegramNotConnected)).toBeInTheDocument();
+  });
+
+  it("says Telegram isn't set up yet when the server has no bot", async () => {
+    vi.mocked(getTelegramStatus).mockResolvedValue({ available: false, connected: false });
+    renderCard();
+
+    expect(await screen.findByText(uk.settingsPage.telegramUnavailable)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: uk.settingsPage.telegramConnect })).not.toBeInTheDocument();
+  });
+});

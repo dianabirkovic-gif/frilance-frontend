@@ -5,18 +5,35 @@ import { useAuth } from "../../hooks/useAuth";
 import { useLocale } from "../../i18n/useLocale";
 import { usePageHeader } from "../../templates/AppShell/PageHeaderContext";
 import { PaymentSettingsCard } from "./PaymentSettingsCard";
+import { TelegramSettingsCard } from "./TelegramSettingsCard";
 import styles from "./SettingsPage.module.css";
 
 type SwitchableSection = "CONTENT" | "TARGET" | "FINANCE";
 
 /**
- * «Налаштування»: the account owner (agency owner or freelancer) switches off
- * the sections they don't use — an SMM-only freelancer turns off Таргет, a
- * targetologist turns off the content plan. Switched-off sections disappear
- * for everyone in the account; nothing is deleted. Per-person access inside
- * an agency stays in «Команда».
+ * «Налаштування». Everyone connects their own Telegram here. The account
+ * owner (agency owner or freelancer) also switches off the sections they don't
+ * use — an SMM-only freelancer turns off Таргет, a targetologist turns off the
+ * content plan — and sets the payment details. Switched-off sections disappear
+ * for everyone in the account; nothing is deleted. Per-person access inside an
+ * agency stays in «Команда».
  */
 export function SettingsPage() {
+  const { t } = useLocale();
+  const { ownsTenant } = useAuth();
+
+  usePageHeader({ title: t.settingsPage.title, subtitle: t.settingsPage.subtitle });
+
+  return (
+    <div className={styles.page}>
+      {ownsTenant && <OwnerSettings />}
+      <TelegramSettingsCard />
+    </div>
+  );
+}
+
+/** The workspace-wide part: sections on/off, payment details, the team note. */
+function OwnerSettings() {
   const { t } = useLocale();
   const { refreshSession, canManageTeam } = useAuth();
   const queryClient = useQueryClient();
@@ -34,8 +51,6 @@ export function SettingsPage() {
       await queryClient.invalidateQueries();
     },
   });
-
-  usePageHeader({ title: t.settingsPage.title, subtitle: t.settingsPage.subtitle });
 
   if (isLoading) {
     return <div className={styles.state}>{t.settingsPage.loading}</div>;
@@ -71,7 +86,7 @@ export function SettingsPage() {
   }
 
   return (
-    <div className={styles.page}>
+    <>
       <section className={styles.card} aria-labelledby="settings-sections">
         <h2 id="settings-sections" className={styles.cardTitle}>
           {t.settingsPage.sectionsTitle}
@@ -118,6 +133,6 @@ export function SettingsPage() {
       {!disabled.has("FINANCE") && <PaymentSettingsCard />}
 
       {canManageTeam && <p className={styles.note}>{t.settingsPage.teamNote}</p>}
-    </div>
+    </>
   );
 }

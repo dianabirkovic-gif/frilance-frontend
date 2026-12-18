@@ -2,7 +2,6 @@ import { createBrowserRouter } from "react-router-dom";
 import { RequireAuth } from "./guards/RequireAuth/RequireAuth";
 import { RequireOwner } from "./guards/RequireOwner/RequireOwner";
 import { RequireTeamMember } from "./guards/RequireTeamMember/RequireTeamMember";
-import { RequireTenantOwner } from "./guards/RequireTenantOwner/RequireTenantOwner";
 import { RequireSection } from "./guards/RequireSection/RequireSection";
 import { AppShell } from "./templates/AppShell/AppShell";
 import { LoginPage } from "./pages/LoginPage/LoginPage";
@@ -98,15 +97,8 @@ export const router = createBrowserRouter([
           </RequireOwner>
         ),
       },
-      // The account owner (agency owner or freelancer) switches sections on and off.
-      {
-        path: "settings",
-        element: (
-          <RequireTenantOwner>
-            <SettingsPage />
-          </RequireTenantOwner>
-        ),
-      },
+      // Everyone connects their own Telegram; the account owner also switches sections and sets payment details.
+      { path: "settings", element: <SettingsPage /> },
       // Every signed-in user: a member reads their agency owner's plan, and anyone may leave a review.
       { path: "plan", element: <PlanPage /> },
     ],

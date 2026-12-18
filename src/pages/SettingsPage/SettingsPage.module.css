@@ -183,6 +183,8 @@
 }
 
 .save {
+  display: inline-block;
+  text-decoration: none;
   padding: 9px 16px;
   border-radius: var(--r-md);
   background: var(--brand-500);

@@ -20,6 +20,7 @@ const LOCALIZED_CODES: Record<string, keyof Dictionary["apiError"]> = {
   CLIENT_HAS_NO_EMAIL: "clientHasNoEmail",
   NOT_REMINDABLE: "notRemindable",
   PAYMENT_DETAILS_TOO_LONG: "paymentDetailsTooLong",
+  TELEGRAM_NOT_CONFIGURED: "telegramNotConfigured",
 };
 
 /**

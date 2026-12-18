@@ -234,6 +234,7 @@ export interface Dictionary {
     invalidCampaignPeriod: string;
     invalidFunnelPeriod: string;
     remindedRecently: string;
+    telegramNotConfigured: string;
     clientHasNoEmail: string;
     notRemindable: string;
     paymentDetailsTooLong: string;
@@ -413,6 +414,16 @@ export interface Dictionary {
     save: string;
     saving: string;
     saved: string;
+    telegramTitle: string;
+    telegramHint: string;
+    telegramConnected: string;
+    telegramNotConnected: string;
+    telegramConnect: string;
+    telegramConnecting: string;
+    telegramOpenBot: string;
+    telegramLinkNote: string;
+    telegramDisconnect: string;
+    telegramUnavailable: string;
   };
   /** The targetologist's task board (the Таргет section). */
   targetKind: Record<TargetTaskKind, string>;
