@@ -310,3 +310,29 @@
   border-color: var(--brand-500);
   color: var(--on-brand);
 }
+
+.clientAnswer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  font-size: 13px;
+  border: 1px solid var(--line);
+}
+
+.clientApproved {
+  border-color: var(--brand-500);
+  background: var(--brand-50);
+  color: var(--brand-400);
+}
+
+.clientChanges {
+  border-color: var(--gold-500);
+  background: rgba(217, 164, 65, 0.12);
+  color: var(--text-1);
+}
+
+.clientChanges strong {
+  color: var(--gold-500);
+}

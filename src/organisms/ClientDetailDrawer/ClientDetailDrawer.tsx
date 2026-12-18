@@ -11,7 +11,7 @@ import { initials } from "../../utils/initials";
 import { CooperationTimeline } from "./CooperationTimeline";
 import styles from "./ClientDetailDrawer.module.css";
 
-const TAB_ORDER: ClientDetailTab[] = ["overview", "content", "finance", "files", "notes"];
+const TAB_ORDER: ClientDetailTab[] = ["overview", "content", "finance", "files", "notes", "portal"];
 
 const REVENUE_FORMAT = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 0 });
 
@@ -47,6 +47,8 @@ interface ClientDetailDrawerProps {
   financeTab?: ReactNode;
   filesTab?: ReactNode;
   notesTab?: ReactNode;
+  /** The «Кабінет» tab: the client's private link. Passed in like the others. */
+  portalTab?: ReactNode;
   /**
    * Owns the tenant — the only one who may edit a client's terms or archive it.
    * Distinct from `canEdit`, which is the Clients grant and still decides who
@@ -84,6 +86,7 @@ export function ClientDetailDrawer({
   financeTab,
   filesTab,
   notesTab,
+  portalTab,
   canManageClient,
   onEdit,
   onSaveAssignees,
@@ -122,6 +125,7 @@ export function ClientDetailDrawer({
             financeTab={financeTab}
             filesTab={filesTab}
             notesTab={notesTab}
+            portalTab={portalTab}
             canManageClient={canManageClient}
             onEdit={onEdit}
             onSaveAssignees={onSaveAssignees}
@@ -146,6 +150,7 @@ function ClientDetailContent({
   financeTab,
   filesTab,
   notesTab,
+  portalTab,
   canManageClient,
   onEdit,
   onSaveAssignees,
@@ -163,6 +168,8 @@ function ClientDetailContent({
   financeTab?: ReactNode;
   filesTab?: ReactNode;
   notesTab?: ReactNode;
+  /** The «Кабінет» tab: the client's private link. Passed in like the others. */
+  portalTab?: ReactNode;
   canManageClient: boolean;
   onEdit: () => void;
   onSaveAssignees: (assigneeIds: string[]) => Promise<unknown>;
@@ -292,6 +299,12 @@ function ClientDetailContent({
         (notesTab ?? (
           <div className={styles.body}>
             <div className={styles.empty}>{t.clientDetailDrawer.notesEmpty}</div>
+          </div>
+        ))}
+      {activeTab === "portal" &&
+        (portalTab ?? (
+          <div className={styles.body}>
+            <div className={styles.empty}>{t.clientPortalLink.intro}</div>
           </div>
         ))}
 

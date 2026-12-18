@@ -38,6 +38,10 @@ function post(overrides: Partial<Post> = {}): Post {
     authorName: null,
     note: null,
     platforms: ["INSTAGRAM"],
+    caption: null,
+    clientDecision: null,
+    clientComment: null,
+    clientDecidedAt: null,
     ...overrides,
   };
 }

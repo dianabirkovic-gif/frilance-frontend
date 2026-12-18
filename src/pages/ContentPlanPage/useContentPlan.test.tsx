@@ -27,6 +27,10 @@ function post(id: string, scheduledDate: string): Post {
     authorName: null,
     note: null,
     platforms: ["INSTAGRAM"],
+    caption: null,
+    clientDecision: null,
+    clientComment: null,
+    clientDecidedAt: null,
   };
 }
 

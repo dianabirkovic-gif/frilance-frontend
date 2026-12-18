@@ -1,6 +1,6 @@
 import type { AccessLevel, AppSection, Role } from "../api/auth";
 import type { ClientStage, ClientStatus } from "../api/clients";
-import type { PostStatus, PostType, SocialPlatform } from "../api/contentPlan";
+import type { ClientDecision, PostStatus, PostType, SocialPlatform } from "../api/contentPlan";
 import type { EventTag, TodayKind, TodayWhen } from "../api/dashboard";
 import type { TargetTaskKind, TargetTaskStatus } from "../api/target";
 import type { CampaignPlatform, CampaignStatus, CreativeKind, FunnelOutcome } from "../api/targetAds";
@@ -14,7 +14,7 @@ import type { ChipTone } from "../atoms/Chip/Chip";
 export type NavGroupKey = "work" | "business";
 export type NavItemKey = "overview" | "clients" | "content" | "target" | "finance" | "reports" | "analytics" | "team" | "mySalary" | "plan" | "settings";
 export type FilterId = "all" | "active" | "attention" | "archived";
-export type ClientDetailTab = "overview" | "content" | "finance" | "files" | "notes";
+export type ClientDetailTab = "overview" | "content" | "finance" | "files" | "notes" | "portal";
 /** The content plan's three renderings of the same posts — the mockup's view toggle. */
 export type ContentPlanView = "week" | "month" | "list";
 
@@ -266,9 +266,15 @@ export interface Dictionary {
       note: string;
       /** Where the post goes out; several is cross-posting. */
       platforms: string;
+      /** The caption the client reads in their cabinet. */
+      caption: string;
     };
     /** Sits under the note field: what it is for, in one line. */
     noteHint: string;
+    /** Sits under the caption field: the client sees this, not the note. */
+    captionHint: string;
+    /** The client's answer from their cabinet, shown at the top when editing. */
+    clientAnswer: Record<ClientDecision, string>;
   };
   ratingStars: {
     rateTemplate: string;
@@ -291,6 +297,69 @@ export interface Dictionary {
     openLabel: string;
   };
   /** Workspace settings — owner or freelancer only. */
+  /** The client card's «Кабінет» tab: the agency makes and shares the link. */
+  clientPortalLink: {
+    title: string;
+    intro: string;
+    loading: string;
+    loadError: string;
+    create: string;
+    creating: string;
+    copy: string;
+    copied: string;
+    open: string;
+    replace: string;
+    replaceConfirm: string;
+    revoke: string;
+    revokeConfirm: string;
+    createdTemplate: string;
+    whatClientSees: string[];
+    noRights: string;
+    actionError: string;
+  };
+  /** The client's own cabinet, opened by link with no account. */
+  clientPortal: {
+    loading: string;
+    notFoundTitle: string;
+    notFoundText: string;
+    loadError: string;
+    retry: string;
+    kicker: string;
+    fromTemplate: string;
+    prevMonth: string;
+    nextMonth: string;
+    tabs: { content: string; ads: string };
+    waitingTemplate: string;
+    nothingWaiting: string;
+    emptyContent: string;
+    emptyAds: string;
+    status: { REVIEW: string; READY: string; PUBLISHED: string };
+    approve: string;
+    requestChanges: string;
+    commentLabel: string;
+    commentPlaceholder: string;
+    send: string;
+    cancel: string;
+    sending: string;
+    decisionError: string;
+    approvedNote: string;
+    changesNoteTemplate: string;
+    campaignPeriodTemplate: string;
+    campaignOngoingTemplate: string;
+    metrics: {
+      spend: string;
+      impressions: string;
+      reach: string;
+      clicks: string;
+      leads: string;
+      cpl: string;
+      sales: string;
+      revenue: string;
+      roas: string;
+    };
+    noNumbers: string;
+    footer: string;
+  };
   settingsPage: {
     title: string;
     subtitle: string;

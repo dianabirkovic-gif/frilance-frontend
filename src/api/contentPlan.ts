@@ -66,7 +66,18 @@ export interface Post {
   note: string | null;
   /** Where it goes out; never empty (old posts read as their type's network). */
   platforms: SocialPlatform[];
+  /** The caption the client reads in their cabinet; plain text. The note is never shown to them. */
+  caption: string | null;
+  /** The client's latest answer from their cabinet, or null. */
+  clientDecision: ClientDecision | null;
+  /** What the client asked to change. */
+  clientComment: string | null;
+  /** ISO instant of the client's answer. */
+  clientDecidedAt: string | null;
 }
+
+/** Mirrors ClientDecision on the backend. */
+export type ClientDecision = "APPROVED" | "CHANGES_REQUESTED";
 
 /** Mirrors ContentPlanResponse.ContentPlanClientDto — the section's own client picker. */
 export interface ContentPlanClient {
@@ -103,6 +114,8 @@ export interface CreatePostPayload {
   note: string | null;
   /** Omitted or empty keeps what the post has (a new post gets its type's network). */
   platforms?: SocialPlatform[];
+  /** The caption for the client cabinet; null clears it. */
+  caption?: string | null;
 }
 
 /** Mirrors UpdatePostRequest — a full replacement, every field required. */

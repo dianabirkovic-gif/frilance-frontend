@@ -28,6 +28,10 @@ const existingPost: Post = {
   authorName: "Оксана Коваль",
     note: null,
     platforms: ["INSTAGRAM"],
+    caption: null,
+    clientDecision: null,
+    clientComment: null,
+    clientDecidedAt: null,
 };
 
 function renderDrawer(props: Partial<Parameters<typeof PostDrawer>[0]> = {}) {
@@ -65,6 +69,7 @@ describe("PostDrawer", () => {
       status: "DRAFT",
       note: null,
       platforms: ["INSTAGRAM"],
+      caption: null,
     });
   });
 
@@ -106,6 +111,7 @@ describe("PostDrawer", () => {
       status: "PUBLISHED",
       note: existingPost.note,
       platforms: ["INSTAGRAM"],
+      caption: null,
     });
   });
 

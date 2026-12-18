@@ -72,6 +72,7 @@ export function PostDrawer({
     status: "DRAFT" as PostStatus,
     note: null as string | null,
     platforms: ["INSTAGRAM"] as SocialPlatform[],
+    caption: "",
   });
   const [error, setError] = useState<string | null>(null);
 
@@ -116,6 +117,7 @@ export function PostDrawer({
             status: post.status,
             note: post.note,
             platforms: post.platforms?.length ? post.platforms : ["INSTAGRAM"],
+            caption: post.caption ?? "",
           }
         : {
             clientId: "",
@@ -125,6 +127,7 @@ export function PostDrawer({
             status: "DRAFT",
             note: null,
             platforms: ["INSTAGRAM"],
+            caption: "",
           },
     );
   }, [open, post, defaultDate]);
@@ -152,6 +155,7 @@ export function PostDrawer({
         status: form.status,
         note: form.note,
         platforms: form.platforms,
+        caption: form.caption.trim() ? form.caption.trim() : null,
       });
     } catch (err) {
       // Never `err.message` — that is the backend's English, and a validation
@@ -177,6 +181,20 @@ export function PostDrawer({
             {/* Read-only: authorship is stamped server-side at creation and
                 never transfers to whoever edits next. A new post has no
                 author yet, so the row only appears when editing. */}
+            {post?.clientDecision && (
+              <div
+                className={
+                  post.clientDecision === "APPROVED"
+                    ? `${styles.clientAnswer} ${styles.clientApproved}`
+                    : `${styles.clientAnswer} ${styles.clientChanges}`
+                }
+                role="status"
+              >
+                <strong>{t.postDrawer.clientAnswer[post.clientDecision]}</strong>
+                {post.clientComment && <span>«{post.clientComment}»</span>}
+              </div>
+            )}
+
             {post && (
               <div className={styles.authorRow}>
                 <span>{t.postDrawer.authorLabel}</span>
@@ -304,6 +322,20 @@ export function PostDrawer({
                 ))}
               </div>
             </fieldset>
+
+            {/* What the client reads in their cabinet. Separate from the
+                note on purpose: the note is the team's brief and never
+                leaves the agency. */}
+            <label className={styles.field}>
+              <span>{t.postDrawer.fields.caption}</span>
+              <textarea
+                value={form.caption}
+                maxLength={5000}
+                rows={4}
+                onChange={(event) => setForm({ ...form, caption: event.target.value })}
+              />
+              <span className={styles.hint}>{t.postDrawer.captionHint}</span>
+            </label>
 
             {/* The note is last and largest: it is the one field somebody
                 writes paragraphs into, and putting it above the date would

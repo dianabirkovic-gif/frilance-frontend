@@ -18,6 +18,10 @@ function post(overrides: Partial<Post> = {}): Post {
     authorName: "Оксана",
     note: "<p>Показати процес <strong>зйомки</strong></p>",
     platforms: ["INSTAGRAM"],
+    caption: null,
+    clientDecision: null,
+    clientComment: null,
+    clientDecidedAt: null,
     ...overrides,
   };
 }

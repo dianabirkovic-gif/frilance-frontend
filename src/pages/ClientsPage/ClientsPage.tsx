@@ -16,6 +16,7 @@ import { ClientContentPlanTab } from "./ClientContentPlanTab";
 import { ClientFilesTab } from "./ClientFilesTab";
 import { ClientFinanceTab } from "./ClientFinanceTab";
 import { ClientNotesTab } from "./ClientNotesTab";
+import { ClientPortalTab } from "./ClientPortalTab";
 import styles from "./ClientsPage.module.css";
 import { useArchiveClient } from "./useArchiveClient";
 import { useDeleteClient } from "./useDeleteClient";
@@ -261,6 +262,9 @@ export function ClientsPage() {
         financeTab={selectedClientId ? <ClientFinanceTab clientId={selectedClientId} /> : undefined}
         filesTab={selectedClientId ? <ClientFilesTab clientId={selectedClientId} /> : undefined}
         notesTab={selectedClientId ? <ClientNotesTab clientId={selectedClientId} /> : undefined}
+        portalTab={
+          selectedClientId ? <ClientPortalTab clientId={selectedClientId} canEdit={canEditClients} /> : undefined
+        }
         canManageClient={canManageClient}
         onEdit={() => setIsEditClientOpen(true)}
         onSaveAssignees={handleSaveAssignees}

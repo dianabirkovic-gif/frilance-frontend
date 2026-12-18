@@ -11,6 +11,7 @@ import { RegisterPage } from "./pages/RegisterPage/RegisterPage";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage/ForgotPasswordPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage/ResetPasswordPage";
 import { LegalPage } from "./pages/LegalPage/LegalPage";
+import { ClientPortalPage } from "./pages/ClientPortalPage/ClientPortalPage";
 import { DashboardPage } from "./pages/DashboardPage/DashboardPage";
 import { ClientsPage } from "./pages/ClientsPage/ClientsPage";
 import { ContentPlanPage } from "./pages/ContentPlanPage/ContentPlanPage";
@@ -35,6 +36,8 @@ export const router = createBrowserRouter([
   // Public, linked from the sign-up consent line.
   { path: "/terms", element: <LegalPage document="terms" /> },
   { path: "/privacy", element: <LegalPage document="privacy" /> },
+  // The client cabinet: public, opened from the private link the agency sends.
+  { path: "/portal/:token", element: <ClientPortalPage /> },
   {
     path: "/",
     element: (
