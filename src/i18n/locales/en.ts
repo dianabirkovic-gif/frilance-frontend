@@ -13,6 +13,7 @@ export const en: Dictionary = {
     submitIdle: "Log in",
     submitLoading: "Logging in...",
     genericError: "Couldn't log in. Please try again.",
+    invalidCredentials: "Wrong email or password.",
     forgotPassword: "Forgot your password?",
     noAccount: "No account yet?",
     registerLink: "Sign up",

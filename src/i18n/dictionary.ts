@@ -35,6 +35,7 @@ export interface Dictionary {
     submitIdle: string;
     submitLoading: string;
     genericError: string;
+    invalidCredentials: string;
     forgotPassword: string;
     noAccount: string;
     registerLink: string;

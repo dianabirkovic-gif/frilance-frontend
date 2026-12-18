@@ -11,7 +11,7 @@ export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const { t } = useLocale();
-  const [email, setEmail] = useState("diana@example.com");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -24,7 +24,13 @@ export function LoginPage() {
       await login(email, password);
       navigate("/", { replace: true });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t.loginPage.genericError);
+      if (err instanceof ApiError && err.status === 401) {
+        setError(t.loginPage.invalidCredentials);
+      } else if (err instanceof ApiError && err.status === 429) {
+        setError(t.authForm.tooManyAttempts);
+      } else {
+        setError(t.loginPage.genericError);
+      }
     } finally {
       setIsSubmitting(false);
     }
