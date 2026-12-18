@@ -862,7 +862,7 @@ export const uk: Dictionary = {
       title: "Контент-план",
       periodLabel: "Період",
       summaryTemplate: "Публікацій у плані: {count}",
-      generatedTemplate: "Сформовано {date} · Frilance OS",
+      generatedTemplate: "Сформовано {date} · Freelance OS",
       headers: { date: "Дата", type: "Формат", publication: "Публікація", status: "Статус" },
     },
   },
@@ -885,7 +885,7 @@ export const uk: Dictionary = {
     loading: "Завантажуємо тариф…",
     loadErrorPrefix: "Не вдалося завантажити тариф",
     retry: "Спробувати ще раз",
-    planName: { FREELANCER: "Фрилансер", AGENCY: "Агенція" },
+    planName: { FREELANCER: "Фрілансер", AGENCY: "Агенція" },
     priceTemplate: "{price} грн / місяць",
     trialStatusTemplates: {
       one: "Пробний період: лишився {count} день, до {date}",

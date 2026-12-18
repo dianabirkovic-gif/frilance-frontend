@@ -1,1 +1,1 @@
-export const BRAND_NAME = "Frilance OS";
+export const BRAND_NAME = "Freelance OS";

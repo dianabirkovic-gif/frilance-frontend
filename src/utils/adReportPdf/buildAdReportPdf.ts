@@ -220,7 +220,7 @@ export function buildAdReportPdf({ clientName, analytics, generatedAt, t }: AdRe
   return {
     pageSize: "A4",
     pageMargins: [40, 48, 40, 54],
-    info: { title: `${pdf.title} — ${clientName}`, author: "Frilance OS" },
+    info: { title: `${pdf.title} — ${clientName}`, author: "Freelance OS" },
     defaultStyle: { font: "Roboto", fontSize: 10, color: COLOR.ink, lineHeight: 1.15 },
     content: [
       { text: pdf.title.toUpperCase(), fontSize: 9, bold: true, color: COLOR.brand, characterSpacing: 1.5 },

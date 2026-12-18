@@ -861,7 +861,7 @@ export const en: Dictionary = {
       title: "Content plan",
       periodLabel: "Period",
       summaryTemplate: "Posts in the plan: {count}",
-      generatedTemplate: "Generated {date} · Frilance OS",
+      generatedTemplate: "Generated {date} · Freelance OS",
       headers: { date: "Date", type: "Format", publication: "Post", status: "Status" },
     },
   },
