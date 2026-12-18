@@ -208,7 +208,12 @@ export interface PaymentSettings {
   paymentDetails: string | null;
   /** Whether the owner gets the morning email about invoices due or overdue. */
   reminderEmails: boolean;
+  /** Who the invoice PDF is from: the agency's name, else the owner's. Read-only. */
+  issuerName?: string | null;
 }
+
+/** Shared by the settings card and the invoice PDF, so a save shows in both. */
+export const paymentSettingsQueryKey = ["settings", "payments"] as const;
 
 export function getPaymentSettings(): Promise<PaymentSettings> {
   return apiRequest<PaymentSettings>("/settings/payments");

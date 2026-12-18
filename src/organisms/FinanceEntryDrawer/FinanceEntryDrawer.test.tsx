@@ -251,4 +251,24 @@ describe("FinanceEntryDrawer", () => {
 
     expect(await screen.findByText(uk.apiError.clientHasNoEmail)).toBeInTheDocument();
   });
+
+  it("downloads the invoice PDF for a client's income, paid or not", async () => {
+    const onDownloadInvoice = vi.fn().mockResolvedValue(undefined);
+    renderDrawer({ entry: entry({ paymentStatus: "PAID" }), onDownloadInvoice });
+
+    fireEvent.click(screen.getByRole("button", { name: uk.invoicePdf.download }));
+
+    await waitFor(() => expect(onDownloadInvoice).toHaveBeenCalledWith(expect.objectContaining({ id: "entry-1" })));
+  });
+
+  it("offers no PDF for an operation with no client, and says when the PDF fails", async () => {
+    const onDownloadInvoice = vi.fn().mockRejectedValue(new Error("pdf"));
+    renderDrawer({ entry: entry({ clientId: null, clientName: null }), onDownloadInvoice });
+    expect(screen.queryByRole("button", { name: uk.invoicePdf.download })).not.toBeInTheDocument();
+    cleanup();
+
+    renderDrawer({ entry: entry(), onDownloadInvoice });
+    fireEvent.click(screen.getByRole("button", { name: uk.invoicePdf.download }));
+    expect(await screen.findByText(uk.invoicePdf.error)).toBeInTheDocument();
+  });
 });

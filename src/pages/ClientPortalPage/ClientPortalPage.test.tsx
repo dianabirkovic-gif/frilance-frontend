@@ -6,6 +6,7 @@ import { ApiError } from "../../api/client";
 import { decidePortalPost, getPortal, type Portal } from "../../api/portal";
 import { LocaleProvider } from "../../i18n/LocaleProvider";
 import { uk } from "../../i18n/locales/uk";
+import { downloadPdf } from "../../utils/downloadPdf";
 import { formatMoney } from "../../utils/money";
 import { ClientPortalPage } from "./ClientPortalPage";
 
@@ -14,6 +15,8 @@ vi.mock("../../api/portal", async (importOriginal) => ({
   getPortal: vi.fn(),
   decidePortalPost: vi.fn(),
 }));
+
+vi.mock("../../utils/downloadPdf", () => ({ downloadPdf: vi.fn().mockResolvedValue(undefined) }));
 
 const getMock = vi.mocked(getPortal);
 const decideMock = vi.mocked(decidePortalPost);
@@ -170,6 +173,12 @@ describe("ClientPortalPage", () => {
     expect(screen.getByText(uk.clientPortal.invoiceStatus.OVERDUE)).toBeInTheDocument();
     expect(screen.getByText(uk.clientPortal.invoiceStatus.PAID)).toBeInTheDocument();
     expect(screen.getByText(/IBAN UA00 0000/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole("button", { name: uk.invoicePdf.download })[0]);
+    await waitFor(() => expect(vi.mocked(downloadPdf)).toHaveBeenCalledTimes(1));
+    const [definition, filename] = vi.mocked(downloadPdf).mock.calls[0];
+    expect(JSON.stringify(definition.content)).toContain("Рахунок № 0141");
+    expect(filename).toBe("invoice-кав-ярня-зерно-0141.pdf");
   });
 
   it("hides a section the agency turned off", async () => {

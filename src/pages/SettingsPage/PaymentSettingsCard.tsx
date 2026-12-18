@@ -1,11 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
-import { getPaymentSettings, updatePaymentSettings } from "../../api/finance";
+import { getPaymentSettings, paymentSettingsQueryKey, updatePaymentSettings } from "../../api/finance";
 import { apiErrorMessage } from "../../i18n/apiErrorMessage";
 import { useLocale } from "../../i18n/useLocale";
 import styles from "./SettingsPage.module.css";
 
-const paymentSettingsQueryKey = ["settings", "payments"] as const;
 
 const MAX_DETAILS_LENGTH = 2000;
 

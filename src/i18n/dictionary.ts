@@ -1079,6 +1079,26 @@ export interface Dictionary {
     empty: string;
     headers: { payment: string; date: string; method: string; status: string; amount: string };
   };
+  /** The invoice PDF a client pays from: «Завантажити PDF» in Фінанси and in the client cabinet. */
+  invoicePdf: {
+    title: string;
+    numberTemplate: string;
+    issuedLabel: string;
+    dueLabel: string;
+    fromLabel: string;
+    toLabel: string;
+    itemHeader: string;
+    amountHeader: string;
+    totalLabel: string;
+    paymentDetailsTitle: string;
+    noPaymentDetails: string;
+    paid: string;
+    uah: string;
+    footer: string;
+    download: string;
+    downloading: string;
+    error: string;
+  };
   planPage: {
     title: string;
     loading: string;
@@ -1188,6 +1208,7 @@ export interface Dictionary {
     markPaid: string;
     deleteLabel: string;
     remindClient: string;
+    invoicePdfHint: string;
     reminderHint: string;
     /** `{client}` — the client's name. */
     reminderConfirmTemplate: string;

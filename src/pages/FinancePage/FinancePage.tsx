@@ -1,6 +1,9 @@
 import { useCallback, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   entryTypesFor,
+  getPaymentSettings,
+  paymentSettingsQueryKey,
   type FinanceEntry,
   type FinanceEntryType,
   type UpdateFinanceEntryPayload,
@@ -18,6 +21,8 @@ import { FinanceStatCards } from "../../organisms/FinanceStatCards/FinanceStatCa
 import { usePageFab } from "../../templates/AppShell/PageFabContext";
 import { usePageHeader } from "../../templates/AppShell/PageHeaderContext";
 import { monthOf, monthTitle, shiftMonth } from "../../utils/calendarDays";
+import { downloadPdf } from "../../utils/downloadPdf";
+import { buildInvoicePdf, invoicePdfFilename } from "../../utils/invoicePdf/buildInvoicePdf";
 import { formatMoney } from "../../utils/money";
 import { defaultDateFor } from "./entryDefaults";
 import styles from "./FinancePage.module.css";
@@ -66,6 +71,34 @@ export function FinancePage() {
   const markPaid = useUpdatePaymentStatus();
   const deleteEntry = useDeleteFinanceEntry();
   const remindClient = useRemindClient();
+  const queryClient = useQueryClient();
+
+  const downloadInvoice = useCallback(
+    async (entry: FinanceEntry) => {
+      const settings = await queryClient.fetchQuery({
+        queryKey: paymentSettingsQueryKey,
+        queryFn: getPaymentSettings,
+      });
+      const clientName = entry.clientName ?? entry.counterparty ?? "";
+      await downloadPdf(
+        buildInvoicePdf({
+          issuerName: settings.issuerName ?? "",
+          clientName,
+          title: entry.title,
+          invoiceNumber: entry.invoiceNumber,
+          amount: entry.amount,
+          currency: entry.currency,
+          issueDate: entry.entryDate,
+          dueDate: entry.dueDate,
+          paid: entry.paymentStatus === "PAID",
+          paymentDetails: settings.paymentDetails,
+          t,
+        }),
+        invoicePdfFilename(clientName, entry.invoiceNumber, entry.entryDate),
+      );
+    },
+    [queryClient, t],
+  );
 
   const clients = data?.clients ?? [];
   const selectedClientName = clients.find((client) => client.id === selectedClientId)?.name;
@@ -220,6 +253,7 @@ export function FinancePage() {
           onMarkPaid={handleMarkPaid}
           onDelete={setEntryPendingDeletion}
           onRemindClient={(entry) => remindClient.mutateAsync(entry.id)}
+          onDownloadInvoice={downloadInvoice}
           onClose={() => setIsDrawerOpen(false)}
         />
       )}

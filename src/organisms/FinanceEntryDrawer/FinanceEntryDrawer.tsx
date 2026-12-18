@@ -42,6 +42,11 @@ interface FinanceEntryDrawerProps {
    * drawer offers no reminder at all.
    */
   onRemindClient?: (entry: FinanceEntry) => Promise<ReminderSent>;
+  /**
+   * Builds and downloads the invoice PDF for a client's income entry, as
+   * saved. Left out, the drawer offers no PDF.
+   */
+  onDownloadInvoice?: (entry: FinanceEntry) => Promise<void>;
   onClose: () => void;
 }
 
@@ -67,9 +72,8 @@ function formatReminderTime(iso: string, locale: string): string {
  * the sum matters more than the name attached to it. Creating has no amount
  * yet, so it gets a plain title instead.
  *
- * «Завантажити PDF» is still deliberately absent: it is FR-17 (invoice
- * generation, the unbuilt `reports` module), and a button that silently does
- * nothing is worse than one that isn't there. «Нагадати клієнту» is here for
+ * «Завантажити PDF» (FR-17) is here for a client's income entry: the invoice
+ * as saved, with the payment details from Налаштування. «Нагадати клієнту» is here for
  * an unpaid invoice with a client: it emails the client's contact address, so
  * it asks once before sending.
  */
@@ -86,11 +90,13 @@ export function FinanceEntryDrawer({
   onMarkPaid,
   onDelete,
   onRemindClient,
+  onDownloadInvoice,
   onClose,
   role,
 }: FinanceEntryDrawerProps) {
   const { t, locale } = useLocale();
   const [remindedAt, setRemindedAt] = useState<string | null>(null);
+  const [isDownloadingInvoice, setIsDownloadingInvoice] = useState(false);
   const [isConfirmingReminder, setIsConfirmingReminder] = useState(false);
   const [isReminding, setIsReminding] = useState(false);
   const [form, setForm] = useState({
@@ -210,6 +216,19 @@ export function FinanceEntryDrawer({
     }
   }
 
+  async function handleDownloadInvoice() {
+    if (!entry || !onDownloadInvoice) return;
+    setError(null);
+    setIsDownloadingInvoice(true);
+    try {
+      await onDownloadInvoice(entry);
+    } catch {
+      setError(t.invoicePdf.error);
+    } finally {
+      setIsDownloadingInvoice(false);
+    }
+  }
+
   async function handleRemindClient() {
     if (!entry || !onRemindClient) return;
     setError(null);
@@ -231,6 +250,7 @@ export function FinanceEntryDrawer({
     entry.type === "INCOME" &&
     entry.paymentStatus === "PENDING" &&
     !!entry.clientId;
+  const canDownloadInvoice = !!entry && !!onDownloadInvoice && entry.type === "INCOME" && !!entry.clientId;
   const remindedRecently =
     remindedAt !== null && Date.now() - new Date(remindedAt).getTime() < REMINDER_COOLDOWN_MS;
 
@@ -453,6 +473,20 @@ export function FinanceEntryDrawer({
                 />
               </label>
             </div>
+
+            {canDownloadInvoice && (
+              <div className={styles.reminder}>
+                <div className={styles.reminderText}>{t.financeEntryDrawer.invoicePdfHint}</div>
+                <button
+                  type="button"
+                  className={styles.reminderBtn}
+                  onClick={handleDownloadInvoice}
+                  disabled={isDownloadingInvoice}
+                >
+                  {isDownloadingInvoice ? t.invoicePdf.downloading : t.invoicePdf.download}
+                </button>
+              </div>
+            )}
 
             {canRemind && (
               <div className={styles.reminder}>

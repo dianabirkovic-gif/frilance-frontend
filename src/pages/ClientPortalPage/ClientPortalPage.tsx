@@ -17,6 +17,8 @@ import type { Metrics } from "../../api/targetAds";
 import { interpolate } from "../../i18n/interpolate";
 import { useLocale } from "../../i18n/useLocale";
 import { formatDayMonth, monthOf, monthTitle, shiftMonth } from "../../utils/calendarDays";
+import { downloadPdf } from "../../utils/downloadPdf";
+import { buildInvoicePdf, invoicePdfFilename } from "../../utils/invoicePdf/buildInvoicePdf";
 import { formatAmount, formatMoney } from "../../utils/money";
 import styles from "./ClientPortalPage.module.css";
 
@@ -115,7 +117,7 @@ export function ClientPortalPage() {
 
       {active === "content" && <ContentSection portal={data} token={token} month={month} />}
       {active === "ads" && <AdsSection campaigns={data.campaigns} />}
-      {active === "payments" && <PaymentsSection invoices={data.invoices} paymentDetails={data.paymentDetails} />}
+      {active === "payments" && <PaymentsSection portal={data} />}
 
       <footer className={styles.footer}>{copy.footer}</footer>
     </Shell>
@@ -286,9 +288,39 @@ const INVOICE_STATUS_CLASS: Record<PortalInvoiceStatus, string> = {
  * invoices stay here whatever month is on screen, so a client never has to
  * hunt for the one they forgot.
  */
-function PaymentsSection({ invoices, paymentDetails }: { invoices: PortalInvoice[]; paymentDetails: string | null }) {
+function PaymentsSection({ portal }: { portal: Portal }) {
+  const { invoices, paymentDetails } = portal;
   const { t } = useLocale();
   const copy = t.clientPortal;
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState(false);
+
+  async function downloadInvoice(invoice: PortalInvoice) {
+    setDownloadError(false);
+    setDownloadingId(invoice.id);
+    try {
+      await downloadPdf(
+        buildInvoicePdf({
+          issuerName: portal.agencyName,
+          clientName: portal.clientName,
+          title: invoice.title,
+          invoiceNumber: invoice.invoiceNumber,
+          amount: invoice.amount,
+          currency: invoice.currency,
+          issueDate: invoice.issueDate,
+          dueDate: invoice.dueDate,
+          paid: invoice.status === "PAID",
+          paymentDetails,
+          t,
+        }),
+        invoicePdfFilename(portal.clientName, invoice.invoiceNumber, invoice.issueDate),
+      );
+    } catch {
+      setDownloadError(true);
+    } finally {
+      setDownloadingId(null);
+    }
+  }
   const months = t.calendar.monthsShort;
   const unpaid = invoices.filter((invoice) => invoice.status !== "PAID");
   const totals = new Map<string, number>();
@@ -328,9 +360,21 @@ function PaymentsSection({ invoices, paymentDetails }: { invoices: PortalInvoice
                 </span>
               )}
             </div>
+            <div className={styles.invoiceRow}>
+              <button
+                type="button"
+                className={styles.secondary}
+                disabled={downloadingId !== null}
+                onClick={() => downloadInvoice(invoice)}
+              >
+                {downloadingId === invoice.id ? t.invoicePdf.downloading : t.invoicePdf.download}
+              </button>
+            </div>
           </article>
         ))
       )}
+
+      {downloadError && <p className={styles.overdueText}>{t.invoicePdf.error}</p>}
 
       {paymentDetails ? (
         <div className={styles.paymentDetails}>
