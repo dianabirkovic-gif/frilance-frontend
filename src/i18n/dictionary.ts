@@ -229,6 +229,7 @@ export interface Dictionary {
     dueBeforeIssue: string;
     fileTooLarge: string;
     unsupportedFileType: string;
+    tooManyFiles: string;
     invalidCampaignStat: string;
     invalidCampaignPeriod: string;
     invalidFunnelPeriod: string;
@@ -275,6 +276,20 @@ export interface Dictionary {
     captionHint: string;
     /** The client's answer from their cabinet, shown at the top when editing. */
     clientAnswer: Record<ClientDecision, string>;
+    media: {
+      label: string;
+      hint: string;
+      saveFirst: string;
+      add: string;
+      uploading: string;
+      play: string;
+      loading: string;
+      loadError: string;
+      removeTemplate: string;
+      limitReached: string;
+      tooLargeTemplate: string;
+      unsupported: string;
+    };
   };
   ratingStars: {
     rateTemplate: string;
@@ -320,6 +335,7 @@ export interface Dictionary {
   /** The client's own cabinet, opened by link with no account. */
   clientPortal: {
     loading: string;
+    openFull: string;
     notFoundTitle: string;
     notFoundText: string;
     loadError: string;

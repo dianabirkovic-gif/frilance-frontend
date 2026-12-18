@@ -16,6 +16,9 @@ import { interpolate } from "../../i18n/interpolate";
 import { apiErrorMessage } from "../../i18n/apiErrorMessage";
 import { useLocale } from "../../i18n/useLocale";
 import styles from "./PostDrawer.module.css";
+import { PostMediaSection } from "./PostMediaSection";
+
+const NO_MEDIA: Post["media"] = [];
 
 /**
  * What a new post starts on: the client the page is filtered to, unless that
@@ -42,6 +45,8 @@ interface PostDrawerProps {
   isSubmitting: boolean;
   onSubmit: (payload: UpdatePostPayload) => Promise<unknown>;
   onClose: () => void;
+  /** After a photo or video is added or removed — files save on their own, apart from the form. */
+  onMediaChanged?: () => void;
 }
 
 /**
@@ -62,6 +67,7 @@ export function PostDrawer({
   isSubmitting,
   onSubmit,
   onClose,
+  onMediaChanged,
 }: PostDrawerProps) {
   const { t } = useLocale();
   const [form, setForm] = useState({
@@ -336,6 +342,12 @@ export function PostDrawer({
               />
               <span className={styles.hint}>{t.postDrawer.captionHint}</span>
             </label>
+
+            <PostMediaSection
+              postId={post?.id ?? null}
+              initialMedia={post?.media ?? NO_MEDIA}
+              onChanged={onMediaChanged}
+            />
 
             {/* The note is last and largest: it is the one field somebody
                 writes paragraphs into, and putting it above the date would

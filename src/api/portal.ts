@@ -22,6 +22,23 @@ export interface PortalPost {
   caption: string | null;
   clientDecision: ClientDecision | null;
   clientComment: string | null;
+  /** Photos and videos on the post, in the order the team added them. */
+  media: PortalMedia[];
+}
+
+/** Mirrors PortalDtos.PortalMediaDto — no size or type: the client only looks. */
+export interface PortalMedia {
+  id: string;
+  kind: "IMAGE" | "VIDEO";
+  name: string;
+}
+
+/**
+ * A file's public address inside the cabinet. The link token is the only key,
+ * as for the rest of the cabinet, so an <img> or <video> can load it directly.
+ */
+export function portalMediaUrl(token: string, mediaId: string): string {
+  return `${import.meta.env.VITE_API_BASE_URL}/portal/${encodeURIComponent(token)}/media/${encodeURIComponent(mediaId)}`;
 }
 
 export interface PortalCampaign {

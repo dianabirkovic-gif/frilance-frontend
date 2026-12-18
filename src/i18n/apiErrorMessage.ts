@@ -12,6 +12,7 @@ const LOCALIZED_CODES: Record<string, keyof Dictionary["apiError"]> = {
   DUE_BEFORE_ISSUE: "dueBeforeIssue",
   FILE_TOO_LARGE: "fileTooLarge",
   UNSUPPORTED_FILE_TYPE: "unsupportedFileType",
+  TOO_MANY_FILES: "tooManyFiles",
   INVALID_CAMPAIGN_STAT: "invalidCampaignStat",
   INVALID_CAMPAIGN_PERIOD: "invalidCampaignPeriod",
   INVALID_FUNNEL_PERIOD: "invalidFunnelPeriod",

@@ -1,4 +1,4 @@
-import { apiRequest } from "./client";
+import { apiRequest, apiRequestBlob } from "./client";
 
 /**
  * FR-08's publication lifecycle, in cycle order — clicking a status chip
@@ -74,7 +74,21 @@ export interface Post {
   clientComment: string | null;
   /** ISO instant of the client's answer. */
   clientDecidedAt: string | null;
+  /** Photos and videos attached to the post, in upload order. */
+  media: PostMedia[];
 }
+
+/** Mirrors ContentPlanResponse.PostMediaDto on the backend. */
+export interface PostMedia {
+  id: string;
+  kind: "IMAGE" | "VIDEO";
+  name: string;
+  contentType: string;
+  sizeBytes: number;
+}
+
+/** The backend's own limit on files per post (TOO_MANY_FILES past it). */
+export const MAX_POST_MEDIA = 20;
 
 /** Mirrors ClientDecision on the backend. */
 export type ClientDecision = "APPROVED" | "CHANGES_REQUESTED";
@@ -161,4 +175,20 @@ export function updatePostRating(id: string, rating: number | null): Promise<Pos
 
 export function deletePost(id: string): Promise<void> {
   return apiRequest<void>(`/content-plan/posts/${id}`, { method: "DELETE" });
+}
+
+/** Adds one photo or video to a post; the server checks type and size again. */
+export function uploadPostMedia(postId: string, file: File): Promise<PostMedia> {
+  const body = new FormData();
+  body.append("file", file);
+  return apiRequest<PostMedia>(`/content-plan/posts/${postId}/media`, { method: "POST", body });
+}
+
+export function deletePostMedia(postId: string, mediaId: string): Promise<void> {
+  return apiRequest<void>(`/content-plan/posts/${postId}/media/${mediaId}`, { method: "DELETE" });
+}
+
+/** The file itself, fetched with the session token so it can become an object URL. */
+export function getPostMediaContent(postId: string, mediaId: string): Promise<Blob> {
+  return apiRequestBlob(`/content-plan/posts/${postId}/media/${mediaId}/content`);
 }

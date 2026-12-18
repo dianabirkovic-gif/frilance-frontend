@@ -36,6 +36,15 @@
 		reverse_proxy backend:8080
 	}
 
+	# A post's pictures and videos: the same 100 MB video bound as creatives.
+	@postMedia path_regexp ^/api/v1/content-plan/posts/[^/]+/media$
+	handle @postMedia {
+		request_body {
+			max_size 101MB
+		}
+		reverse_proxy backend:8080
+	}
+
 	handle /api/* {
 		# A bit above the backend's 11MB multipart limit; reject bigger bodies at the edge.
 		request_body {

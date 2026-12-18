@@ -32,6 +32,7 @@ const existingPost: Post = {
     clientDecision: null,
     clientComment: null,
     clientDecidedAt: null,
+    media: [],
 };
 
 function renderDrawer(props: Partial<Parameters<typeof PostDrawer>[0]> = {}) {

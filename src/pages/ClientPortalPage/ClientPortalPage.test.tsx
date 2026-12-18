@@ -34,10 +34,12 @@ function portal(overrides: Partial<Portal> = {}): Portal {
       {
         id: "p1", date: "2026-12-20", type: "REELS", title: "Новорічне меню", status: "REVIEW",
         platforms: ["INSTAGRAM", "TIKTOK"], caption: "Святкові напої\nвже в меню", clientDecision: null, clientComment: null,
+        media: [],
       },
       {
         id: "p2", date: "2026-12-10", type: "POST", title: "Знижка дня", status: "PUBLISHED",
         platforms: ["INSTAGRAM"], caption: null, clientDecision: null, clientComment: null,
+        media: [],
       },
     ],
     campaigns: [
@@ -80,6 +82,30 @@ describe("ClientPortalPage", () => {
     expect(screen.getByText(uk.clientPortal.status.PUBLISHED)).toBeInTheDocument();
     // Only the post in review can be decided on.
     expect(screen.getAllByRole("button", { name: uk.clientPortal.approve })).toHaveLength(1);
+  });
+
+  it("shows the post's photos and videos straight from the cabinet link", async () => {
+    const base = portal();
+    getMock.mockResolvedValue({
+      ...base,
+      posts: [
+        {
+          ...base.posts[0],
+          media: [
+            { id: "m1", kind: "IMAGE", name: "menu.jpg" },
+            { id: "m2", kind: "VIDEO", name: "reel.mp4" },
+          ],
+        },
+        base.posts[1],
+      ],
+    });
+    renderPage();
+
+    const image = await screen.findByRole("img", { name: "menu.jpg" });
+    expect(image.getAttribute("src")).toMatch(/\/portal\/secret-token-123456789\/media\/m1$/);
+    const video = screen.getByLabelText("reel.mp4");
+    expect(video.tagName).toBe("VIDEO");
+    expect(video.getAttribute("src")).toMatch(/\/portal\/secret-token-123456789\/media\/m2$/);
   });
 
   it("approves a post", async () => {

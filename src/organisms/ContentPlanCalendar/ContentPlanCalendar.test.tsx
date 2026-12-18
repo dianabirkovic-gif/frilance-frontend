@@ -29,6 +29,7 @@ function post(overrides: Partial<Post> = {}): Post {
     clientDecision: null,
     clientComment: null,
     clientDecidedAt: null,
+    media: [],
     ...overrides,
   };
 }

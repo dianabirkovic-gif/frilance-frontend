@@ -31,6 +31,7 @@ function post(id: string, scheduledDate: string): Post {
     clientDecision: null,
     clientComment: null,
     clientDecidedAt: null,
+    media: [],
   };
 }
 

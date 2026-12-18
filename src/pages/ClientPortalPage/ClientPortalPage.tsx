@@ -5,6 +5,7 @@ import { ApiError } from "../../api/client";
 import {
   decidePortalPost,
   getPortal,
+  portalMediaUrl,
   type Portal,
   type PortalCampaign,
   type PortalDecision,
@@ -172,6 +173,25 @@ function PostCard({ post, token, month }: { post: PortalPost; token: string; mon
       </div>
       <h2 className={styles.postTitle}>{post.title}</h2>
       {post.caption && <p className={styles.caption}>{post.caption}</p>}
+
+      {post.media.length > 0 && (
+        <ul className={styles.gallery}>
+          {post.media.map((item) => {
+            const url = portalMediaUrl(token, item.id);
+            return (
+              <li key={item.id} className={styles.galleryItem}>
+                {item.kind === "IMAGE" ? (
+                  <a href={url} target="_blank" rel="noopener noreferrer" title={copy.openFull}>
+                    <img src={url} alt={item.name} loading="lazy" />
+                  </a>
+                ) : (
+                  <video src={url} controls preload="metadata" aria-label={item.name} />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       {post.status !== "REVIEW" && post.clientDecision === "APPROVED" && <p className={styles.note}>{copy.approvedNote}</p>}
 

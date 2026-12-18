@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 import { nextPostStatus, POST_STATUS_ORDER, type Post, type UpdatePostPayload } from "../../api/contentPlan";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, PlusIcon } from "../../atoms/icons/icons";
@@ -60,6 +61,7 @@ export function ContentPlanPage() {
   const [anchor, setAnchor] = useState(() => toIsoDate(new Date()));
   const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
   const [editingPost, setEditingPost] = useState<Post | null>(null);
+  const queryClient = useQueryClient();
   const [drawerDate, setDrawerDate] = useState(() => toIsoDate(new Date()));
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [postPendingDeletion, setPostPendingDeletion] = useState<Post | null>(null);
@@ -320,6 +322,9 @@ export function ContentPlanPage() {
           isSubmitting={createPost.isPending || updatePost.isPending}
           onSubmit={handleSubmitPost}
           onClose={() => setIsDrawerOpen(false)}
+          onMediaChanged={() => {
+            void queryClient.invalidateQueries({ queryKey: ["contentPlan"] });
+          }}
         />
       )}
 
