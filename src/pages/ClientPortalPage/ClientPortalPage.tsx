@@ -2,7 +2,9 @@ import { useState, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../../api/client";
+import type { ClientRequest } from "../../api/clientWork";
 import {
+  createPortalRequest,
   decidePortalPost,
   getPortal,
   portalMediaUrl,
@@ -14,15 +16,16 @@ import {
   type PortalPost,
 } from "../../api/portal";
 import type { Metrics } from "../../api/targetAds";
+import { apiErrorMessage } from "../../i18n/apiErrorMessage";
 import { interpolate } from "../../i18n/interpolate";
 import { useLocale } from "../../i18n/useLocale";
-import { formatDayMonth, monthOf, monthTitle, shiftMonth } from "../../utils/calendarDays";
+import { formatDayMonth, formatSentAt, monthOf, monthTitle, shiftMonth } from "../../utils/calendarDays";
 import { downloadPdf } from "../../utils/downloadPdf";
 import { buildInvoicePdf, invoicePdfFilename } from "../../utils/invoicePdf/buildInvoicePdf";
 import { formatAmount, formatMoney } from "../../utils/money";
 import styles from "./ClientPortalPage.module.css";
 
-type Tab = "content" | "ads" | "payments";
+type Tab = "content" | "ads" | "requests" | "payments" | "agreements";
 
 const COUNT_FORMAT = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 0 });
 
@@ -76,7 +79,9 @@ export function ClientPortalPage() {
   const tabs: Tab[] = [
     ...(data.contentEnabled ? (["content"] as const) : []),
     ...(data.targetEnabled ? (["ads"] as const) : []),
+    "requests",
     ...(data.financeEnabled ? (["payments"] as const) : []),
+    ...(data.agreements ? (["agreements"] as const) : []),
   ];
   const active: Tab | undefined = tab && tabs.includes(tab) ? tab : tabs[0];
 
@@ -117,7 +122,9 @@ export function ClientPortalPage() {
 
       {active === "content" && <ContentSection portal={data} token={token} month={month} />}
       {active === "ads" && <AdsSection campaigns={data.campaigns} />}
+      {active === "requests" && <RequestsSection requests={data.requests} token={token} />}
       {active === "payments" && <PaymentsSection portal={data} />}
+      {active === "agreements" && data.agreements && <AgreementsSection text={data.agreements} />}
 
       <footer className={styles.footer}>{copy.footer}</footer>
     </Shell>
@@ -252,6 +259,119 @@ function PostCard({ post, token, month }: { post: PortalPost; token: string; mon
 
       {decide.isError && <p className={styles.error}>{copy.decisionError}</p>}
     </article>
+  );
+}
+
+const REQUEST_STATUS_CLASS: Record<ClientRequest["status"], string> = {
+  NEW: styles.statusReview,
+  IN_PROGRESS: styles.statusReady,
+  DONE: styles.statusPublished,
+};
+
+/**
+ * «Запити»: the client writes what they need, marks it urgent if it is, and
+ * sees where each request stands. The team gets it as a task and in Telegram.
+ */
+function RequestsSection({ requests, token }: { requests: ClientRequest[]; token: string }) {
+  const { t, locale } = useLocale();
+  const copy = t.clientPortal.requests;
+  const queryClient = useQueryClient();
+  const [title, setTitle] = useState("");
+  const [details, setDetails] = useState("");
+  const [urgent, setUrgent] = useState(false);
+  const [sent, setSent] = useState(false);
+
+  const send = useMutation({
+    mutationFn: () =>
+      createPortalRequest(token, { title: title.trim(), details: details.trim() || null, urgent }),
+    onSuccess: () => {
+      setTitle("");
+      setDetails("");
+      setUrgent(false);
+      setSent(true);
+      return queryClient.invalidateQueries({ queryKey: ["portal", token] });
+    },
+  });
+
+  return (
+    <section className={styles.section}>
+      <p className={styles.muted}>{copy.intro}</p>
+      <form
+        className={styles.post}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (title.trim()) send.mutate();
+        }}
+      >
+        <label className={styles.label}>
+          {copy.titleLabel}
+          <input
+            className={styles.input}
+            value={title}
+            maxLength={200}
+            placeholder={copy.titlePlaceholder}
+            onChange={(event) => {
+              setTitle(event.target.value);
+              setSent(false);
+            }}
+          />
+        </label>
+        <label className={styles.label}>
+          {copy.detailsLabel}
+          <textarea
+            value={details}
+            maxLength={4000}
+            rows={3}
+            placeholder={copy.detailsPlaceholder}
+            onChange={(event) => setDetails(event.target.value)}
+          />
+        </label>
+        <label className={styles.check}>
+          <input type="checkbox" checked={urgent} onChange={(event) => setUrgent(event.target.checked)} />
+          <span>
+            <strong>{copy.urgentLabel}</strong> <span className={styles.muted}>{copy.urgentHint}</span>
+          </span>
+        </label>
+        <div className={styles.row}>
+          <button type="submit" className={styles.primary} disabled={send.isPending || !title.trim()}>
+            {send.isPending ? copy.sending : copy.submit}
+          </button>
+        </div>
+        {sent && <p className={styles.note}>{copy.sent}</p>}
+        {send.isError && <p className={styles.error}>{apiErrorMessage(send.error, t)}</p>}
+      </form>
+
+      <h2 className={styles.postTitle}>{copy.listTitle}</h2>
+      {requests.length === 0 && <p className={styles.muted}>{copy.empty}</p>}
+      {requests.map((request) => (
+        <article key={request.id} className={styles.post}>
+          <div className={styles.postHead}>
+            {request.urgent && request.status !== "DONE" && (
+              <span className={`${styles.status} ${styles.statusOverdue}`}>{copy.urgent}</span>
+            )}
+            <span className={styles.date}>
+              {interpolate(copy.sentTemplate, { date: formatSentAt(request.createdAt, locale) })}
+            </span>
+            <span className={`${styles.status} ${REQUEST_STATUS_CLASS[request.status]}`}>{copy.status[request.status]}</span>
+          </div>
+          <h2 className={styles.postTitle}>{request.title}</h2>
+          {request.details && <p className={styles.caption}>{request.details}</p>}
+        </article>
+      ))}
+    </section>
+  );
+}
+
+/** «Домовленості»: what the agency wrote down; the client only reads it. */
+function AgreementsSection({ text }: { text: string }) {
+  const { t } = useLocale();
+  return (
+    <section className={styles.section}>
+      <p className={styles.muted}>{t.clientPortal.agreementsIntro}</p>
+      <div className={styles.paymentDetails}>
+        <p className={styles.paymentDetailsText}>{text}</p>
+      </div>
+    </section>
   );
 }
 

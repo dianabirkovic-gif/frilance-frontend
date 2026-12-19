@@ -180,3 +180,13 @@ export function formatLongDate(instant: string, locale: string): string {
     year: "numeric",
   }).format(new Date(instant));
 }
+
+/** "19 груд., 14:05" — when something came in, to the minute. */
+export function formatSentAt(instant: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en-GB", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(instant));
+}

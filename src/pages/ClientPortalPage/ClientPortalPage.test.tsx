@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../../api/client";
-import { decidePortalPost, getPortal, type Portal } from "../../api/portal";
+import { createPortalRequest, decidePortalPost, getPortal, type Portal } from "../../api/portal";
 import { LocaleProvider } from "../../i18n/LocaleProvider";
 import { uk } from "../../i18n/locales/uk";
 import { downloadPdf } from "../../utils/downloadPdf";
@@ -14,12 +14,14 @@ vi.mock("../../api/portal", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../api/portal")>()),
   getPortal: vi.fn(),
   decidePortalPost: vi.fn(),
+  createPortalRequest: vi.fn(),
 }));
 
 vi.mock("../../utils/downloadPdf", () => ({ downloadPdf: vi.fn().mockResolvedValue(undefined) }));
 
 const getMock = vi.mocked(getPortal);
 const decideMock = vi.mocked(decidePortalPost);
+const createRequestMock = vi.mocked(createPortalRequest);
 
 const METRICS = {
   spend: 4200, impressions: 52000, reach: 31000, clicks: 640, leads: 21, revenue: 18000,
@@ -51,6 +53,8 @@ function portal(overrides: Partial<Portal> = {}): Portal {
     financeEnabled: true,
     invoices: [],
     paymentDetails: null,
+    agreements: null,
+    requests: [],
     ...overrides,
   };
 }
@@ -74,6 +78,7 @@ describe("ClientPortalPage", () => {
   beforeEach(() => {
     getMock.mockReset();
     decideMock.mockReset();
+    createRequestMock.mockReset();
   });
 
   it("shows the client's posts with their captions and what waits for approval", async () => {
@@ -186,8 +191,56 @@ describe("ClientPortalPage", () => {
     renderPage();
 
     await screen.findByRole("heading", { name: "Кав’ярня Зерно" });
-    expect(screen.queryByRole("tab")).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: uk.clientPortal.tabs.ads })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: uk.clientPortal.tabs.payments })).not.toBeInTheDocument();
+    // No agreements written: no «Домовленості» tab either.
+    expect(screen.queryByRole("tab", { name: uk.clientPortal.tabs.agreements })).not.toBeInTheDocument();
     expect(screen.queryByText("Грудень — заявки")).not.toBeInTheDocument();
+  });
+
+  it("sends the team an urgent request and lists the client's requests", async () => {
+    getMock.mockResolvedValue(
+      portal({
+        requests: [
+          { id: "r1", clientId: "c1", title: "Сторіс про акцію", details: null, urgent: false, status: "IN_PROGRESS",
+            createdAt: "2026-12-18T10:00:00Z", doneAt: null },
+        ],
+      }),
+    );
+    createRequestMock.mockResolvedValue({
+      id: "r2", clientId: "c1", title: "Змінити ціну в пості", details: "Нова ціна 120 грн", urgent: true,
+      status: "NEW", createdAt: "2026-12-19T10:00:00Z", doneAt: null,
+    });
+    renderPage();
+
+    fireEvent.click(await screen.findByRole("tab", { name: uk.clientPortal.tabs.requests }));
+    expect(screen.getByText("Сторіс про акцію")).toBeInTheDocument();
+    expect(screen.getByText(uk.clientPortal.requests.status.IN_PROGRESS)).toBeInTheDocument();
+
+    const submit = screen.getByRole("button", { name: uk.clientPortal.requests.submit });
+    expect(submit).toBeDisabled();
+    fireEvent.change(screen.getByLabelText(uk.clientPortal.requests.titleLabel), { target: { value: " Змінити ціну в пості " } });
+    fireEvent.change(screen.getByLabelText(uk.clientPortal.requests.detailsLabel), { target: { value: "Нова ціна 120 грн" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(submit);
+
+    await waitFor(() =>
+      expect(createRequestMock).toHaveBeenCalledWith("secret-token-123456789", {
+        title: "Змінити ціну в пості",
+        details: "Нова ціна 120 грн",
+        urgent: true,
+      }),
+    );
+    expect(await screen.findByText(uk.clientPortal.requests.sent)).toBeInTheDocument();
+  });
+
+  it("shows the agreements read-only", async () => {
+    getMock.mockResolvedValue(portal({ agreements: "12 постів на місяць.\nОплата до 5 числа." }));
+    renderPage();
+
+    fireEvent.click(await screen.findByRole("tab", { name: uk.clientPortal.tabs.agreements }));
+    expect(screen.getByText(/12 постів на місяць/)).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
   it("says the link no longer works on a 404", async () => {

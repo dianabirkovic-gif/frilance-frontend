@@ -1,8 +1,9 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import type { ClientListItem, ClientStatus, CreateClientPayload, TrashedClient } from "../../api/clients";
 import { PlusIcon } from "../../atoms/icons/icons";
 import { useAuth } from "../../hooks/useAuth";
-import type { FilterId } from "../../i18n/dictionary";
+import type { ClientDetailTab, FilterId } from "../../i18n/dictionary";
 import { interpolate } from "../../i18n/interpolate";
 import { useLocale } from "../../i18n/useLocale";
 import { AddClientDrawer } from "../../organisms/AddClientDrawer/AddClientDrawer";
@@ -17,6 +18,7 @@ import { ClientFilesTab } from "./ClientFilesTab";
 import { ClientFinanceTab } from "./ClientFinanceTab";
 import { ClientNotesTab } from "./ClientNotesTab";
 import { ClientPortalTab } from "./ClientPortalTab";
+import { ClientRequestsTab } from "./ClientRequestsTab";
 import styles from "./ClientsPage.module.css";
 import { useArchiveClient } from "./useArchiveClient";
 import { useDeleteClient } from "./useDeleteClient";
@@ -51,7 +53,20 @@ export function ClientsPage() {
   const { data: assignableMembers = [] } = useAssignableMembers(canEditClients);
   const updateAssignees = useUpdateClientAssignees();
   const [activeFilter, setActiveFilter] = useState<FilterId>("all");
-  const [selectedClientId, setSelectedClientId] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedClientId, setSelectedClientId] = useState<string | null>(() => searchParams.get("client"));
+  const [initialTab, setInitialTab] = useState<ClientDetailTab | undefined>(() =>
+    searchParams.get("tab") === "requests" ? "requests" : undefined,
+  );
+  // «На сьогодні» links here with ?client=…&tab=requests. Opened once, the
+  // address is cleaned so a reload or a back press doesn't reopen it.
+  useEffect(() => {
+    const client = searchParams.get("client");
+    if (!client) return;
+    setSelectedClientId(client);
+    setInitialTab(searchParams.get("tab") === "requests" ? "requests" : undefined);
+    setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
   const [isAddClientOpen, setIsAddClientOpen] = useState(false);
   const [isEditClientOpen, setIsEditClientOpen] = useState(false);
   const clientDetail = useClientDetail(selectedClientId);
@@ -265,6 +280,10 @@ export function ClientsPage() {
         portalTab={
           selectedClientId ? <ClientPortalTab clientId={selectedClientId} canEdit={canEditClients} /> : undefined
         }
+        requestsTab={
+          selectedClientId ? <ClientRequestsTab clientId={selectedClientId} canEdit={canEditClients} /> : undefined
+        }
+        initialTab={initialTab}
         canManageClient={canManageClient}
         onEdit={() => setIsEditClientOpen(true)}
         onSaveAssignees={handleSaveAssignees}
@@ -276,7 +295,10 @@ export function ClientsPage() {
         isDeleting={deleteClient.isPending}
         trashRetentionDays={trashRetentionDays}
         canEdit={canEditClients}
-        onClose={() => setSelectedClientId(null)}
+        onClose={() => {
+          setSelectedClientId(null);
+          setInitialTab(undefined);
+        }}
         onArchive={(clientId) => archiveClient.mutateAsync(clientId)}
         onDelete={(clientId) => deleteClient.mutateAsync(clientId)}
       />

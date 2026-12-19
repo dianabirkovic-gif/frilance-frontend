@@ -11,6 +11,7 @@ const GROUP_ORDER: TodayWhen[] = ["OVERDUE", "TODAY", "TOMORROW"];
 
 /** Where each kind of item is worked on. */
 const KIND_PATH: Record<TodayKind, string> = {
+  CLIENT_REQUEST: "/clients",
   PUBLICATION: "/content",
   APPROVAL: "/content",
   TARGET_TASK: "/target",
@@ -52,7 +53,7 @@ export function TodayPanel({ items }: { items: TodayItem[] }) {
                 <ul className={styles.list}>
                   {group.map((item, index) => (
                     <li key={`${item.kind}-${item.date}-${item.title}-${index}`}>
-                      <Link to={KIND_PATH[item.kind]} className={styles.item}>
+                      <Link to={itemPath(item)} className={styles.item}>
                         <span className={`${styles.kind} ${styles[item.kind.toLowerCase()]}`}>
                           {t.todayPanel.kinds[item.kind]}
                         </span>
@@ -85,8 +86,19 @@ export function TodayPanel({ items }: { items: TodayItem[] }) {
   );
 }
 
+/** A client's request opens straight on that client's «Запити» tab. */
+function itemPath(item: TodayItem): string {
+  if (item.kind === "CLIENT_REQUEST" && item.clientId) {
+    return `/clients?client=${encodeURIComponent(item.clientId)}&tab=requests`;
+  }
+  return KIND_PATH[item.kind];
+}
+
 function detailLabel(item: TodayItem, t: ReturnType<typeof useLocale>["t"]): string | null {
   if (!item.detail) return null;
+  if (item.kind === "CLIENT_REQUEST") {
+    return t.todayPanel.requestDetail[item.detail as keyof typeof t.todayPanel.requestDetail] ?? null;
+  }
   if (item.kind === "TARGET_TASK") {
     return t.targetKind[item.detail as TargetTaskKind] ?? null;
   }

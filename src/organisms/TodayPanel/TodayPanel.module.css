@@ -107,6 +107,11 @@
   color: var(--success);
 }
 
+.kind.client_request {
+  background: var(--info-bg);
+  color: var(--info);
+}
+
 .kind.payment {
   background: var(--danger-bg);
   color: var(--danger);

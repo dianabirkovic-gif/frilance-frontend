@@ -11,7 +11,7 @@ import { initials } from "../../utils/initials";
 import { CooperationTimeline } from "./CooperationTimeline";
 import styles from "./ClientDetailDrawer.module.css";
 
-const TAB_ORDER: ClientDetailTab[] = ["overview", "content", "finance", "files", "notes", "portal"];
+const TAB_ORDER: ClientDetailTab[] = ["overview", "content", "requests", "finance", "files", "notes", "portal"];
 
 const REVENUE_FORMAT = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 0 });
 
@@ -49,6 +49,10 @@ interface ClientDetailDrawerProps {
   notesTab?: ReactNode;
   /** The «Кабінет» tab: the client's private link. Passed in like the others. */
   portalTab?: ReactNode;
+  /** «Запити»: the client's requests and «Домовленості». Passed in like the others. */
+  requestsTab?: ReactNode;
+  /** The tab to open on, when a link points at one (a request in «На сьогодні»). Overview otherwise. */
+  initialTab?: ClientDetailTab;
   /**
    * Owns the tenant — the only one who may edit a client's terms or archive it.
    * Distinct from `canEdit`, which is the Clients grant and still decides who
@@ -87,6 +91,8 @@ export function ClientDetailDrawer({
   filesTab,
   notesTab,
   portalTab,
+  requestsTab,
+  initialTab,
   canManageClient,
   onEdit,
   onSaveAssignees,
@@ -126,6 +132,8 @@ export function ClientDetailDrawer({
             filesTab={filesTab}
             notesTab={notesTab}
             portalTab={portalTab}
+            requestsTab={requestsTab}
+            initialTab={initialTab}
             canManageClient={canManageClient}
             onEdit={onEdit}
             onSaveAssignees={onSaveAssignees}
@@ -151,6 +159,8 @@ function ClientDetailContent({
   filesTab,
   notesTab,
   portalTab,
+  requestsTab,
+  initialTab,
   canManageClient,
   onEdit,
   onSaveAssignees,
@@ -170,6 +180,8 @@ function ClientDetailContent({
   notesTab?: ReactNode;
   /** The «Кабінет» tab: the client's private link. Passed in like the others. */
   portalTab?: ReactNode;
+  requestsTab?: ReactNode;
+  initialTab?: ClientDetailTab;
   canManageClient: boolean;
   onEdit: () => void;
   onSaveAssignees: (assigneeIds: string[]) => Promise<unknown>;
@@ -178,7 +190,7 @@ function ClientDetailContent({
   onDelete: (clientId: string) => Promise<unknown>;
 }) {
   const { t } = useLocale();
-  const [activeTab, setActiveTab] = useState<ClientDetailTab>("overview");
+  const [activeTab, setActiveTab] = useState<ClientDetailTab>(initialTab ?? "overview");
   const subtitle = [detail.niche, detail.assignees.map((member) => member.name).join(", ")]
     .filter(Boolean)
     .join(" · ");
@@ -281,6 +293,12 @@ function ClientDetailContent({
         (contentTab ?? (
           <div className={styles.body}>
             <div className={styles.empty}>{t.clientDetailDrawer.contentEmpty}</div>
+          </div>
+        ))}
+      {activeTab === "requests" &&
+        (requestsTab ?? (
+          <div className={styles.body}>
+            <div className={styles.empty}>{t.clientWork.empty}</div>
           </div>
         ))}
       {activeTab === "finance" &&

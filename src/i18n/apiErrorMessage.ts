@@ -22,6 +22,8 @@ const LOCALIZED_CODES: Record<string, keyof Dictionary["apiError"]> = {
   PAYMENT_DETAILS_TOO_LONG: "paymentDetailsTooLong",
   TELEGRAM_NOT_CONFIGURED: "telegramNotConfigured",
   ACCOUNT_DEACTIVATED: "accountDeactivated",
+  REQUEST_TITLE_REQUIRED: "requestTitleRequired",
+  TOO_MANY_OPEN_REQUESTS: "tooManyOpenRequests",
 };
 
 /**

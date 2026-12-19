@@ -1,4 +1,5 @@
 import type { ClientDecision, PostType, SocialPlatform } from "./contentPlan";
+import type { ClientRequest } from "./clientWork";
 import { apiRequest } from "./client";
 import type { CampaignPlatform, CampaignStatus, Metrics } from "./targetAds";
 
@@ -81,6 +82,10 @@ export interface Portal {
   invoices: PortalInvoice[];
   /** The agency's payment details as they typed them, or null. */
   paymentDetails: string | null;
+  /** «Домовленості» as the agency wrote them; null when nothing is written. */
+  agreements: string | null;
+  /** The client's own requests, newest first. */
+  requests: ClientRequest[];
 }
 
 export type PortalDecision = "APPROVE" | "REQUEST_CHANGES";
@@ -121,5 +126,17 @@ export function decidePortalPost(
     method: "POST",
     auth: false,
     body: { decision, comment },
+  });
+}
+
+/** «Новий запит» from the cabinet. The team gets it as a task and, where set up, in Telegram. */
+export function createPortalRequest(
+  token: string,
+  request: { title: string; details: string | null; urgent: boolean },
+): Promise<ClientRequest> {
+  return apiRequest<ClientRequest>(`/portal/${encodeURIComponent(token)}/requests`, {
+    method: "POST",
+    auth: false,
+    body: request,
   });
 }

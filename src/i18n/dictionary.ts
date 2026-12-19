@@ -1,3 +1,4 @@
+import type { ClientRequestStatus } from "../api/clientWork";
 import type { AccessLevel, AppSection, Role } from "../api/auth";
 import type { ClientStage, ClientStatus } from "../api/clients";
 import type { ClientDecision, PostStatus, PostType, SocialPlatform } from "../api/contentPlan";
@@ -14,7 +15,7 @@ import type { ChipTone } from "../atoms/Chip/Chip";
 export type NavGroupKey = "work" | "business";
 export type NavItemKey = "overview" | "clients" | "content" | "target" | "finance" | "reports" | "analytics" | "team" | "mySalary" | "plan" | "settings";
 export type FilterId = "all" | "active" | "attention" | "archived";
-export type ClientDetailTab = "overview" | "content" | "finance" | "files" | "notes" | "portal";
+export type ClientDetailTab = "overview" | "content" | "requests" | "finance" | "files" | "notes" | "portal";
 /** The content plan's three renderings of the same posts — the mockup's view toggle. */
 export type ContentPlanView = "week" | "month" | "list";
 
@@ -236,6 +237,8 @@ export interface Dictionary {
     remindedRecently: string;
     telegramNotConfigured: string;
     accountDeactivated: string;
+    requestTitleRequired: string;
+    tooManyOpenRequests: string;
     clientHasNoEmail: string;
     notRemindable: string;
     paymentDetailsTooLong: string;
@@ -314,6 +317,8 @@ export interface Dictionary {
     empty: string;
     groups: Record<TodayWhen, string>;
     kinds: Record<TodayKind, string>;
+    /** Client requests: urgent, or where the request stands. */
+    requestDetail: { URGENT: string; NEW: string; IN_PROGRESS: string };
     /** Shown when there are more than the block lists. */
     openLabel: string;
   };
@@ -338,6 +343,33 @@ export interface Dictionary {
     noRights: string;
     actionError: string;
   };
+  /** The client card's «Запити» tab: what the client asked for, and «Домовленості». */
+  clientWork: {
+    requestsTitle: string;
+    requestsIntro: string;
+    loading: string;
+    loadError: string;
+    retry: string;
+    empty: string;
+    status: Record<ClientRequestStatus, string>;
+    urgent: string;
+    /** `{date}`. */
+    sentTemplate: string;
+    take: string;
+    done: string;
+    reopen: string;
+    actionError: string;
+    agreementsTitle: string;
+    agreementsIntro: string;
+    agreementsPlaceholder: string;
+    save: string;
+    saving: string;
+    saved: string;
+    saveError: string;
+    /** `{date}`. */
+    updatedTemplate: string;
+    readOnlyEmpty: string;
+  };
   /** The client's own cabinet, opened by link with no account. */
   clientPortal: {
     loading: string;
@@ -350,7 +382,26 @@ export interface Dictionary {
     fromTemplate: string;
     prevMonth: string;
     nextMonth: string;
-    tabs: { content: string; ads: string; payments: string };
+    tabs: { content: string; ads: string; payments: string; requests: string; agreements: string };
+    requests: {
+      intro: string;
+      titleLabel: string;
+      titlePlaceholder: string;
+      detailsLabel: string;
+      detailsPlaceholder: string;
+      urgentLabel: string;
+      urgentHint: string;
+      submit: string;
+      sending: string;
+      sent: string;
+      listTitle: string;
+      empty: string;
+      status: Record<ClientRequestStatus, string>;
+      urgent: string;
+      /** `{date}`. */
+      sentTemplate: string;
+    };
+    agreementsIntro: string;
     waitingTemplate: string;
     nothingWaiting: string;
     emptyContent: string;

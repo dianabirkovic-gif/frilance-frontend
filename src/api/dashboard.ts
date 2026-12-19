@@ -36,7 +36,7 @@ export interface DashboardOverview {
   today: TodayItem[];
 }
 
-export type TodayKind = "PUBLICATION" | "APPROVAL" | "TARGET_TASK" | "PAYMENT";
+export type TodayKind = "CLIENT_REQUEST" | "PUBLICATION" | "APPROVAL" | "TARGET_TASK" | "PAYMENT";
 export type TodayWhen = "OVERDUE" | "TODAY" | "TOMORROW";
 
 export interface TodayItem {

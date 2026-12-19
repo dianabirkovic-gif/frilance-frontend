@@ -230,7 +230,8 @@
   color: var(--text-2);
 }
 
-.label textarea {
+.label textarea,
+.label .input {
   font: inherit;
   font-size: 13.5px;
   font-weight: 400;
@@ -240,6 +241,19 @@
   border-radius: var(--r-md);
   padding: 10px 12px;
   resize: vertical;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  font-size: 13px;
+  color: var(--text-1);
+}
+
+.check input {
+  margin-top: 3px;
+  accent-color: var(--brand-500);
 }
 
 .primary,

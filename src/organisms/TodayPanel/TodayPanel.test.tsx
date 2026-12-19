@@ -47,6 +47,16 @@ describe("TodayPanel", () => {
     expect(screen.getByText(`Кав'ярня Ранок · ${uk.postType.STORIES}`)).toBeInTheDocument();
   });
 
+  it("opens a client's urgent request on that client's requests tab", () => {
+    renderPanel([
+      { ...base, kind: "CLIENT_REQUEST", when: "TODAY", title: "Змінити ціну в пості", detail: "URGENT", platforms: [] },
+    ]);
+
+    expect(screen.getByText(uk.todayPanel.kinds.CLIENT_REQUEST)).toBeInTheDocument();
+    expect(screen.getByText(`Кав'ярня Ранок · ${uk.todayPanel.requestDetail.URGENT}`)).toBeInTheDocument();
+    expect(screen.getByText("Змінити ціну в пості").closest("a")).toHaveAttribute("href", "/clients?client=c1&tab=requests");
+  });
+
   it("says so when nothing is due", () => {
     renderPanel([]);
     expect(screen.getByText(uk.todayPanel.empty)).toBeInTheDocument();
