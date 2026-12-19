@@ -71,3 +71,9 @@
 		file_server
 	}
 }
+
+# www.<domain> -> <domain>, so a typed "www." gets the site rather than a certificate error.
+# bootstrap.sh sets WWW_ADDRESS only when www already points at the server; the default is local-only.
+{$WWW_ADDRESS:www.localhost} {
+	redir https://{$SITE_ADDRESS}{uri} permanent
+}
