@@ -65,3 +65,47 @@
 .retry:hover {
   background: var(--ink-700);
 }
+
+.notice {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--brand-50);
+  color: var(--text-1);
+  font-size: 13px;
+}
+
+.noticeError {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.removeBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.removeBody p {
+  margin: 0;
+}
+
+.removeField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.removeField select {
+  font: inherit;
+  font-weight: 400;
+  font-size: 13px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--text-1);
+}

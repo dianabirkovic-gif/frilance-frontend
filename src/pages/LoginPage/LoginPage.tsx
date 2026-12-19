@@ -26,6 +26,8 @@ export function LoginPage() {
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setError(t.loginPage.invalidCredentials);
+      } else if (err instanceof ApiError && err.code === "ACCOUNT_DEACTIVATED") {
+        setError(t.apiError.accountDeactivated);
       } else if (err instanceof ApiError && err.status === 429) {
         setError(t.authForm.tooManyAttempts);
       } else {

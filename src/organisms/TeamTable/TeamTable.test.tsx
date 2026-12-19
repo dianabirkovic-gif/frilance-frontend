@@ -116,4 +116,37 @@ describe("TeamTable", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: uk.teamTable.revokeAction }));
     await waitFor(() => expect(onRevoke).toHaveBeenCalledWith(sample.id));
   });
+
+  it("offers the owner «Виключити» on an active member and passes that member on", () => {
+    const onRemove = vi.fn();
+    const { container } = renderTable({ canManageTeam: true, onRemove });
+
+    const buttons = within(container).getAllByRole("button", { name: uk.teamTable.removeAction });
+    fireEvent.click(buttons[0]);
+
+    expect(onRemove).toHaveBeenCalledWith(expect.objectContaining({ id: sample.id }));
+  });
+
+  it("shows a removed member as without access and offers only to give it back", () => {
+    const onReactivate = vi.fn();
+    const { container } = renderTable({
+      canManageTeam: true,
+      onRemove: vi.fn(),
+      onReactivate,
+      members: [{ ...sample, status: "DEACTIVATED" }],
+    });
+
+    expect(within(container).getAllByText(uk.teamTable.status.DEACTIVATED).length).toBeGreaterThan(0);
+    expect(within(container).queryByRole("button", { name: uk.teamTable.removeAction })).not.toBeInTheDocument();
+    expect(within(container).queryByRole("button", { name: uk.teamTable.editAccessAction })).not.toBeInTheDocument();
+
+    fireEvent.click(within(container).getAllByRole("button", { name: uk.teamTable.reactivateAction })[0]);
+    expect(onReactivate).toHaveBeenCalledWith(expect.objectContaining({ id: sample.id }));
+  });
+
+  it("offers no removal to someone who isn't the owner", () => {
+    const { container } = renderTable({ canManageTeam: false, onRemove: vi.fn() });
+
+    expect(within(container).queryByRole("button", { name: uk.teamTable.removeAction })).not.toBeInTheDocument();
+  });
 });

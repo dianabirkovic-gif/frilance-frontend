@@ -199,6 +199,7 @@ export const uk: Dictionary = {
     invalidFunnelPeriod: "Вкажи, з якого по яке крутилась реклама: без періоду висновок про воронку не зрозумілий.",
     remindedRecently: "Нагадування про цей рахунок уже надіслано сьогодні. Наступне можна буде надіслати завтра.",
     telegramNotConfigured: "Telegram на сервері ще не налаштовано. Спробуй пізніше.",
+    accountDeactivated: "Доступ до цієї агенції закрив її власник. Якщо це помилка, напишіть йому.",
     clientHasNoEmail: "У картці клієнта немає контактної пошти, тож листа нікуди надіслати.",
     notRemindable: "Нагадати можна лише про неоплачений дохід від клієнта.",
     paymentDetailsTooLong: "Реквізити задовгі: до 2000 символів.",
@@ -780,6 +781,17 @@ export const uk: Dictionary = {
     retry: "Спробувати ще раз",
     inviteButton: "Запросити учасника",
     subtitleTemplate: "{count} учасників",
+    removeTitle: "Виключити з команди",
+    removeMessageTemplate: "«{name}» більше не зможе входити в агенцію. Клієнти, пости, фінанси й усе, що заповнено, лишаються в агенції.",
+    replacementLabel: "Кому передати клієнтів",
+    replacementNone: "Поки нікому, оберу в картці клієнта",
+    removeConfirm: "Виключити",
+    removedTemplate: "«{name}» більше не має доступу.",
+    handedOverTemplate: "Клієнтів ({count}) передано: {replacement}.",
+    unassignedTemplate: "Клієнти ({count}) поки без відповідального: його можна обрати в картці клієнта.",
+    removeError: "Не вдалося виключити. Спробуйте ще раз.",
+    reactivatedTemplate: "«{name}» знову має доступ.",
+    reactivateError: "Не вдалося повернути доступ. Спробуйте ще раз.",
   },
   teamTable: {
     empty: "У команді ще немає учасників.",
@@ -793,6 +805,7 @@ export const uk: Dictionary = {
     status: {
       ACTIVE: "Активна",
       INVITED: "Запрошено",
+      DEACTIVATED: "Без доступу",
     },
     accessColumn: "Доступ",
     editAccessAction: "Змінити доступ",
@@ -801,6 +814,9 @@ export const uk: Dictionary = {
     revokeConfirmMessageTemplate:
       "Скасувати запрошення для «{name}»? Обліковий запис буде видалено, і його можна буде запросити знову.",
     revokeErrorFallback: "Не вдалося скасувати запрошення. Спробуйте ще раз.",
+    removeAction: "Виключити",
+    reactivateAction: "Повернути доступ",
+    reactivatingAction: "Повертаю…",
   },
   editMemberAccessDrawer: {
     titleTemplate: "Доступ: {name}",

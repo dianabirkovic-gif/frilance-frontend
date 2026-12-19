@@ -235,6 +235,7 @@ export interface Dictionary {
     invalidFunnelPeriod: string;
     remindedRecently: string;
     telegramNotConfigured: string;
+    accountDeactivated: string;
     clientHasNoEmail: string;
     notRemindable: string;
     paymentDetailsTooLong: string;
@@ -760,6 +761,17 @@ export interface Dictionary {
     retry: string;
     inviteButton: string;
     subtitleTemplate: string;
+    removeTitle: string;
+    removeMessageTemplate: string;
+    replacementLabel: string;
+    replacementNone: string;
+    removeConfirm: string;
+    removedTemplate: string;
+    handedOverTemplate: string;
+    unassignedTemplate: string;
+    removeError: string;
+    reactivatedTemplate: string;
+    reactivateError: string;
   };
   teamTable: {
     empty: string;
@@ -777,6 +789,9 @@ export interface Dictionary {
     revokeConfirmTitle: string;
     revokeConfirmMessageTemplate: string;
     revokeErrorFallback: string;
+    removeAction: string;
+    reactivateAction: string;
+    reactivatingAction: string;
   };
   editMemberAccessDrawer: {
     titleTemplate: string;

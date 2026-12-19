@@ -30,10 +30,71 @@ function RoleBadge({ role }: { role: TeamMember["role"] }) {
 function MemberStatus({ status }: { status: TeamMember["status"] }) {
   const { t } = useLocale();
   return (
-    <span className={status === "INVITED" ? `${styles.statusPill} ${styles.invited}` : styles.statusPill}>
+    <span
+      className={
+        status === "INVITED"
+          ? `${styles.statusPill} ${styles.invited}`
+          : status === "DEACTIVATED"
+            ? `${styles.statusPill} ${styles.deactivated}`
+            : styles.statusPill
+      }
+    >
       <span className={styles.dot} />
       {t.teamTable.status[status]}
     </span>
+  );
+}
+
+/**
+ * The owner's buttons on one row. The owner's own row has no stored grants to edit (owning the
+ * tenant is the grant, backend RoleAccessPolicy.ownsTenant). A pending invite is cancelled, an
+ * active member is removed («Виключити»), and a removed one can be given access back.
+ */
+function MemberActions({
+  member,
+  onEditAccess,
+  onRevokeAsk,
+  onRemove,
+  onReactivate,
+  reactivatingId,
+}: {
+  member: TeamMember;
+  onEditAccess: (member: TeamMember) => void;
+  onRevokeAsk: (member: TeamMember) => void;
+  onRemove?: (member: TeamMember) => void;
+  onReactivate?: (member: TeamMember) => void;
+  reactivatingId: string | null;
+}) {
+  const { t } = useLocale();
+  if (member.role === "OWNER") return null;
+  if (member.status === "DEACTIVATED") {
+    return onReactivate ? (
+      <button
+        type="button"
+        className={styles.accessBtn}
+        onClick={() => onReactivate(member)}
+        disabled={reactivatingId === member.id}
+      >
+        {reactivatingId === member.id ? t.teamTable.reactivatingAction : t.teamTable.reactivateAction}
+      </button>
+    ) : null;
+  }
+  return (
+    <>
+      <button type="button" className={styles.accessBtn} onClick={() => onEditAccess(member)}>
+        {t.teamTable.editAccessAction}
+      </button>
+      {member.status === "INVITED" && (
+        <button type="button" className={styles.revokeBtn} onClick={() => onRevokeAsk(member)}>
+          {t.teamTable.revokeAction}
+        </button>
+      )}
+      {member.status === "ACTIVE" && onRemove && (
+        <button type="button" className={styles.revokeBtn} onClick={() => onRemove(member)}>
+          {t.teamTable.removeAction}
+        </button>
+      )}
+    </>
   );
 }
 
@@ -66,6 +127,11 @@ interface TeamTableProps {
   onRevoke: (id: string) => Promise<unknown>;
   onEditAccess: (member: TeamMember) => void;
   revokingId: string | null;
+  /** «Виключити»: offered on an active member's row; the caller asks who takes over their clients. */
+  onRemove?: (member: TeamMember) => void;
+  /** «Повернути доступ» on a removed member's row. */
+  onReactivate?: (member: TeamMember) => void;
+  reactivatingId?: string | null;
 }
 
 /**
@@ -75,7 +141,16 @@ interface TeamTableProps {
  * recovery path for a bad or hijacked invite (see
  * freelance-all/new-requirements.md), not a general "remove member" feature.
  */
-export function TeamTable({ members, canManageTeam, onRevoke, onEditAccess, revokingId }: TeamTableProps) {
+export function TeamTable({
+  members,
+  canManageTeam,
+  onRevoke,
+  onEditAccess,
+  revokingId,
+  onRemove,
+  onReactivate,
+  reactivatingId = null,
+}: TeamTableProps) {
   const { t } = useLocale();
   const [revokeTarget, setRevokeTarget] = useState<TeamMember | null>(null);
 
@@ -145,16 +220,14 @@ export function TeamTable({ members, canManageTeam, onRevoke, onEditAccess, revo
                   <td className={styles.actionCell}>
                     {/* The owner's own row has no stored grants to edit — owning the
                         tenant is the grant (backend RoleAccessPolicy.ownsTenant). */}
-                    {member.role !== "OWNER" && (
-                      <button type="button" className={styles.accessBtn} onClick={() => onEditAccess(member)}>
-                        {t.teamTable.editAccessAction}
-                      </button>
-                    )}
-                    {member.status === "INVITED" && (
-                      <button type="button" className={styles.revokeBtn} onClick={() => setRevokeTarget(member)}>
-                        {t.teamTable.revokeAction}
-                      </button>
-                    )}
+                    <MemberActions
+                      member={member}
+                      onEditAccess={onEditAccess}
+                      onRevokeAsk={setRevokeTarget}
+                      onRemove={onRemove}
+                      onReactivate={onReactivate}
+                      reactivatingId={reactivatingId}
+                    />
                   </td>
                 )}
               </tr>
@@ -179,15 +252,15 @@ export function TeamTable({ members, canManageTeam, onRevoke, onEditAccess, revo
             </div>
             <div className={styles.cardRight}>
               <div className={styles.cardClients}>{member.clientCount}</div>
-              {canManageTeam && member.role !== "OWNER" && (
-                <button type="button" className={styles.accessBtn} onClick={() => onEditAccess(member)}>
-                  {t.teamTable.editAccessAction}
-                </button>
-              )}
-              {canManageTeam && member.status === "INVITED" && (
-                <button type="button" className={styles.revokeBtn} onClick={() => setRevokeTarget(member)}>
-                  {t.teamTable.revokeAction}
-                </button>
+              {canManageTeam && (
+                <MemberActions
+                  member={member}
+                  onEditAccess={onEditAccess}
+                  onRevokeAsk={setRevokeTarget}
+                  onRemove={onRemove}
+                  onReactivate={onReactivate}
+                  reactivatingId={reactivatingId}
+                />
               )}
             </div>
           </li>

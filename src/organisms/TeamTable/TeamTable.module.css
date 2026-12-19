@@ -227,6 +227,14 @@
   background: var(--gold-500);
 }
 
+.statusPill.deactivated {
+  color: var(--text-3);
+}
+
+.statusPill.deactivated .dot {
+  background: var(--line-strong);
+}
+
 /* Mobile: stacked cards — hidden at/above the breakpoint */
 .cardList {
   list-style: none;

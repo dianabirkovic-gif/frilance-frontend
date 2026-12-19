@@ -1,7 +1,7 @@
 import type { AccessMatrix, Role } from "./auth";
 import { apiRequest } from "./client";
 
-export type TeamMemberStatus = "ACTIVE" | "INVITED";
+export type TeamMemberStatus = "ACTIVE" | "INVITED" | "DEACTIVATED";
 
 /** Mirrors TeamMemberResponse on the backend exactly — keep in sync. */
 export interface TeamMember {
@@ -65,4 +65,25 @@ export function updateTeamMemberAccess(id: string, access: AccessMatrix): Promis
 /** Owner-only: deletes a team member's account outright — the way to undo a bad or hijacked invite. */
 export function revokeTeamMember(id: string): Promise<void> {
   return apiRequest<void>(`/team/${id}`, { method: "DELETE" });
+}
+
+export interface DeactivateMemberResult {
+  member: TeamMember;
+  /** How many clients the person was staffed on. */
+  clientCount: number;
+  /** Who took those clients over; null when nobody did. */
+  replacementName: string | null;
+}
+
+/** «Виключити працівника»: no more sign-in, their work stays; `replacementUserId` takes over their clients. */
+export function deactivateTeamMember(id: string, replacementUserId: string | null): Promise<DeactivateMemberResult> {
+  return apiRequest<DeactivateMemberResult>(`/team/${id}/deactivate`, {
+    method: "POST",
+    body: { replacementUserId },
+  });
+}
+
+/** Gives a removed member their access back, with the password and section access they had. */
+export function reactivateTeamMember(id: string): Promise<TeamMember> {
+  return apiRequest<TeamMember>(`/team/${id}/reactivate`, { method: "POST" });
 }
