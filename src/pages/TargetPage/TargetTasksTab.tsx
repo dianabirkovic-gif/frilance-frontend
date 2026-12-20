@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { loadErrorReason } from "../../i18n/apiErrorMessage";
 import {
   nextTargetStatus,
   TARGET_STATUS_ORDER,
@@ -89,7 +90,7 @@ export function TargetTasksTab() {
       <div className={styles.state}>
         <p>
           {t.targetPage.loadErrorPrefix}
-          {error instanceof Error ? error.message : ""}
+          {loadErrorReason(error, t)}
         </p>
         <button type="button" onClick={() => refetch()} className={styles.retry}>
           {t.targetPage.retry}

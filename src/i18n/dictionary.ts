@@ -238,6 +238,11 @@ export interface Dictionary {
     telegramNotConfigured: string;
     accountDeactivated: string;
     requestTitleRequired: string;
+    loadNetwork: string;
+    loadSignedOut: string;
+    loadForbidden: string;
+    loadNotFound: string;
+    loadServer: string;
     tooManyOpenRequests: string;
     clientHasNoEmail: string;
     notRemindable: string;

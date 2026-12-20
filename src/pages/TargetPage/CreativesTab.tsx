@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import { loadErrorReason } from "../../i18n/apiErrorMessage";
 import { getCreativeContent, type Creative } from "../../api/targetAds";
 import { PlusIcon } from "../../atoms/icons/icons";
 import { useAuth } from "../../hooks/useAuth";
@@ -84,7 +85,7 @@ export function CreativesTab() {
       <div className={styles.state}>
         <p>
           {t.creativesTab.loadErrorPrefix}
-          {error instanceof Error ? error.message : ""}
+          {loadErrorReason(error, t)}
         </p>
         <button type="button" onClick={() => refetch()} className={styles.retry}>
           {t.creativesTab.retry}

@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { loadErrorReason } from "../../i18n/apiErrorMessage";
 import type { AccessMatrix } from "../../api/auth";
 import type { InviteTeamMemberPayload, TeamMember } from "../../api/team";
 import { PlusIcon } from "../../atoms/icons/icons";
@@ -106,7 +107,7 @@ export function TeamPage() {
       <div className={styles.state}>
         <p>
           {t.teamPage.loadErrorPrefix}
-          {error instanceof Error ? error.message : ""}
+          {loadErrorReason(error, t)}
         </p>
         <button type="button" onClick={() => refetch()} className={styles.retry}>
           {t.teamPage.retry}

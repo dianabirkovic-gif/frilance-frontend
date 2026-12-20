@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { loadErrorReason } from "../../i18n/apiErrorMessage";
 import { useCallback, useMemo, useState } from "react";
 import { nextPostStatus, POST_STATUS_ORDER, type Post, type UpdatePostPayload } from "../../api/contentPlan";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, PlusIcon } from "../../atoms/icons/icons";
@@ -159,7 +160,7 @@ export function ContentPlanPage() {
       <div className={styles.state}>
         <p>
           {t.contentPlanPage.loadErrorPrefix}
-          {error instanceof Error ? error.message : ""}
+          {loadErrorReason(error, t)}
         </p>
         <button type="button" onClick={refetch} className={styles.retry}>
           {t.contentPlanPage.retry}

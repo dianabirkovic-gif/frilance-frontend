@@ -1,4 +1,5 @@
 import { useAuth } from "../../hooks/useAuth";
+import { loadErrorReason } from "../../i18n/apiErrorMessage";
 import { useLocale } from "../../i18n/useLocale";
 import { AttentionList } from "../../organisms/AttentionList/AttentionList";
 import { ContentPlanStrip } from "../../organisms/ContentPlanStrip/ContentPlanStrip";
@@ -15,10 +16,13 @@ export function DashboardPage() {
   const { data, isLoading, isError, error, refetch } = useDashboardOverview();
   const { t } = useLocale();
   const { user, canView } = useAuth();
-  // Team load is for the people who balance it. The backend already sends an
-  // empty list to everyone else; this keeps the panel from rendering as an
-  // empty box in the layout.
-  const showTeamWorkload = user?.role === "OWNER" || user?.role === "PROJECT_MANAGER";
+  // The Overview's money and team panels are the owner's (and a freelancer's
+  // own money). The team sees their tasks there: the owner's call, Dec 20.
+  // The backend already sends no team load to anyone else; this keeps the
+  // panel from rendering as an empty box in the layout.
+  const ownsTenant = user?.role === "OWNER" || user?.role === "FREELANCER";
+  const showTeamWorkload = user?.role === "OWNER";
+  const showFinance = ownsTenant && canView("FINANCE");
   usePageHeader({ title: t.dashboardPage.title, subtitle: data ? `${data.dateLabel} · ${data.greeting}` : "" });
 
   if (isLoading) {
@@ -30,7 +34,7 @@ export function DashboardPage() {
       <div className={styles.state}>
         <p>
           {t.dashboardPage.loadErrorPrefix}
-          {error instanceof Error ? error.message : ""}
+          {loadErrorReason(error, t)}
         </p>
         <button type="button" onClick={() => refetch()} className={styles.retry}>
           {t.dashboardPage.retry}
@@ -51,11 +55,17 @@ export function DashboardPage() {
         <AttentionList items={data.attentionItems} />
       </div>
 
-      <div className={showTeamWorkload ? styles.gridStrip : styles.gridStripPair}>
+      <div
+        className={
+          showTeamWorkload && showFinance
+            ? styles.gridStrip
+            : showTeamWorkload || showFinance
+              ? styles.gridStripPair
+              : styles.gridHeroSingle
+        }
+      >
         {canView("CONTENT") && <ContentPlanStrip days={data.contentPlanWeek} />}
-        {(user?.role !== "OWNER" && user?.role !== "FREELANCER") || canView("FINANCE") ? (
-          <FinanceStrip summary={data.financeSummary} />
-        ) : null}
+        {showFinance && <FinanceStrip summary={data.financeSummary} />}
         {showTeamWorkload && <TeamWorkload members={data.teamWorkload} />}
       </div>
 

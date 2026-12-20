@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { loadErrorReason } from "../../i18n/apiErrorMessage";
 import { ChevronLeftIcon, ChevronRightIcon } from "../../atoms/icons/icons";
 import { PaymentStatusBadge } from "../../atoms/PaymentStatusBadge/PaymentStatusBadge";
 import { interpolate } from "../../i18n/interpolate";
@@ -55,7 +56,7 @@ export function MySalaryPage() {
 
       {isError && (
         <div className={styles.state} role="alert">
-          {t.mySalaryPage.loadErrorPrefix}: {error instanceof Error ? error.message : ""}{" "}
+          {t.mySalaryPage.loadErrorPrefix}: {loadErrorReason(error, t)}{" "}
           <button type="button" className={styles.retry} onClick={() => refetch()}>
             {t.mySalaryPage.retry}
           </button>

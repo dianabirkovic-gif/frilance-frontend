@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { loadErrorReason } from "../../i18n/apiErrorMessage";
 import type { Campaign, CampaignPayload } from "../../api/targetAds";
 import { PlusIcon } from "../../atoms/icons/icons";
 import { useAuth } from "../../hooks/useAuth";
@@ -77,7 +78,7 @@ export function CampaignsTab() {
       <div className={styles.state}>
         <p>
           {t.campaignsTab.loadErrorPrefix}
-          {error instanceof Error ? error.message : ""}
+          {loadErrorReason(error, t)}
         </p>
         <button type="button" onClick={() => refetch()} className={styles.retry}>
           {t.campaignsTab.retry}

@@ -74,32 +74,25 @@ describe("DashboardPage panels by role", () => {
     expect(screen.getByText("Дохід")).toBeInTheDocument();
   });
 
-  it("gives a project manager the team load", () => {
+  /** The owner's call: the team sees their tasks on the Overview, not money or each other's load. */
+  it("shows a project manager no team load and no money panels", () => {
     role = "PROJECT_MANAGER";
     overview = { ...memberOverview() };
     renderPage();
 
-    expect(screen.getByText(uk.teamWorkload.title)).toBeInTheDocument();
+    expect(screen.queryByText(uk.teamWorkload.title)).not.toBeInTheDocument();
+    expect(screen.queryByText(uk.financeStrip.title)).not.toBeInTheDocument();
+    expect(screen.queryByText(uk.financeStrip.personalTitle)).not.toBeInTheDocument();
   });
 
-  /** An SMM sees their own pay and nothing of the agency's income or the team's load. */
-  it("shows a team member only their own pay, with no revenue or team load", () => {
+  it("shows an SMM no pay, revenue or team load on the Overview", () => {
     role = "SMM";
     overview = memberOverview();
     renderPage();
 
-    expect(screen.getByText(uk.financeStrip.personalTitle)).toBeInTheDocument();
-    expect(screen.getByText("Виплачено")).toBeInTheDocument();
+    expect(screen.queryByText(uk.financeStrip.personalTitle)).not.toBeInTheDocument();
     expect(screen.queryByText(uk.financeStrip.title)).not.toBeInTheDocument();
     expect(screen.queryByText(uk.teamWorkload.title)).not.toBeInTheDocument();
     expect(screen.queryByText("Дохід")).not.toBeInTheDocument();
-  });
-
-  it("says there are no payouts yet instead of showing zeros", () => {
-    role = "SMM";
-    overview = { ...memberOverview(), financeSummary: { scope: "PERSONAL", rows: [] } };
-    renderPage();
-
-    expect(screen.getByText(uk.financeStrip.personalEmpty)).toBeInTheDocument();
   });
 });

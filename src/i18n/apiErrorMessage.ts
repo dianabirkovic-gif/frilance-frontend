@@ -50,3 +50,22 @@ export function apiErrorMessage(error: unknown, t: Dictionary): string {
   }
   return error.message || t.postDrawer.genericError;
 }
+
+/**
+ * Why a page couldn't load, in the user's language. A load failure used to
+ * print the server's English message after «Не вдалося завантажити дані.»;
+ * the status says enough on its own, and says it in Ukrainian.
+ */
+export function loadErrorReason(error: unknown, t: Dictionary): string {
+  if (!(error instanceof ApiError)) {
+    return t.apiError.loadNetwork;
+  }
+  const localized = error.code ? LOCALIZED_CODES[error.code] : undefined;
+  if (localized) {
+    return t.apiError[localized];
+  }
+  if (error.status === 401) return t.apiError.loadSignedOut;
+  if (error.status === 403) return t.apiError.loadForbidden;
+  if (error.status === 404) return t.apiError.loadNotFound;
+  return t.apiError.loadServer;
+}

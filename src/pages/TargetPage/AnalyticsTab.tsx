@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { loadErrorReason } from "../../i18n/apiErrorMessage";
 import type { Metrics } from "../../api/targetAds";
 import { useLocale } from "../../i18n/useLocale";
 import { interpolate } from "../../i18n/interpolate";
@@ -109,7 +110,7 @@ export function AnalyticsTab() {
         <div className={styles.state} role="alert">
           <p>
             {t.analyticsTab.loadErrorPrefix}
-            {error instanceof Error ? error.message : ""}
+            {loadErrorReason(error, t)}
           </p>
           <button type="button" onClick={() => refetch()} className={styles.retry}>
             {t.analyticsTab.retry}

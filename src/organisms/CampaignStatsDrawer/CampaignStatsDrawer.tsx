@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import type { ResultRow, StatRow } from "../../api/targetAds";
 import { CloseIcon } from "../../atoms/icons/icons";
-import { apiErrorMessage } from "../../i18n/apiErrorMessage";
+import { apiErrorMessage, loadErrorReason } from "../../i18n/apiErrorMessage";
 import { useLocale } from "../../i18n/useLocale";
 import {
   useCampaignStats,
@@ -187,7 +187,7 @@ export function CampaignStatsDrawer({ campaignId, canEdit, onClose }: CampaignSt
           {isError && (
             <p className={styles.state} role="alert">
               {t.statsDrawer.loadErrorPrefix}
-              {loadError instanceof Error ? loadError.message : ""}
+              {loadErrorReason(loadError, t)}
             </p>
           )}
 

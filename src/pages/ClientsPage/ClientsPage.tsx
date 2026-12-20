@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { loadErrorReason } from "../../i18n/apiErrorMessage";
 import { useSearchParams } from "react-router-dom";
 import type { ClientListItem, ClientStatus, CreateClientPayload, TrashedClient } from "../../api/clients";
 import { PlusIcon } from "../../atoms/icons/icons";
@@ -177,7 +178,7 @@ export function ClientsPage() {
       <div className={styles.state}>
         <p>
           {t.clientsPage.loadErrorPrefix}
-          {error instanceof Error ? error.message : ""}
+          {loadErrorReason(error, t)}
         </p>
         <button type="button" onClick={() => refetch()} className={styles.retry}>
           {t.clientsPage.retry}

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import { loadErrorReason } from "../../i18n/apiErrorMessage";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   entryTypesFor,
@@ -220,7 +221,7 @@ export function FinancePage() {
         <div className={styles.state}>
           <p>
             {t.financePage.loadErrorPrefix}
-            {error instanceof Error ? `: ${error.message}` : ""}
+            {`: ${loadErrorReason(error, t)}`}
           </p>
           <button type="button" onClick={() => refetch()} className={styles.retry}>
             {t.financePage.retry}
