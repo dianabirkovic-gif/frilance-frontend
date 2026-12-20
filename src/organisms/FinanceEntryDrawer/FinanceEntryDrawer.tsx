@@ -32,6 +32,11 @@ interface FinanceEntryDrawerProps {
   defaultClientId: string | null;
   /** The month on screen — a new operation lands in it rather than in today's, if they differ. */
   defaultDate: string;
+  /**
+   * A quick-add on a project card («+ Фотограф», «+ Податки»): the new
+   * operation starts with this type, name and client, not yet paid.
+   */
+  preset?: { type: FinanceEntryType; title: string; clientId: string | null } | null;
   isSubmitting: boolean;
   isMarkingPaid: boolean;
   onSubmit: (payload: UpdateFinanceEntryPayload) => Promise<unknown>;
@@ -78,6 +83,7 @@ function formatReminderTime(iso: string, locale: string): string {
  * it asks once before sending.
  */
 export function FinanceEntryDrawer({
+  preset = null,
   open,
   entry,
   clients,
@@ -154,21 +160,22 @@ export function FinanceEntryDrawer({
             invoiceNumber: entry.invoiceNumber ?? "",
           }
         : {
-            type: "INCOME",
-            title: "",
+            type: preset?.type ?? "INCOME",
+            title: preset?.title ?? "",
             description: "",
             amount: "",
-            clientId: "",
+            clientId: preset?.clientId ?? "",
             counterparty: "",
             recipientUserId: "",
             entryDate: defaultDate,
             dueDate: "",
-            paymentStatus: "PAID",
+            // A line added on a project card is the plan for the month: paid comes later, by one tap.
+            paymentStatus: preset ? "PENDING" : "PAID",
             paymentMethod: "INVOICE",
             invoiceNumber: "",
           },
     );
-  }, [open, entry, defaultDate]);
+  }, [open, entry, defaultDate, preset]);
 
   // The client a new operation starts on. Only ever fills a blank, so a member
   // who has already chosen keeps their choice when the roster changes under

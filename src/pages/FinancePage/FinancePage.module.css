@@ -200,3 +200,12 @@
     max-width: none;
   }
 }
+
+.showAll {
+  align-self: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand-500);
+  padding: 10px 16px;
+  min-height: 44px;
+}

@@ -1112,6 +1112,54 @@ export interface Dictionary {
     cancel: string;
     hint: string;
   };
+  /** «Фінанси» by project: one card per client for the month, and what is still unpaid. */
+  financeProjects: {
+    title: string;
+    hint: string;
+    newProject: string;
+    empty: string;
+    noClient: string;
+    clientPays: string;
+    wePay: string;
+    noIncome: string;
+    noCosts: string;
+    income: string;
+    costs: string;
+    profit: string;
+    toPay: string;
+    paid: string;
+    pending: string;
+    allPaid: string;
+    hasPending: string;
+    /** `{paid}` of `{total}` costs paid. */
+    costsPaidTemplate: string;
+    clientPaid: string;
+    clientNotPaid: string;
+    edit: string;
+    /** `{month}`, e.g. «січень». */
+    repeatTemplate: string;
+    repeating: string;
+    /** `{count}` lines, `{month}`. */
+    repeatedTemplate: string;
+    repeatedNone: string;
+    statusError: string;
+    add: {
+      income: string;
+      smm: string;
+      photographer: string;
+      pm: string;
+      tax: string;
+      travel: string;
+      apps: string;
+      other: string;
+    };
+    pendingTitle: string;
+    owedToUs: string;
+    weOwe: string;
+    nothingPending: string;
+    showAll: string;
+    hideAll: string;
+  };
   financePage: {
     title: string;
     loading: string;

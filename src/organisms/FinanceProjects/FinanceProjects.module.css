@@ -1,0 +1,289 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.addProject {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand-500);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  padding: 8px 14px;
+  min-height: 36px;
+}
+
+.empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.card {
+  background: var(--ink-900);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.cardHead {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  color: var(--text-1);
+}
+
+.nameRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.name {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.badge {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+}
+
+.badgeWait {
+  background: var(--warning-bg);
+  color: var(--gold-600);
+}
+
+.badgeDone {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.figures,
+.totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.totals {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--brand-50);
+}
+
+@media (min-width: 900px) {
+  .totals {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.figureLabel {
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.figureValue {
+  font-family: var(--f-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.accent {
+  color: var(--brand-500);
+}
+
+.summary {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 16px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+}
+
+.linesTitle {
+  margin: 10px 0 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.lineMain {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-1);
+}
+
+.who {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.what {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.overdue {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.amount {
+  font-family: var(--f-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.status {
+  flex-shrink: 0;
+  min-width: 104px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.statusPaid {
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid transparent;
+}
+
+.statusWait {
+  background: transparent;
+  color: var(--gold-600);
+  border: 1px solid var(--gold-500);
+}
+
+.status:disabled {
+  opacity: 0.6;
+}
+
+.quickAdds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quickAdd {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--brand-500);
+  background: var(--brand-50);
+  border-radius: var(--r-pill);
+  padding: 0 12px;
+  min-height: 36px;
+}
+
+.repeat {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  min-height: 44px;
+}
+
+.repeat:disabled {
+  opacity: 0.6;
+}
+
+.note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.pendingBox {
+  background: var(--ink-900);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 4px 16px 10px;
+}
+
+.pendingGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.pendingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  color: var(--text-1);
+}
+
+.pendingText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}

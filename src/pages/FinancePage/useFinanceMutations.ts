@@ -3,6 +3,7 @@ import {
   createFinanceEntry,
   deleteFinanceEntry,
   remindClient,
+  repeatProjectMonth,
   updateFinanceEntry,
   updatePaymentStatus,
   type CreateFinanceEntryPayload,
@@ -62,4 +63,11 @@ export function useRemindClient() {
 
 export function useDeleteFinanceEntry() {
   return useFinanceMutation((id: string) => deleteFinanceEntry(id));
+}
+
+/** «Повторити на наступний місяць» on a project card. */
+export function useRepeatProjectMonth() {
+  return useFinanceMutation(({ clientId, month }: { clientId: string | null; month: string }) =>
+    repeatProjectMonth(clientId, month),
+  );
 }

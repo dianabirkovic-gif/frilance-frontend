@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getFinance, type Finance, type FinanceEntry } from "../../api/finance";
+import { getFinance, updatePaymentStatus, type Finance, type FinanceEntry } from "../../api/finance";
 import { LocaleProvider } from "../../i18n/LocaleProvider";
 import { uk } from "../../i18n/locales/uk";
 import { PageFabProvider } from "../../templates/AppShell/PageFabContext";
@@ -12,6 +12,7 @@ import { FinancePage } from "./FinancePage";
 vi.mock("../../api/finance", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../api/finance")>()),
   getFinance: vi.fn(),
+  updatePaymentStatus: vi.fn(),
 }));
 
 const canEdit = vi.fn(() => true);
@@ -118,6 +119,9 @@ describe("FinancePage", () => {
     // numbers, which only the cards and the legend carry.
     expect(screen.getByText("₴184 200")).toBeInTheDocument();
     expect(screen.getByText("₴87 800")).toBeInTheDocument();
+    // The chart and the full register sit behind one button now.
+    expect(screen.queryByText(uk.cashFlowChart.title)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: uk.financeProjects.showAll }));
     expect(screen.getByText(uk.cashFlowChart.title)).toBeInTheDocument();
   });
 
@@ -130,14 +134,37 @@ describe("FinancePage", () => {
     await waitFor(() => expect(getFinanceMock).toHaveBeenLastCalledWith("2026-06", null, null));
   });
 
-  /** The chips narrow the table; the cards above are already the breakdown by type. */
-  it("passes the chip's type to the server", async () => {
+  /** A project card: who gets paid, one tap for paid, quick-adds that start the right line. */
+  it("shows a project with who is paid and switches a line between pending and paid", async () => {
+    vi.mocked(updatePaymentStatus).mockResolvedValue(entry());
+    getFinanceMock.mockResolvedValue(
+      finance("2026-07", [
+        entry(),
+        entry({
+          id: "entry-2",
+          type: "PAYOUT",
+          direction: "OUT",
+          title: "SMM",
+          counterparty: "Лєра",
+          amount: 6000,
+          paymentStatus: "PENDING",
+          invoiceNumber: null,
+          description: null,
+        }),
+      ]),
+    );
     renderPage();
-    await waitFor(() => expect(getFinanceMock).toHaveBeenCalled());
 
-    fireEvent.click(screen.getByRole("button", { name: uk.financeEntryType.PAYOUT }));
+    expect((await screen.findAllByText("Лєра"))[0]).toBeInTheDocument();
+    expect(screen.getAllByText("SMM")[0]).toBeInTheDocument();
+    // Lera's payout also waits under «Очікує оплати».
+    expect(screen.getByText(uk.financeProjects.weOwe)).toBeInTheDocument();
 
-    await waitFor(() => expect(getFinanceMock).toHaveBeenLastCalledWith("2026-07", null, "PAYOUT"));
+    fireEvent.click(screen.getByRole("button", { name: `Лєра: ${uk.financeProjects.pending}` }));
+    await waitFor(() => expect(updatePaymentStatus).toHaveBeenCalledWith("entry-2", "PAID"));
+
+    fireEvent.click(screen.getByRole("button", { name: uk.financeProjects.add.photographer }));
+    expect(screen.getByLabelText(uk.financeEntryDrawer.fields.title)).toHaveValue("Фотограф");
   });
 
   it("narrows the whole screen to one client", async () => {
@@ -153,7 +180,7 @@ describe("FinancePage", () => {
     getFinanceMock.mockResolvedValue(finance("2026-07", []));
     renderPage();
 
-    await waitFor(() => expect(screen.getByText(uk.financeRegister.empty)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(uk.financeProjects.empty)).toBeInTheDocument());
   });
 
   /**

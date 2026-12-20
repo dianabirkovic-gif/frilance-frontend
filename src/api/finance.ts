@@ -183,6 +183,14 @@ export function updatePaymentStatus(id: string, paymentStatus: PaymentStatus): P
   });
 }
 
+/** «Повторити на наступний місяць»: a project's lines copied into the next month as not paid. */
+export function repeatProjectMonth(clientId: string | null, month: string): Promise<{ month: string; created: number }> {
+  return apiRequest<{ month: string; created: number }>("/finance/repeat", {
+    method: "POST",
+    body: { clientId, month },
+  });
+}
+
 export function deleteFinanceEntry(id: string): Promise<void> {
   return apiRequest<void>(`/finance/entries/${id}`, { method: "DELETE" });
 }
