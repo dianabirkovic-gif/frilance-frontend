@@ -112,6 +112,11 @@
   color: var(--info);
 }
 
+.kind.event {
+  background: var(--gold-50);
+  color: var(--gold-500);
+}
+
 .kind.payment {
   background: var(--danger-bg);
   color: var(--danger);

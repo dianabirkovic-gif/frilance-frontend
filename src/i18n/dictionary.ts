@@ -1,3 +1,4 @@
+import type { EventKind } from "../api/events";
 import type { ClientRequestStatus } from "../api/clientWork";
 import type { AccessLevel, AppSection, Role } from "../api/auth";
 import type { ClientStage, ClientStatus } from "../api/clients";
@@ -1090,6 +1091,26 @@ export interface Dictionary {
       amount: string;
     };
     tag: Record<EventTag, string>;
+    kind: Record<EventKind, string>;
+    add: string;
+    delete: string;
+    deleteConfirm: string;
+    deleteError: string;
+  };
+  /** «+» → «Подія». */
+  addEvent: {
+    title: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    kindLabel: string;
+    dateLabel: string;
+    timeLabel: string;
+    clientLabel: string;
+    noClient: string;
+    save: string;
+    saving: string;
+    cancel: string;
+    hint: string;
   };
   financePage: {
     title: string;

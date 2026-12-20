@@ -1,6 +1,10 @@
+import { useCallback, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { deleteEvent } from "../../api/events";
 import { useAuth } from "../../hooks/useAuth";
 import { loadErrorReason } from "../../i18n/apiErrorMessage";
 import { useLocale } from "../../i18n/useLocale";
+import { AddEventDialog } from "../../organisms/AddEventDialog/AddEventDialog";
 import { AttentionList } from "../../organisms/AttentionList/AttentionList";
 import { ContentPlanStrip } from "../../organisms/ContentPlanStrip/ContentPlanStrip";
 import { EventLedger } from "../../organisms/EventLedger/EventLedger";
@@ -8,6 +12,7 @@ import { FinanceStrip } from "../../organisms/FinanceStrip/FinanceStrip";
 import { RevenueHero } from "../../organisms/RevenueHero/RevenueHero";
 import { TeamWorkload } from "../../organisms/TeamWorkload/TeamWorkload";
 import { TodayPanel } from "../../organisms/TodayPanel/TodayPanel";
+import { usePageFab } from "../../templates/AppShell/PageFabContext";
 import { usePageHeader } from "../../templates/AppShell/PageHeaderContext";
 import styles from "./DashboardPage.module.css";
 import { useDashboardOverview } from "./useDashboardOverview";
@@ -24,6 +29,16 @@ export function DashboardPage() {
   const showTeamWorkload = user?.role === "OWNER";
   const showFinance = ownsTenant && canView("FINANCE");
   usePageHeader({ title: t.dashboardPage.title, subtitle: data ? `${data.dateLabel} · ${data.greeting}` : "" });
+  const [addingEvent, setAddingEvent] = useState(false);
+  const openAddEvent = useCallback(() => setAddingEvent(true), []);
+  // On a phone, «+» on the Overview adds an event; anyone on the team may.
+  usePageFab({ label: t.eventLedger.add, onClick: openAddEvent });
+  const queryClient = useQueryClient();
+  const removeEvent = useMutation({
+    mutationFn: deleteEvent,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+    onError: () => window.alert(t.eventLedger.deleteError),
+  });
 
   if (isLoading) {
     return <div className={styles.state}>{t.dashboardPage.loading}</div>;
@@ -69,7 +84,13 @@ export function DashboardPage() {
         {showTeamWorkload && <TeamWorkload members={data.teamWorkload} />}
       </div>
 
-      <EventLedger entries={data.eventLedger} />
+      <EventLedger
+        entries={data.eventLedger}
+        onAdd={openAddEvent}
+        onDelete={(id) => removeEvent.mutate(id)}
+      />
+
+      {addingEvent && <AddEventDialog canPickClient={canView("CLIENTS")} onClose={() => setAddingEvent(false)} />}
     </div>
   );
 }

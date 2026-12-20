@@ -1,3 +1,4 @@
+import type { EventKind } from "./events";
 import { apiRequest } from "./client";
 import type { PostStatus } from "./contentPlan";
 
@@ -36,7 +37,7 @@ export interface DashboardOverview {
   today: TodayItem[];
 }
 
-export type TodayKind = "CLIENT_REQUEST" | "PUBLICATION" | "APPROVAL" | "TARGET_TASK" | "PAYMENT";
+export type TodayKind = "CLIENT_REQUEST" | "EVENT" | "PUBLICATION" | "APPROVAL" | "TARGET_TASK" | "PAYMENT";
 export type TodayWhen = "OVERDUE" | "TODAY" | "TOMORROW";
 
 export interface TodayItem {
@@ -54,6 +55,8 @@ export interface TodayItem {
   currency: string | null;
   /** Publications/approvals only — several means cross-posting. */
   platforms: string[];
+  /** Events added by hand: `HH:mm`. */
+  time?: string | null;
 }
 
 export interface Revenue {
@@ -109,7 +112,7 @@ export interface TeamMember {
   clientCount: number;
 }
 
-export type EventTag = "MONEY" | "CONTENT" | "CLIENT";
+export type EventTag = "MONEY" | "CONTENT" | "CLIENT" | "EVENT";
 export type EventDirection = "IN" | "OUT" | "NONE";
 
 export interface LedgerEntry {
@@ -120,6 +123,12 @@ export interface LedgerEntry {
   tag: EventTag;
   amount: number | null;
   direction: EventDirection;
+  /** `YYYY-MM-DD`, Kyiv. */
+  date?: string;
+  /** Events added by hand only. */
+  kind?: EventKind | null;
+  id?: string | null;
+  canDelete?: boolean;
 }
 
 export function getDashboardOverview(): Promise<DashboardOverview> {

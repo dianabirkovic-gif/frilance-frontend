@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { PostType, SocialPlatform } from "../../api/contentPlan";
 import type { TodayItem, TodayKind, TodayWhen } from "../../api/dashboard";
+import type { EventKind } from "../../api/events";
 import type { TargetTaskKind } from "../../api/target";
 import { useLocale } from "../../i18n/useLocale";
 import { interpolate } from "../../i18n/interpolate";
@@ -12,6 +13,7 @@ const GROUP_ORDER: TodayWhen[] = ["OVERDUE", "TODAY", "TOMORROW"];
 /** Where each kind of item is worked on. */
 const KIND_PATH: Record<TodayKind, string> = {
   CLIENT_REQUEST: "/clients",
+  EVENT: "/",
   PUBLICATION: "/content",
   APPROVAL: "/content",
   TARGET_TASK: "/target",
@@ -98,6 +100,10 @@ function detailLabel(item: TodayItem, t: ReturnType<typeof useLocale>["t"]): str
   if (!item.detail) return null;
   if (item.kind === "CLIENT_REQUEST") {
     return t.todayPanel.requestDetail[item.detail as keyof typeof t.todayPanel.requestDetail] ?? null;
+  }
+  if (item.kind === "EVENT") {
+    const kind = t.eventLedger.kind[item.detail as EventKind] ?? null;
+    return [item.time, kind].filter(Boolean).join(" · ") || null;
   }
   if (item.kind === "TARGET_TASK") {
     return t.targetKind[item.detail as TargetTaskKind] ?? null;

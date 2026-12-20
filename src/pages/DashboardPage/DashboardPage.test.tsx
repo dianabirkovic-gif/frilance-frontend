@@ -1,12 +1,21 @@
-import { render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { DashboardOverview } from "../../api/dashboard";
+import { createEvent } from "../../api/events";
 import type { Role } from "../../api/auth";
 import { LocaleProvider } from "../../i18n/LocaleProvider";
 import { uk } from "../../i18n/locales/uk";
+import { PageFabProvider } from "../../templates/AppShell/PageFabContext";
 import { PageHeaderProvider } from "../../templates/AppShell/PageHeaderContext";
 import { DashboardPage } from "./DashboardPage";
+
+vi.mock("../../api/events", () => ({ createEvent: vi.fn(), deleteEvent: vi.fn() }));
+vi.mock("../../api/clients", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../api/clients")>()),
+  getClients: vi.fn().mockResolvedValue([]),
+}));
 
 let role: Role = "OWNER";
 vi.mock("../../hooks/useAuth", () => ({
@@ -49,14 +58,19 @@ const memberOverview = (): DashboardOverview => ({
 });
 
 function renderPage() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
-    <MemoryRouter>
-      <LocaleProvider>
-        <PageHeaderProvider>
-          <DashboardPage />
-        </PageHeaderProvider>
-      </LocaleProvider>
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <LocaleProvider>
+          <PageHeaderProvider>
+            <PageFabProvider>
+              <DashboardPage />
+            </PageFabProvider>
+          </PageHeaderProvider>
+        </LocaleProvider>
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 
@@ -94,5 +108,23 @@ describe("DashboardPage panels by role", () => {
     expect(screen.queryByText(uk.financeStrip.title)).not.toBeInTheDocument();
     expect(screen.queryByText(uk.teamWorkload.title)).not.toBeInTheDocument();
     expect(screen.queryByText("Дохід")).not.toBeInTheDocument();
+  });
+
+  it("adds an event from the event log", async () => {
+    vi.mocked(createEvent).mockResolvedValue({ id: "e1" });
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: uk.eventLedger.add }));
+    fireEvent.change(screen.getByLabelText(uk.addEvent.nameLabel), { target: { value: " Фотосесія " } });
+    fireEvent.click(screen.getByRole("radio", { name: uk.eventLedger.kind.SHOOT }));
+    fireEvent.change(screen.getByLabelText(uk.addEvent.timeLabel), { target: { value: "14:30" } });
+    fireEvent.click(screen.getByRole("button", { name: uk.addEvent.save }));
+
+    await waitFor(() =>
+      expect(createEvent).toHaveBeenCalledWith(
+        expect.objectContaining({ title: "Фотосесія", kind: "SHOOT", time: "14:30", clientId: null }),
+      ),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 });
