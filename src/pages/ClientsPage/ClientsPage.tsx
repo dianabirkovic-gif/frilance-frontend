@@ -19,6 +19,7 @@ import { ClientFilesTab } from "./ClientFilesTab";
 import { ClientFinanceTab } from "./ClientFinanceTab";
 import { ClientNotesTab } from "./ClientNotesTab";
 import { ClientPortalTab } from "./ClientPortalTab";
+import { ClientPlanSection } from "./ClientPlanSection";
 import { ClientRequestsTab } from "./ClientRequestsTab";
 import styles from "./ClientsPage.module.css";
 import { useArchiveClient } from "./useArchiveClient";
@@ -283,6 +284,11 @@ export function ClientsPage() {
         }
         requestsTab={
           selectedClientId ? <ClientRequestsTab clientId={selectedClientId} canEdit={canEditClients} /> : undefined
+        }
+        planSection={
+          selectedClientId ? (
+            <ClientPlanSection clientId={selectedClientId} canManage={canManageClient} canEdit={canEditClients} />
+          ) : undefined
         }
         initialTab={initialTab}
         canManageClient={canManageClient}

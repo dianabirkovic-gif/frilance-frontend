@@ -1,7 +1,7 @@
 import type { EventKind } from "../api/events";
 import type { ClientRequestStatus } from "../api/clientWork";
 import type { AccessLevel, AppSection, Role } from "../api/auth";
-import type { ClientStage, ClientStatus } from "../api/clients";
+import type { ClientStage, ClientStatus, MonthItemKey, PaymentTerms } from "../api/clients";
 import type { ClientDecision, PostStatus, PostType, SocialPlatform } from "../api/contentPlan";
 import type { EventTag, TodayKind, TodayWhen } from "../api/dashboard";
 import type { TargetTaskKind, TargetTaskStatus } from "../api/target";
@@ -1000,6 +1000,46 @@ export interface Dictionary {
     deleteConfirmTitle: string;
     deleteConfirmMessageTemplate: string;
     readOnly: string;
+  };
+  /** The client card's path, package and month of work (ClientPlanSection). */
+  clientPlan: {
+    loading: string;
+    loadError: string;
+    retry: string;
+    saveError: string;
+    pathTitle: string;
+    pathHint: string;
+    pathHintReadOnly: string;
+    stageHints: Record<ClientStage, string>;
+    packageTitle: string;
+    packageHint: string;
+    edit: string;
+    save: string;
+    cancel: string;
+    services: string;
+    serviceLabels: { smm: string; shoot: string; target: string };
+    noServices: string;
+    contentTitle: string;
+    posts: string;
+    stories: string;
+    reels: string;
+    paymentTitle: string;
+    amountLabel: string;
+    terms: Record<PaymentTerms, string>;
+    termsHints: Record<PaymentTerms, string>;
+    cycleLabel: string;
+    cycleOption: string;
+    monthTitle: string;
+    progress: string;
+    monthFooter: string;
+    items: Record<MonthItemKey, string>;
+    itemHints: { SHOOT: string; ADS: string; PUBLISHED: string; REPORT: string };
+    contentCounts: string;
+    paymentHint: string;
+    fromFinance: string;
+    doneBy: string;
+    markLabel: string;
+    unmarkLabel: string;
   };
   cooperationTimeline: {
     completedOverride: string;

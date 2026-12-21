@@ -19,7 +19,7 @@ const sample: ClientDetail = {
   contactRole: "Засновниця",
   contactPhone: "+380501234567",
   contactEmail: "natalia@example.com",
-  stage: "REPORT",
+  stage: "ACTIVE",
   revenueScope: "AGENCY",
   tariffPlan: null,
   cooperationStartDate: null,

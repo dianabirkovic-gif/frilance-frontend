@@ -1,0 +1,290 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  margin-bottom: 26px;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: transparent;
+}
+
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.state {
+  margin: 0 0 26px;
+  padding: var(--sp-4) 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.error {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--danger);
+}
+
+.link {
+  min-height: 44px;
+  color: var(--brand-500);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.path,
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.step {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+}
+
+button.step:not(:disabled) {
+  cursor: pointer;
+}
+
+button.step:disabled {
+  cursor: default;
+}
+
+.dot {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.done {
+  background: var(--brand-500);
+  color: var(--on-brand);
+  border: 1px solid var(--brand-500);
+}
+
+.now {
+  background: var(--brand-50);
+  color: var(--brand-600);
+  border: 1px solid var(--brand-500);
+}
+
+.next {
+  border: 1px solid var(--line-strong);
+}
+
+.stepText {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.stepName {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.stepNameNow {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--brand-50);
+  color: var(--brand-600);
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.countBox,
+.count {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.countValue {
+  font-family: var(--f-mono);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.line {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.progress {
+  font-family: var(--f-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand-500);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.box {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--on-brand);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.boxDone {
+  background: var(--brand-500);
+  border-color: var(--brand-500);
+}
+
+.box:disabled {
+  cursor: default;
+}
+
+.fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-1);
+  padding: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.input {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.check,
+.radio {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+}
+
+.primary,
+.secondary {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.primary {
+  background: var(--brand-500);
+  color: var(--on-brand);
+}
+
+.primary:disabled {
+  opacity: 0.6;
+}
+
+.secondary {
+  border: 1px solid var(--line-strong);
+  color: var(--text-1);
+}

@@ -51,6 +51,11 @@ interface ClientDetailDrawerProps {
   portalTab?: ReactNode;
   /** «Запити»: the client's requests and «Домовленості». Passed in like the others. */
   requestsTab?: ReactNode;
+  /**
+   * The top of «Огляд»: the client's path, package and month of work (ClientPlanSection), built
+   * by the page like the tabs. Omitted, the old stage timeline stands in its place.
+   */
+  planSection?: ReactNode;
   /** The tab to open on, when a link points at one (a request in «На сьогодні»). Overview otherwise. */
   initialTab?: ClientDetailTab;
   /**
@@ -92,6 +97,7 @@ export function ClientDetailDrawer({
   notesTab,
   portalTab,
   requestsTab,
+  planSection,
   initialTab,
   canManageClient,
   onEdit,
@@ -133,6 +139,7 @@ export function ClientDetailDrawer({
             notesTab={notesTab}
             portalTab={portalTab}
             requestsTab={requestsTab}
+            planSection={planSection}
             initialTab={initialTab}
             canManageClient={canManageClient}
             onEdit={onEdit}
@@ -160,6 +167,7 @@ function ClientDetailContent({
   notesTab,
   portalTab,
   requestsTab,
+  planSection,
   initialTab,
   canManageClient,
   onEdit,
@@ -181,6 +189,7 @@ function ClientDetailContent({
   /** The «Кабінет» tab: the client's private link. Passed in like the others. */
   portalTab?: ReactNode;
   requestsTab?: ReactNode;
+  planSection?: ReactNode;
   initialTab?: ClientDetailTab;
   canManageClient: boolean;
   onEdit: () => void;
@@ -287,6 +296,7 @@ function ClientDetailContent({
           canEdit={canEdit}
           assignableMembers={assignableMembers}
           onSaveAssignees={onSaveAssignees}
+          planSection={planSection}
         />
       )}
       {activeTab === "content" &&
@@ -357,11 +367,13 @@ function OverviewTab({
   canEdit,
   assignableMembers,
   onSaveAssignees,
+  planSection,
 }: {
   detail: ClientDetail;
   canEdit: boolean;
   assignableMembers: ClientAssignee[];
   onSaveAssignees: (assigneeIds: string[]) => Promise<unknown>;
+  planSection?: ReactNode;
 }) {
   const { t } = useLocale();
   const [isEditingAssignees, setIsEditingAssignees] = useState(false);
@@ -398,10 +410,14 @@ function OverviewTab({
 
   return (
     <div className={styles.body}>
-      <div className={styles.sectionTitle}>{t.clientDetailDrawer.sectionStage}</div>
-      <div className={styles.timeline}>
-        <CooperationTimeline stage={detail.stage} status={detail.status} />
-      </div>
+      {planSection ?? (
+        <>
+          <div className={styles.sectionTitle}>{t.clientDetailDrawer.sectionStage}</div>
+          <div className={styles.timeline}>
+            <CooperationTimeline stage={detail.stage} status={detail.status} />
+          </div>
+        </>
+      )}
 
       <div className={styles.stats}>
         <div className={styles.stat}>

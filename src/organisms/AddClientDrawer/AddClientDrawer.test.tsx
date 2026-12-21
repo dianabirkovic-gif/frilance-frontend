@@ -90,7 +90,7 @@ describe("AddClientDrawer", () => {
       contactRole: null,
       contactPhone: "+380501234567",
       contactEmail: "natalia@example.com",
-      stage: "BRIEF",
+      stage: "INTRO",
       assigneeIds: [],
     });
   });
@@ -148,7 +148,7 @@ describe("AddClientDrawer", () => {
             contactRole: "Засновниця",
             contactPhone: "+380501234567",
             contactEmail: "n@example.com",
-            stage: "WORK_STARTED",
+            stage: "ACTIVE",
             activity: [],
             tariffPlan: "Standard",
             cooperationStartDate: "2026-01-15",
@@ -181,7 +181,7 @@ describe("AddClientDrawer", () => {
         contactRole: "Засновниця",
         contactPhone: "+380501234567",
         contactEmail: "n@example.com",
-        stage: "WORK_STARTED",
+        stage: "ACTIVE",
         assigneeIds: ["u1"],
       }),
     );

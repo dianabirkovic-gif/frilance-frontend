@@ -64,10 +64,87 @@ export interface ActivityEntry {
 }
 
 export type ClientStatus = "ACTIVE" | "ATTENTION" | "NEW" | "ARCHIVED";
-export type ClientStage = "BRIEF" | "ESTIMATE" | "PAYMENT" | "WORK_STARTED" | "REPORT";
+/** The client's path, walked once (ClientStage on the backend). */
+export type ClientStage = "INTRO" | "CONTRACT" | "PREPARATION" | "ACTIVE" | "PAUSED" | "FINISHED";
 
-/** Display order for the cooperation stages — shared by AddClientDrawer's stage select and CooperationTimeline. */
-export const CLIENT_STAGE_ORDER: ClientStage[] = ["BRIEF", "ESTIMATE", "PAYMENT", "WORK_STARTED", "REPORT"];
+/** Display order for the path — shared by AddClientDrawer's stage select, CooperationTimeline and the card's path. */
+export const CLIENT_STAGE_ORDER: ClientStage[] = ["INTRO", "CONTRACT", "PREPARATION", "ACTIVE", "PAUSED", "FINISHED"];
+
+export type PaymentTerms = "ADVANCE" | "SPLIT" | "POSTPAID";
+
+/** One item of the client's month. Mirrors ClientPlanResponse.MonthItemDto. */
+export type MonthItemKey =
+  | "PLAN"
+  | "SHOOT"
+  | "PAYMENT"
+  | "ADVANCE"
+  | "ADS"
+  | "PUBLISHED"
+  | "REPORT"
+  | "REST"
+  | "POSTPAYMENT";
+
+export interface ClientPackage {
+  smm: boolean;
+  shoot: boolean;
+  target: boolean;
+  postsPerMonth: number | null;
+  storiesPerMonth: number | null;
+  reelsPerMonth: number | null;
+  /** The owner's; null for anyone else. */
+  paymentTerms: PaymentTerms | null;
+  cycleStartDay: number;
+  /** The owner's; null for anyone else. */
+  monthlyAmount: number | null;
+}
+
+export interface ClientMonthItem {
+  key: MonthItemKey;
+  done: boolean;
+  /** Done because «Фінанси» shows the payment, not by a tick. */
+  fromFinance: boolean;
+  doneBy: string | null;
+  amount: number | null;
+  /** `YYYY-MM-DD`, payment items only. */
+  due: string | null;
+}
+
+/** Mirrors ClientPlanResponse on the backend: the card's path, package and current month. */
+export interface ClientPlan {
+  stage: ClientStage;
+  pkg: ClientPackage;
+  month: { start: string; end: string; items: ClientMonthItem[] };
+}
+
+export interface ClientPackagePayload {
+  smm: boolean;
+  shoot: boolean;
+  target: boolean;
+  postsPerMonth: number | null;
+  storiesPerMonth: number | null;
+  reelsPerMonth: number | null;
+  paymentTerms: PaymentTerms;
+  cycleStartDay: number;
+  monthlyAmount: number | null;
+}
+
+export const clientPlanQueryKey = (clientId: string) => ["clientPlan", clientId] as const;
+
+export function getClientPlan(clientId: string): Promise<ClientPlan> {
+  return apiRequest<ClientPlan>(`/clients/${clientId}/plan`);
+}
+
+export function updateClientPackage(clientId: string, payload: ClientPackagePayload): Promise<ClientPlan> {
+  return apiRequest<ClientPlan>(`/clients/${clientId}/package`, { method: "PUT", body: payload });
+}
+
+export function updateClientStage(clientId: string, stage: ClientStage): Promise<ClientPlan> {
+  return apiRequest<ClientPlan>(`/clients/${clientId}/stage`, { method: "PUT", body: { stage } });
+}
+
+export function markClientMonthItem(clientId: string, key: MonthItemKey, done: boolean): Promise<ClientPlan> {
+  return apiRequest<ClientPlan>(`/clients/${clientId}/month/marks`, { method: "POST", body: { key, done } });
+}
 
 /**
  * Mirrors CreateClientRequest on the backend exactly — keep in sync.

@@ -26,7 +26,7 @@ const EMPTY_FORM = {
   contactRole: "",
   contactPhone: "",
   contactEmail: "",
-  stage: "BRIEF" as ClientStage,
+  stage: "INTRO" as ClientStage,
   assigneeIds: [] as string[],
 };
 
