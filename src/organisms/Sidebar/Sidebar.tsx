@@ -35,7 +35,7 @@ export function Sidebar({ userName, userRole, navGroups, subscription = null }: 
   return (
     <aside className={styles.sidebar}>
       <div className={styles.brand}>
-        <div className={styles.brandMark}>F</div>
+        <div className={styles.brandMark}>V</div>
         <div className={styles.brandName}>{BRAND_NAME}</div>
       </div>
 

@@ -89,7 +89,7 @@ export function buildContentPlanPdf({
   return {
     pageSize: "A4",
     pageMargins: [40, 48, 40, 54],
-    info: { title: `${pdf.title} — ${clientName}`, author: "Freelance OS" },
+    info: { title: `${pdf.title} — ${clientName}`, author: "Vedy" },
     defaultStyle: { font: "Roboto", fontSize: 10, color: COLOR.ink, lineHeight: 1.15 },
     styles: {
       th: { bold: true, fontSize: 9, color: COLOR.brand },

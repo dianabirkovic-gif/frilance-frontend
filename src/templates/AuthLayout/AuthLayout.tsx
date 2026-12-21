@@ -28,7 +28,7 @@ export function AuthLayout({ title, intro, onSubmit, noValidate, children }: Aut
     <>
       <div className={styles.brand}>
         <div className={styles.brandMark} aria-hidden="true">
-          F
+          V
         </div>
         <div className={styles.brandName}>{BRAND_NAME}</div>
       </div>

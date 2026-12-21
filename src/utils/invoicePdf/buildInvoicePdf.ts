@@ -145,7 +145,7 @@ export function buildInvoicePdf(input: InvoicePdfInput): TDocumentDefinitions {
   return {
     pageSize: "A4",
     pageMargins: [40, 48, 40, 54],
-    info: { title: `${heading} — ${input.clientName}`, author: input.issuerName ?? "Freelance OS" },
+    info: { title: `${heading} — ${input.clientName}`, author: input.issuerName ?? "Vedy" },
     defaultStyle: { font: "Roboto", fontSize: 10, color: COLOR.ink, lineHeight: 1.15 },
     content,
     footer: { text: copy.footer, alignment: "center", fontSize: 7.5, color: COLOR.muted, margin: [0, 20, 0, 0] },

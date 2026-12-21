@@ -43,7 +43,7 @@ export function ClaimInvitePage() {
     <div className={styles.page}>
       <form className={styles.card} onSubmit={handleSubmit}>
         <div className={styles.brand}>
-          <div className={styles.brandMark}>F</div>
+          <div className={styles.brandMark}>V</div>
           <div className={styles.brandName}>{BRAND_NAME}</div>
         </div>
         <p className={styles.intro}>{t.claimInvitePage.intro}</p>
