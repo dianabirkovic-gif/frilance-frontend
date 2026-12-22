@@ -4,6 +4,7 @@ import { RequireOwner } from "./guards/RequireOwner/RequireOwner";
 import { RequireTeamMember } from "./guards/RequireTeamMember/RequireTeamMember";
 import { RequireSection } from "./guards/RequireSection/RequireSection";
 import { AppShell } from "./templates/AppShell/AppShell";
+import { LandingPage } from "./pages/LandingPage/LandingPage";
 import { LoginPage } from "./pages/LoginPage/LoginPage";
 import { ClaimInvitePage } from "./pages/ClaimInvitePage/ClaimInvitePage";
 import { RegisterPage } from "./pages/RegisterPage/RegisterPage";
@@ -26,6 +27,8 @@ import { SettingsPage } from "./pages/SettingsPage/SettingsPage";
  * `config/navItems.ts` — see frontend CLAUDE.md "Adding a new module".
  */
 export const router = createBrowserRouter([
+  // The public front page; signed-out visitors to the root address land here.
+  { path: "/welcome", element: <LandingPage /> },
   { path: "/login", element: <LoginPage /> },
   { path: "/claim-invite", element: <ClaimInvitePage /> },
   { path: "/register", element: <RegisterPage /> },

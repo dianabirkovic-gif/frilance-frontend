@@ -409,6 +409,25 @@ export interface Dictionary {
     readOnlyEmpty: string;
   };
   /** The client's own cabinet, opened by link with no account. */
+  landing: {
+    kicker: string;
+    title: string;
+    lead: string;
+    tryFree: string;
+    noCard: string;
+    login: string;
+    featuresTitle: string;
+    features: { icon: string; title: string; text: string }[];
+    flowTitle: string;
+    flow: string[];
+    pricesTitle: string;
+    perMonth: string;
+    plans: { name: string; price: string; for: string; points: string[]; featured: boolean }[];
+    bonus: string;
+    finalTitle: string;
+    terms: string;
+    privacy: string;
+  };
   clientAnswers: {
     title: string;
     decision: { APPROVED: string; CHANGES_REQUESTED: string };
