@@ -1,0 +1,49 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.line {
+  color: var(--text-2);
+}
+
+.approved {
+  color: var(--brand-500);
+}
+
+.changes {
+  color: var(--gold-500);
+}
+
+.when {
+  color: var(--text-3);
+}
+
+.comment {
+  color: var(--text-1);
+}

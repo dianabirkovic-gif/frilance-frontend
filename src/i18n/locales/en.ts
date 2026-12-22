@@ -385,6 +385,11 @@ export const en: Dictionary = {
     updatedTemplate: "Updated {date}",
     readOnlyEmpty: "No agreements written yet.",
   },
+  clientAnswers: {
+    title: "Client's answers",
+    decision: { APPROVED: "Approved", CHANGES_REQUESTED: "Changes" },
+    unnamed: "Client",
+  },
   clientPortal: {
     loading: "Loading…",
     openFull: "Open full size",

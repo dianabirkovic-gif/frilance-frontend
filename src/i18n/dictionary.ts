@@ -394,6 +394,11 @@ export interface Dictionary {
     readOnlyEmpty: string;
   };
   /** The client's own cabinet, opened by link with no account. */
+  clientAnswers: {
+    title: string;
+    decision: { APPROVED: string; CHANGES_REQUESTED: string };
+    unnamed: string;
+  };
   clientPortal: {
     loading: string;
     openFull: string;

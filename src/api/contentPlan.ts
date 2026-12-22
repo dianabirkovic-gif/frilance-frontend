@@ -1,3 +1,4 @@
+import type { PortalAnswer } from "./portal";
 import { apiRequest, apiRequestBlob } from "./client";
 
 /**
@@ -173,6 +174,11 @@ export function updatePostStatus(id: string, status: PostStatus): Promise<Post> 
 /** `null` clears the rating — the mockup's "скинути". */
 export function updatePostRating(id: string, rating: number | null): Promise<Post> {
   return apiRequest<Post>(`/content-plan/posts/${id}/rating`, { method: "PATCH", body: { rating } });
+}
+
+/** Every answer from the client's cabinet on this post: who approved, who asked for changes. */
+export function getPostClientDecisions(postId: string): Promise<PortalAnswer[]> {
+  return apiRequest<PortalAnswer[]>(`/content-plan/posts/${postId}/client-decisions`);
 }
 
 export function deletePost(id: string): Promise<void> {

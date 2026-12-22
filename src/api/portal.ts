@@ -57,6 +57,18 @@ export interface PortalPost {
   clientDecidedBy?: string | null;
   /** Photos and videos on the post, in the order the team added them. */
   media: PortalMedia[];
+  /** Every answer from the cabinet on this post, oldest first. */
+  decisions?: PortalAnswer[];
+}
+
+/** Mirrors PortalDtos.PortalDecisionDto — one answer from the cabinet: who, what, when. */
+export interface PortalAnswer {
+  decision: ClientDecision;
+  comment: string | null;
+  /** «Олена, власник»; null when the link has no name. */
+  by: string | null;
+  /** ISO instant. */
+  at: string;
 }
 
 /** Mirrors PortalDtos.PortalMediaDto — no size or type: the client only looks. */

@@ -9,6 +9,7 @@ import {
   type PostStatus,
   type PostType,
   type UpdatePostPayload,
+  getPostClientDecisions,
 } from "../../api/contentPlan";
 import { CloseIcon } from "../../atoms/icons/icons";
 import { RichTextEditor } from "../../molecules/RichTextEditor/RichTextEditor";
@@ -16,6 +17,8 @@ import { interpolate } from "../../i18n/interpolate";
 import { apiErrorMessage } from "../../i18n/apiErrorMessage";
 import { useLocale } from "../../i18n/useLocale";
 import styles from "./PostDrawer.module.css";
+import { ClientAnswerList } from "../../molecules/ClientAnswerList/ClientAnswerList";
+import type { PortalAnswer } from "../../api/portal";
 import { PostMediaSection } from "./PostMediaSection";
 
 const NO_MEDIA: Post["media"] = [];
@@ -81,6 +84,26 @@ export function PostDrawer({
     caption: "",
   });
   const [error, setError] = useState<string | null>(null);
+  // Every answer from the client's cabinet: shown when there is more than the latest one.
+  const [answers, setAnswers] = useState<PortalAnswer[]>([]);
+  const answeredPostId = post?.clientDecision ? post.id : null;
+  useEffect(() => {
+    setAnswers([]);
+    if (!answeredPostId) {
+      return;
+    }
+    let live = true;
+    getPostClientDecisions(answeredPostId)
+      .then((list) => {
+        if (live) setAnswers(list);
+      })
+      .catch(() => {
+        // The latest answer is already on the post; the history is extra.
+      });
+    return () => {
+      live = false;
+    };
+  }, [answeredPostId, post?.clientDecidedAt]);
 
   const typeOptions = useMemo(() => POST_TYPE_ORDER.map((value) => ({ value, label: t.postType[value] })), [t]);
 
@@ -201,6 +224,7 @@ export function PostDrawer({
                 {post.clientDecidedBy && <span>{post.clientDecidedBy}</span>}
               </div>
             )}
+            {post && answers.length > 1 && <ClientAnswerList answers={answers} />}
 
             {post && (
               <div className={styles.authorRow}>

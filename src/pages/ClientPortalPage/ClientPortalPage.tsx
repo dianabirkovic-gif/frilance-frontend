@@ -1,3 +1,4 @@
+import { ClientAnswerList } from "../../molecules/ClientAnswerList/ClientAnswerList";
 import { useState, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -273,10 +274,15 @@ function PostCard({
       {post.status !== "REVIEW" && post.clientDecision === "APPROVED" && (
         <p className={styles.note}>{copy.approvedNote}</p>
       )}
-      {post.clientDecision && post.clientDecidedBy && (
-        <p className={styles.muted}>
-          {interpolate(copy.decidedByTemplate, { who: post.clientDecidedBy })}
-        </p>
+      {post.decisions && post.decisions.length > 0 ? (
+        <ClientAnswerList answers={post.decisions} />
+      ) : (
+        post.clientDecision &&
+        post.clientDecidedBy && (
+          <p className={styles.muted}>
+            {interpolate(copy.decidedByTemplate, { who: post.clientDecidedBy })}
+          </p>
+        )
       )}
 
       {post.status === "REVIEW" && !canApprove && (

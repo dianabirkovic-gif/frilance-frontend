@@ -385,6 +385,11 @@ export const uk: Dictionary = {
     updatedTemplate: "Оновлено {date}",
     readOnlyEmpty: "Домовленостей ще не записано.",
   },
+  clientAnswers: {
+    title: "Відповіді клієнта",
+    decision: { APPROVED: "Погоджено", CHANGES_REQUESTED: "Правки" },
+    unnamed: "Клієнт",
+  },
   clientPortal: {
     loading: "Завантаження…",
     openFull: "Відкрити в повному розмірі",
