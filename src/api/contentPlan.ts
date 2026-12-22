@@ -74,6 +74,8 @@ export interface Post {
   clientComment: string | null;
   /** ISO instant of the client's answer. */
   clientDecidedAt: string | null;
+  /** Who on the client's side answered, when known. */
+  clientDecidedBy?: string | null;
   /** Photos and videos attached to the post, in upload order. */
   media: PostMedia[];
 }

@@ -198,6 +198,7 @@ export function PostDrawer({
               >
                 <strong>{t.postDrawer.clientAnswer[post.clientDecision]}</strong>
                 {post.clientComment && <span>«{post.clientComment}»</span>}
+                {post.clientDecidedBy && <span>{post.clientDecidedBy}</span>}
               </div>
             )}
 

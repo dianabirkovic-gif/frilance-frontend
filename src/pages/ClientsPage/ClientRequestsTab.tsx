@@ -92,6 +92,7 @@ function RequestsBlock({ clientId, canEdit }: { clientId: string; canEdit: boole
               </div>
               <p className={styles.itemTitle}>{request.title}</p>
               {request.details && <p className={styles.details}>{request.details}</p>}
+              {request.requestedBy && <p className={styles.details}>{request.requestedBy}</p>}
               {canEdit && (
                 <div className={styles.row}>
                   <button

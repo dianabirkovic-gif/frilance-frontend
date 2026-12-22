@@ -1,5 +1,6 @@
 import type { EventKind } from "../api/events";
 import type { ClientRequestStatus } from "../api/clientWork";
+import type { PortalRole } from "../api/portal";
 import type { AccessLevel, AppSection, Role } from "../api/auth";
 import type { ClientStage, ClientStatus, MonthItemKey, PaymentTerms } from "../api/clients";
 import type { ClientDecision, PostStatus, PostType, SocialPlatform } from "../api/contentPlan";
@@ -348,6 +349,22 @@ export interface Dictionary {
     whatClientSees: string[];
     noRights: string;
     actionError: string;
+    peopleTitle: string;
+    peopleIntro: string;
+    empty: string;
+    addPerson: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    roleLabel: string;
+    roles: Record<PortalRole, string>;
+    accessTitle: string;
+    access: { canApprove: string; seeAds: string; seePayments: string; canRequest: string };
+    alwaysContent: string;
+    save: string;
+    cancel: string;
+    edit: string;
+    unnamed: string;
+    limitReached: string;
   };
   /** The client card's «Запити» tab: what the client asked for, and «Домовленості». */
   clientWork: {
@@ -432,6 +449,12 @@ export interface Dictionary {
     sending: string;
     decisionError: string;
     approvedNote: string;
+    /** `{name}` */
+    greetingTemplate: string;
+    /** `{who}` */
+    decidedByTemplate: string;
+    noApprovalNote: string;
+    noRequestsNote: string;
     changesNoteTemplate: string;
     campaignPeriodTemplate: string;
     campaignOngoingTemplate: string;

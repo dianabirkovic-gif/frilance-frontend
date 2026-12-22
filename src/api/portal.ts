@@ -3,12 +3,42 @@ import type { ClientRequest } from "./clientWork";
 import { apiRequest } from "./client";
 import type { CampaignPlatform, CampaignStatus, Metrics } from "./targetAds";
 
-/** Mirrors PortalDtos.PortalLinkDto — the agency's view of a client's cabinet link. */
-export interface PortalLink {
-  active: boolean;
-  token: string | null;
-  createdAt: string | null;
+/** Who a person on the client's side is. Mirrors PortalRole on the backend. */
+export type PortalRole = "OWNER" | "ADMIN" | "MANAGER" | "MARKETER" | "OTHER";
+
+export const PORTAL_ROLES: PortalRole[] = ["OWNER", "ADMIN", "MANAGER", "MARKETER", "OTHER"];
+
+/** What one person may do in the cabinet. The content plan is always visible. */
+export interface PortalAccess {
+  canApprove: boolean;
+  seeAds: boolean;
+  seePayments: boolean;
+  canRequest: boolean;
 }
+
+/** Mirrors PortalDtos.PortalPersonDto — one person on the client's side with their own link. */
+export interface PortalPerson extends PortalAccess {
+  id: string;
+  name: string | null;
+  role: PortalRole;
+  token: string;
+  createdAt: string;
+}
+
+/** Mirrors PortalDtos.PortalPersonRequest. */
+export interface PortalPersonPayload extends PortalAccess {
+  name: string | null;
+  role: PortalRole;
+}
+
+/** A sensible start for each role; the agency can change any of it. */
+export const DEFAULT_ACCESS: Record<PortalRole, PortalAccess> = {
+  OWNER: { canApprove: true, seeAds: true, seePayments: true, canRequest: true },
+  ADMIN: { canApprove: true, seeAds: true, seePayments: false, canRequest: true },
+  MANAGER: { canApprove: false, seeAds: true, seePayments: false, canRequest: true },
+  MARKETER: { canApprove: true, seeAds: true, seePayments: false, canRequest: true },
+  OTHER: { canApprove: false, seeAds: false, seePayments: false, canRequest: false },
+};
 
 export type PortalPostStatus = "REVIEW" | "READY" | "PUBLISHED";
 
@@ -23,6 +53,8 @@ export interface PortalPost {
   caption: string | null;
   clientDecision: ClientDecision | null;
   clientComment: string | null;
+  /** Who on the client's side answered, when known. */
+  clientDecidedBy?: string | null;
   /** Photos and videos on the post, in the order the team added them. */
   media: PortalMedia[];
 }
@@ -86,23 +118,41 @@ export interface Portal {
   agreements: string | null;
   /** The client's own requests, newest first. */
   requests: ClientRequest[];
+  /** Who this link belongs to. */
+  viewerName?: string | null;
+  viewerRole?: PortalRole;
+  /** Whether this person may approve posts and send requests; missing means yes. */
+  canApprove?: boolean;
+  canRequest?: boolean;
 }
 
 export type PortalDecision = "APPROVE" | "REQUEST_CHANGES";
 
-export const portalLinkQueryKey = (clientId: string) => ["portalLink", clientId] as const;
+export const portalPeopleQueryKey = (clientId: string) => ["portalPeople", clientId] as const;
 
-export function getPortalLink(clientId: string): Promise<PortalLink> {
-  return apiRequest<PortalLink>(`/clients/${clientId}/portal-link`);
+export function getPortalPeople(clientId: string): Promise<PortalPerson[]> {
+  return apiRequest<PortalPerson[]>(`/clients/${clientId}/portal-people`);
 }
 
-/** Makes the link, or replaces it — the old address stops working. */
-export function createPortalLink(clientId: string): Promise<PortalLink> {
-  return apiRequest<PortalLink>(`/clients/${clientId}/portal-link`, { method: "POST" });
+export function addPortalPerson(clientId: string, payload: PortalPersonPayload): Promise<PortalPerson> {
+  return apiRequest<PortalPerson>(`/clients/${clientId}/portal-people`, { method: "POST", body: payload });
 }
 
-export function revokePortalLink(clientId: string): Promise<void> {
-  return apiRequest<void>(`/clients/${clientId}/portal-link`, { method: "DELETE" });
+export function updatePortalPerson(
+  clientId: string,
+  personId: string,
+  payload: PortalPersonPayload,
+): Promise<PortalPerson> {
+  return apiRequest<PortalPerson>(`/clients/${clientId}/portal-people/${personId}`, { method: "PUT", body: payload });
+}
+
+/** A new address for the same person: the old one stops working at once. */
+export function renewPortalPerson(clientId: string, personId: string): Promise<PortalPerson> {
+  return apiRequest<PortalPerson>(`/clients/${clientId}/portal-people/${personId}/renew`, { method: "POST" });
+}
+
+export function removePortalPerson(clientId: string, personId: string): Promise<void> {
+  return apiRequest<void>(`/clients/${clientId}/portal-people/${personId}`, { method: "DELETE" });
 }
 
 /** The address the client opens. Built here so it always matches where the site runs. */

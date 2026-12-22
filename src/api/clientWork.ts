@@ -12,6 +12,8 @@ export interface ClientRequest {
   status: ClientRequestStatus;
   createdAt: string;
   doneAt: string | null;
+  /** Who on the client's side sent it, when known. */
+  requestedBy?: string | null;
 }
 
 /** Mirrors ClientWorkDtos.AgreementDto — «Домовленості»; text is null when nothing is written. */

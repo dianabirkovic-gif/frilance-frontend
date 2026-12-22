@@ -19,7 +19,13 @@ import type { Metrics } from "../../api/targetAds";
 import { apiErrorMessage } from "../../i18n/apiErrorMessage";
 import { interpolate } from "../../i18n/interpolate";
 import { useLocale } from "../../i18n/useLocale";
-import { formatDayMonth, formatSentAt, monthOf, monthTitle, shiftMonth } from "../../utils/calendarDays";
+import {
+  formatDayMonth,
+  formatSentAt,
+  monthOf,
+  monthTitle,
+  shiftMonth,
+} from "../../utils/calendarDays";
 import { downloadPdf } from "../../utils/downloadPdf";
 import { buildInvoicePdf, invoicePdfFilename } from "../../utils/invoicePdf/buildInvoicePdf";
 import { formatAmount, formatMoney } from "../../utils/money";
@@ -90,15 +96,34 @@ export function ClientPortalPage() {
       <header className={styles.header}>
         <span className={styles.kicker}>{copy.kicker}</span>
         <h1 className={styles.title}>{data.clientName}</h1>
-        {data.agencyName && <p className={styles.muted}>{interpolate(copy.fromTemplate, { agency: data.agencyName })}</p>}
+        {data.agencyName && (
+          <p className={styles.muted}>
+            {interpolate(copy.fromTemplate, { agency: data.agencyName })}
+          </p>
+        )}
+        {data.viewerName && (
+          <p className={styles.muted}>
+            {interpolate(copy.greetingTemplate, { name: data.viewerName })}
+          </p>
+        )}
       </header>
 
       <div className={styles.monthBar}>
-        <button type="button" className={styles.arrow} aria-label={copy.prevMonth} onClick={() => setMonth(shiftMonth(month, -1))}>
+        <button
+          type="button"
+          className={styles.arrow}
+          aria-label={copy.prevMonth}
+          onClick={() => setMonth(shiftMonth(month, -1))}
+        >
           ‹
         </button>
         <span className={styles.month}>{monthTitle(data.month, locale)}</span>
-        <button type="button" className={styles.arrow} aria-label={copy.nextMonth} onClick={() => setMonth(shiftMonth(month, 1))}>
+        <button
+          type="button"
+          className={styles.arrow}
+          aria-label={copy.nextMonth}
+          onClick={() => setMonth(shiftMonth(month, 1))}
+        >
           ›
         </button>
       </div>
@@ -122,7 +147,13 @@ export function ClientPortalPage() {
 
       {active === "content" && <ContentSection portal={data} token={token} month={month} />}
       {active === "ads" && <AdsSection campaigns={data.campaigns} />}
-      {active === "requests" && <RequestsSection requests={data.requests} token={token} />}
+      {active === "requests" && (
+        <RequestsSection
+          requests={data.requests}
+          token={token}
+          canRequest={data.canRequest !== false}
+        />
+      )}
       {active === "payments" && <PaymentsSection portal={data} />}
       {active === "agreements" && data.agreements && <AgreementsSection text={data.agreements} />}
 
@@ -139,23 +170,49 @@ function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-function ContentSection({ portal, token, month }: { portal: Portal; token: string; month: string }) {
+function ContentSection({
+  portal,
+  token,
+  month,
+}: {
+  portal: Portal;
+  token: string;
+  month: string;
+}) {
   const { t } = useLocale();
   const waiting = portal.posts.filter((post) => post.status === "REVIEW").length;
   return (
     <section className={styles.section}>
       <p className={waiting ? styles.waiting : styles.muted}>
-        {waiting ? interpolate(t.clientPortal.waitingTemplate, { count: String(waiting) }) : t.clientPortal.nothingWaiting}
+        {waiting
+          ? interpolate(t.clientPortal.waitingTemplate, { count: String(waiting) })
+          : t.clientPortal.nothingWaiting}
       </p>
       {portal.posts.length === 0 && <p className={styles.muted}>{t.clientPortal.emptyContent}</p>}
       {portal.posts.map((post) => (
-        <PostCard key={post.id} post={post} token={token} month={month} />
+        <PostCard
+          key={post.id}
+          post={post}
+          token={token}
+          month={month}
+          canApprove={portal.canApprove !== false}
+        />
       ))}
     </section>
   );
 }
 
-function PostCard({ post, token, month }: { post: PortalPost; token: string; month: string }) {
+function PostCard({
+  post,
+  token,
+  month,
+  canApprove,
+}: {
+  post: PortalPost;
+  token: string;
+  month: string;
+  canApprove: boolean;
+}) {
   const { t } = useLocale();
   const copy = t.clientPortal;
   const queryClient = useQueryClient();
@@ -173,7 +230,11 @@ function PostCard({ post, token, month }: { post: PortalPost; token: string; mon
   });
 
   const statusClass =
-    post.status === "REVIEW" ? styles.statusReview : post.status === "READY" ? styles.statusReady : styles.statusPublished;
+    post.status === "REVIEW"
+      ? styles.statusReview
+      : post.status === "READY"
+        ? styles.statusReady
+        : styles.statusPublished;
 
   return (
     <article className={styles.post}>
@@ -209,9 +270,20 @@ function PostCard({ post, token, month }: { post: PortalPost; token: string; mon
         </ul>
       )}
 
-      {post.status !== "REVIEW" && post.clientDecision === "APPROVED" && <p className={styles.note}>{copy.approvedNote}</p>}
+      {post.status !== "REVIEW" && post.clientDecision === "APPROVED" && (
+        <p className={styles.note}>{copy.approvedNote}</p>
+      )}
+      {post.clientDecision && post.clientDecidedBy && (
+        <p className={styles.muted}>
+          {interpolate(copy.decidedByTemplate, { who: post.clientDecidedBy })}
+        </p>
+      )}
 
-      {post.status === "REVIEW" && !writing && (
+      {post.status === "REVIEW" && !canApprove && (
+        <p className={styles.muted}>{copy.noApprovalNote}</p>
+      )}
+
+      {post.status === "REVIEW" && canApprove && !writing && (
         <div className={styles.row}>
           <button
             type="button"
@@ -221,13 +293,18 @@ function PostCard({ post, token, month }: { post: PortalPost; token: string; mon
           >
             {decide.isPending ? copy.sending : copy.approve}
           </button>
-          <button type="button" className={styles.secondary} disabled={decide.isPending} onClick={() => setWriting(true)}>
+          <button
+            type="button"
+            className={styles.secondary}
+            disabled={decide.isPending}
+            onClick={() => setWriting(true)}
+          >
             {copy.requestChanges}
           </button>
         </div>
       )}
 
-      {post.status === "REVIEW" && writing && (
+      {post.status === "REVIEW" && canApprove && writing && (
         <form
           className={styles.form}
           onSubmit={(event) => {
@@ -247,10 +324,19 @@ function PostCard({ post, token, month }: { post: PortalPost; token: string; mon
             />
           </label>
           <div className={styles.row}>
-            <button type="submit" className={styles.primary} disabled={decide.isPending || !comment.trim()}>
+            <button
+              type="submit"
+              className={styles.primary}
+              disabled={decide.isPending || !comment.trim()}
+            >
               {decide.isPending ? copy.sending : copy.send}
             </button>
-            <button type="button" className={styles.secondary} disabled={decide.isPending} onClick={() => setWriting(false)}>
+            <button
+              type="button"
+              className={styles.secondary}
+              disabled={decide.isPending}
+              onClick={() => setWriting(false)}
+            >
               {copy.cancel}
             </button>
           </div>
@@ -272,7 +358,15 @@ const REQUEST_STATUS_CLASS: Record<ClientRequest["status"], string> = {
  * «Запити»: the client writes what they need, marks it urgent if it is, and
  * sees where each request stands. The team gets it as a task and in Telegram.
  */
-function RequestsSection({ requests, token }: { requests: ClientRequest[]; token: string }) {
+function RequestsSection({
+  requests,
+  token,
+  canRequest,
+}: {
+  requests: ClientRequest[];
+  token: string;
+  canRequest: boolean;
+}) {
   const { t, locale } = useLocale();
   const copy = t.clientPortal.requests;
   const queryClient = useQueryClient();
@@ -296,50 +390,62 @@ function RequestsSection({ requests, token }: { requests: ClientRequest[]; token
   return (
     <section className={styles.section}>
       <p className={styles.muted}>{copy.intro}</p>
-      <form
-        className={styles.post}
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (title.trim()) send.mutate();
-        }}
-      >
-        <label className={styles.label}>
-          {copy.titleLabel}
-          <input
-            className={styles.input}
-            value={title}
-            maxLength={200}
-            placeholder={copy.titlePlaceholder}
-            onChange={(event) => {
-              setTitle(event.target.value);
-              setSent(false);
-            }}
-          />
-        </label>
-        <label className={styles.label}>
-          {copy.detailsLabel}
-          <textarea
-            value={details}
-            maxLength={4000}
-            rows={3}
-            placeholder={copy.detailsPlaceholder}
-            onChange={(event) => setDetails(event.target.value)}
-          />
-        </label>
-        <label className={styles.check}>
-          <input type="checkbox" checked={urgent} onChange={(event) => setUrgent(event.target.checked)} />
-          <span>
-            <strong>{copy.urgentLabel}</strong> <span className={styles.muted}>{copy.urgentHint}</span>
-          </span>
-        </label>
-        <div className={styles.row}>
-          <button type="submit" className={styles.primary} disabled={send.isPending || !title.trim()}>
-            {send.isPending ? copy.sending : copy.submit}
-          </button>
-        </div>
-        {sent && <p className={styles.note}>{copy.sent}</p>}
-        {send.isError && <p className={styles.error}>{apiErrorMessage(send.error, t)}</p>}
-      </form>
+      {!canRequest && <p className={styles.muted}>{t.clientPortal.noRequestsNote}</p>}
+      {canRequest && (
+        <form
+          className={styles.post}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (title.trim()) send.mutate();
+          }}
+        >
+          <label className={styles.label}>
+            {copy.titleLabel}
+            <input
+              className={styles.input}
+              value={title}
+              maxLength={200}
+              placeholder={copy.titlePlaceholder}
+              onChange={(event) => {
+                setTitle(event.target.value);
+                setSent(false);
+              }}
+            />
+          </label>
+          <label className={styles.label}>
+            {copy.detailsLabel}
+            <textarea
+              value={details}
+              maxLength={4000}
+              rows={3}
+              placeholder={copy.detailsPlaceholder}
+              onChange={(event) => setDetails(event.target.value)}
+            />
+          </label>
+          <label className={styles.check}>
+            <input
+              type="checkbox"
+              checked={urgent}
+              onChange={(event) => setUrgent(event.target.checked)}
+            />
+            <span>
+              <strong>{copy.urgentLabel}</strong>{" "}
+              <span className={styles.muted}>{copy.urgentHint}</span>
+            </span>
+          </label>
+          <div className={styles.row}>
+            <button
+              type="submit"
+              className={styles.primary}
+              disabled={send.isPending || !title.trim()}
+            >
+              {send.isPending ? copy.sending : copy.submit}
+            </button>
+          </div>
+          {sent && <p className={styles.note}>{copy.sent}</p>}
+          {send.isError && <p className={styles.error}>{apiErrorMessage(send.error, t)}</p>}
+        </form>
+      )}
 
       <h2 className={styles.postTitle}>{copy.listTitle}</h2>
       {requests.length === 0 && <p className={styles.muted}>{copy.empty}</p>}
@@ -352,7 +458,9 @@ function RequestsSection({ requests, token }: { requests: ClientRequest[]; token
             <span className={styles.date}>
               {interpolate(copy.sentTemplate, { date: formatSentAt(request.createdAt, locale) })}
             </span>
-            <span className={`${styles.status} ${REQUEST_STATUS_CLASS[request.status]}`}>{copy.status[request.status]}</span>
+            <span className={`${styles.status} ${REQUEST_STATUS_CLASS[request.status]}`}>
+              {copy.status[request.status]}
+            </span>
           </div>
           <h2 className={styles.postTitle}>{request.title}</h2>
           {request.details && <p className={styles.caption}>{request.details}</p>}
@@ -447,7 +555,9 @@ function PaymentsSection({ portal }: { portal: Portal }) {
   for (const invoice of unpaid) {
     totals.set(invoice.currency, (totals.get(invoice.currency) ?? 0) + invoice.amount);
   }
-  const owed = [...totals.entries()].map(([currency, amount]) => invoiceAmount(amount, currency)).join(" + ");
+  const owed = [...totals.entries()]
+    .map(([currency, amount]) => invoiceAmount(amount, currency))
+    .join(" + ");
 
   return (
     <section className={styles.section}>
@@ -462,10 +572,14 @@ function PaymentsSection({ portal }: { portal: Portal }) {
           <article key={invoice.id} className={styles.post}>
             <div className={styles.postHead}>
               {invoice.invoiceNumber && (
-                <span className={styles.chip}>{interpolate(copy.invoiceNumberTemplate, { number: invoice.invoiceNumber })}</span>
+                <span className={styles.chip}>
+                  {interpolate(copy.invoiceNumberTemplate, { number: invoice.invoiceNumber })}
+                </span>
               )}
               <span className={styles.date}>
-                {interpolate(copy.issuedTemplate, { date: formatDayMonth(invoice.issueDate, months) })}
+                {interpolate(copy.issuedTemplate, {
+                  date: formatDayMonth(invoice.issueDate, months),
+                })}
               </span>
               <span className={`${styles.status} ${INVOICE_STATUS_CLASS[invoice.status]}`}>
                 {copy.invoiceStatus[invoice.status]}
@@ -473,7 +587,9 @@ function PaymentsSection({ portal }: { portal: Portal }) {
             </div>
             <h2 className={styles.postTitle}>{invoice.title}</h2>
             <div className={styles.invoiceRow}>
-              <span className={styles.invoiceAmount}>{invoiceAmount(invoice.amount, invoice.currency)}</span>
+              <span className={styles.invoiceAmount}>
+                {invoiceAmount(invoice.amount, invoice.currency)}
+              </span>
               {invoice.dueDate && invoice.status !== "PAID" && (
                 <span className={invoice.status === "OVERDUE" ? styles.overdueText : styles.date}>
                   {interpolate(copy.dueTemplate, { date: formatDayMonth(invoice.dueDate, months) })}
@@ -517,9 +633,12 @@ function CampaignCard({ campaign }: { campaign: PortalCampaign }) {
         from: formatDayMonth(campaign.startDate, months),
         to: formatDayMonth(campaign.endDate, months),
       })
-    : interpolate(copy.campaignOngoingTemplate, { from: formatDayMonth(campaign.startDate, months) });
+    : interpolate(copy.campaignOngoingTemplate, {
+        from: formatDayMonth(campaign.startDate, months),
+      });
   const m = campaign.metrics;
-  const hasNumbers = m.spend > 0 || m.impressions > 0 || m.leads > 0 || m.sales > 0 || m.revenue > 0;
+  const hasNumbers =
+    m.spend > 0 || m.impressions > 0 || m.leads > 0 || m.sales > 0 || m.revenue > 0;
 
   return (
     <article className={styles.post}>
