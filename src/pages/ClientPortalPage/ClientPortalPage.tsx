@@ -181,13 +181,17 @@ function ContentSection({
   month: string;
 }) {
   const { t } = useLocale();
-  const waiting = portal.posts.filter((post) => post.status === "REVIEW").length;
+  const mayApprove = (post: PortalPost) => post.canApprove ?? portal.canApprove !== false;
+  const inReview = portal.posts.filter((post) => post.status === "REVIEW");
+  const mine = inReview.filter(mayApprove).length;
   return (
     <section className={styles.section}>
-      <p className={waiting ? styles.waiting : styles.muted}>
-        {waiting
-          ? interpolate(t.clientPortal.waitingTemplate, { count: String(waiting) })
-          : t.clientPortal.nothingWaiting}
+      <p className={inReview.length ? styles.waiting : styles.muted}>
+        {mine
+          ? interpolate(t.clientPortal.waitingTemplate, { count: String(mine) })
+          : inReview.length
+            ? interpolate(t.clientPortal.waitingOthersTemplate, { count: String(inReview.length) })
+            : t.clientPortal.nothingWaiting}
       </p>
       {portal.posts.length === 0 && <p className={styles.muted}>{t.clientPortal.emptyContent}</p>}
       {portal.posts.map((post) => (
@@ -196,7 +200,7 @@ function ContentSection({
           post={post}
           token={token}
           month={month}
-          canApprove={portal.canApprove !== false}
+          canApprove={mayApprove(post)}
         />
       ))}
     </section>
@@ -463,6 +467,7 @@ function RequestsSection({
             )}
             <span className={styles.date}>
               {interpolate(copy.sentTemplate, { date: formatSentAt(request.createdAt, locale) })}
+              {request.requestedBy ? ` · ${request.requestedBy}` : ""}
             </span>
             <span className={`${styles.status} ${REQUEST_STATUS_CLASS[request.status]}`}>
               {copy.status[request.status]}

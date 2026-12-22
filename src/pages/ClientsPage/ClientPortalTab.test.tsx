@@ -69,6 +69,7 @@ describe("ClientPortalTab", () => {
         role: "MANAGER",
         canApprove: false,
         seeAds: true,
+        approveTypes: [],
         seePayments: false,
         canRequest: true,
       }),

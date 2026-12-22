@@ -336,3 +336,93 @@
 .clientChanges strong {
   color: var(--gold-500);
 }
+
+.stepActive.check {
+  background: #7c5cbf;
+  color: #fff;
+}
+
+.checkPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid #7c5cbf;
+  background: rgba(124, 92, 191, 0.08);
+  font-size: 13px;
+  color: var(--text-1);
+}
+
+.checkPanel > strong {
+  color: #6b4fb0;
+}
+
+.checkButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.checkApprove,
+.checkReturn {
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.checkApprove {
+  border: 0;
+  background: var(--brand-500);
+  color: var(--on-brand);
+}
+
+.checkReturn {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text-1);
+}
+
+.checkApprove:disabled,
+.checkReturn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.checkReturnForm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checkHistory {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.checkHistory ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checkHistoryTitle {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.checkComment {
+  display: block;
+  color: var(--text-1);
+}

@@ -15,6 +15,7 @@ const KIND_PATH: Record<TodayKind, string> = {
   CLIENT_REQUEST: "/clients",
   EVENT: "/",
   PUBLICATION: "/content",
+  CHECK: "/content",
   APPROVAL: "/content",
   TARGET_TASK: "/target",
   PAYMENT: "/finance",

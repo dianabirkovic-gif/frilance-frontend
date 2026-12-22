@@ -179,3 +179,8 @@
   font-size: 12px;
   cursor: pointer;
 }
+
+.check {
+  background: rgba(124, 92, 191, 0.12);
+  color: #6b4fb0;
+}

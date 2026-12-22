@@ -292,6 +292,20 @@ export interface Dictionary {
     captionHint: string;
     /** The client's answer from their cabinet, shown at the top when editing. */
     clientAnswer: Record<ClientDecision, string>;
+    check: {
+      title: string;
+      waiting: string;
+      approve: string;
+      returnBack: string;
+      commentLabel: string;
+      commentPlaceholder: string;
+      send: string;
+      cancel: string;
+      sending: string;
+      historyTitle: string;
+      decision: { APPROVED: string; RETURNED: string };
+      onlyChecker: string;
+    };
     media: {
       label: string;
       hint: string;
@@ -359,6 +373,7 @@ export interface Dictionary {
     roles: Record<PortalRole, string>;
     accessTitle: string;
     access: { canApprove: string; seeAds: string; seePayments: string; canRequest: string };
+    formatsLabel: string;
     alwaysContent: string;
     save: string;
     cancel: string;
@@ -431,6 +446,7 @@ export interface Dictionary {
     };
     agreementsIntro: string;
     waitingTemplate: string;
+    waitingOthersTemplate: string;
     nothingWaiting: string;
     emptyContent: string;
     emptyAds: string;
@@ -517,6 +533,14 @@ export interface Dictionary {
     telegramEventRemindersHint: string;
     telegramPayments: string;
     telegramPaymentsHint: string;
+    contentCheck: {
+      title: string;
+      hint: string;
+      enabledLabel: string;
+      enabledHint: string;
+      defaultCheckers: string;
+      saved: string;
+    };
   };
   /** The targetologist's task board (the Таргет section). */
   targetKind: Record<TargetTaskKind, string>;

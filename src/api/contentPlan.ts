@@ -7,7 +7,7 @@ import { apiRequest, apiRequestBlob } from "./client";
  * enum, whose declaration order says the same thing; `PUBLISHED` is "done"
  * for every count and the only status that may carry a rating.
  */
-export const POST_STATUS_ORDER = ["DRAFT", "REVIEW", "READY", "PUBLISHED"] as const;
+export const POST_STATUS_ORDER = ["DRAFT", "CHECK", "REVIEW", "READY", "PUBLISHED"] as const;
 
 export type PostStatus = (typeof POST_STATUS_ORDER)[number];
 
@@ -36,9 +36,53 @@ export type SocialPlatform = (typeof SOCIAL_PLATFORM_ORDER)[number];
 /** The highest rating FR-08 allows ("оцінювати за 3-бальною шкалою"). */
 export const MAX_POST_RATING = 3;
 
-export function nextPostStatus(status: PostStatus): PostStatus {
-  const index = POST_STATUS_ORDER.indexOf(status);
-  return POST_STATUS_ORDER[(index + 1) % POST_STATUS_ORDER.length];
+/**
+ * «Перевірка в агенції» (CHECK) is a step only when the agency has it on; without it the
+ * statuses are the four they always were.
+ */
+export function postStatusOrder(check: AgencyCheck | null | undefined): readonly PostStatus[] {
+  return check?.enabled ? POST_STATUS_ORDER : POST_STATUS_ORDER.filter((status) => status !== "CHECK");
+}
+
+/** May this person send a post of this format to the client (or is there no agency check)? */
+export function canSendToClient(check: AgencyCheck | null | undefined, type: PostType): boolean {
+  return !check?.enabled || check.canCheck.includes(type);
+}
+
+/**
+ * The next status on a click. With the agency check on, a post waiting for the check moves on
+ * only for someone who checks its format; for anyone else the click does nothing.
+ */
+export function nextPostStatus(status: PostStatus, check?: AgencyCheck | null, type?: PostType): PostStatus {
+  const order = postStatusOrder(check);
+  if (status === "CHECK" && type && !canSendToClient(check, type)) {
+    return status;
+  }
+  const index = order.indexOf(status);
+  return order[(index + 1) % order.length];
+}
+
+/** Mirrors ContentPlanResponse.AgencyCheckDto. */
+export interface AgencyCheck {
+  enabled: boolean;
+  /** The formats this person checks. */
+  canCheck: PostType[];
+}
+
+/** One check in the agency, team only. */
+export interface AgencyCheckEntry {
+  decision: "APPROVED" | "RETURNED";
+  comment: string | null;
+  by: string | null;
+  at: string;
+}
+
+export function checkPost(id: string, decision: "APPROVE" | "RETURN", comment: string | null): Promise<Post> {
+  return apiRequest<Post>(`/content-plan/posts/${id}/check`, { method: "POST", body: { decision, comment } });
+}
+
+export function getPostChecks(id: string): Promise<AgencyCheckEntry[]> {
+  return apiRequest<AgencyCheckEntry[]>(`/content-plan/posts/${id}/checks`);
 }
 
 /** Mirrors ContentPlanResponse.PostDto on the backend exactly — keep in sync. */
@@ -118,6 +162,8 @@ export interface ContentPlan {
   totalPosts: number;
   publishedPosts: number;
   posts: Post[];
+  /** «Перевірка в агенції»: on or off, and which formats this person checks. */
+  agencyCheck?: AgencyCheck;
 }
 
 /** Mirrors CreatePostRequest — `status` omitted means DRAFT, the FR's default. */

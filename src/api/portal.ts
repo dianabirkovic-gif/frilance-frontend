@@ -23,12 +23,16 @@ export interface PortalPerson extends PortalAccess {
   role: PortalRole;
   token: string;
   createdAt: string;
+  /** The formats this person approves; empty means every format. */
+  approveTypes?: PostType[];
 }
 
 /** Mirrors PortalDtos.PortalPersonRequest. */
 export interface PortalPersonPayload extends PortalAccess {
   name: string | null;
   role: PortalRole;
+  /** The formats this person approves; empty means every format. */
+  approveTypes?: PostType[];
 }
 
 /** A sensible start for each role; the agency can change any of it. */
@@ -59,6 +63,8 @@ export interface PortalPost {
   media: PortalMedia[];
   /** Every answer from the cabinet on this post, oldest first. */
   decisions?: PortalAnswer[];
+  /** May the person on this link approve this post (their right and its format)? */
+  canApprove?: boolean;
 }
 
 /** Mirrors PortalDtos.PortalDecisionDto — one answer from the cabinet: who, what, when. */

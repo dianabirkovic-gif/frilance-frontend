@@ -20,6 +20,7 @@ const COLOR = {
 
 const STATUS_COLOR: Record<PostStatus, string> = {
   DRAFT: "#6b675d",
+  CHECK: "#7c5cbf",
   REVIEW: "#a8741a",
   READY: "#2f6f9f",
   PUBLISHED: "#3e6549",

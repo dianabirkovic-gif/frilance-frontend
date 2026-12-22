@@ -4,6 +4,7 @@ import { getSectionSettings, sectionSettingsQueryKey, updateSectionSettings } fr
 import { useAuth } from "../../hooks/useAuth";
 import { useLocale } from "../../i18n/useLocale";
 import { usePageHeader } from "../../templates/AppShell/PageHeaderContext";
+import { ContentCheckSettingsCard } from "./ContentCheckSettingsCard";
 import { PaymentSettingsCard } from "./PaymentSettingsCard";
 import { TelegramSettingsCard } from "./TelegramSettingsCard";
 import styles from "./SettingsPage.module.css";
@@ -27,6 +28,7 @@ export function SettingsPage() {
   return (
     <div className={styles.page}>
       {ownsTenant && <OwnerSettings />}
+      {ownsTenant && <ContentCheckSettingsCard />}
       <TelegramSettingsCard />
     </div>
   );

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
-  POST_STATUS_ORDER,
   POST_TYPE_ORDER,
   SOCIAL_PLATFORM_ORDER,
   type SocialPlatform,
@@ -9,7 +8,13 @@ import {
   type PostStatus,
   type PostType,
   type UpdatePostPayload,
+  type AgencyCheck,
+  type AgencyCheckEntry,
+  canSendToClient,
+  checkPost,
+  getPostChecks,
   getPostClientDecisions,
+  postStatusOrder,
 } from "../../api/contentPlan";
 import { CloseIcon } from "../../atoms/icons/icons";
 import { RichTextEditor } from "../../molecules/RichTextEditor/RichTextEditor";
@@ -17,6 +22,7 @@ import { interpolate } from "../../i18n/interpolate";
 import { apiErrorMessage } from "../../i18n/apiErrorMessage";
 import { useLocale } from "../../i18n/useLocale";
 import styles from "./PostDrawer.module.css";
+import { formatSentAt } from "../../utils/calendarDays";
 import { ClientAnswerList } from "../../molecules/ClientAnswerList/ClientAnswerList";
 import type { PortalAnswer } from "../../api/portal";
 import { PostMediaSection } from "./PostMediaSection";
@@ -50,6 +56,10 @@ interface PostDrawerProps {
   onClose: () => void;
   /** After a photo or video is added or removed — files save on their own, apart from the form. */
   onMediaChanged?: () => void;
+  /** «Перевірка в агенції» for this person; null or off means there is no such step. */
+  agencyCheck?: AgencyCheck | null;
+  /** After a checker approved or returned the post. */
+  onChecked?: () => void;
 }
 
 /**
@@ -71,8 +81,10 @@ export function PostDrawer({
   onSubmit,
   onClose,
   onMediaChanged,
+  agencyCheck = null,
+  onChecked,
 }: PostDrawerProps) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [form, setForm] = useState({
     clientId: "",
     type: "REELS" as PostType,
@@ -104,6 +116,53 @@ export function PostDrawer({
       live = false;
     };
   }, [answeredPostId, post?.clientDecidedAt]);
+
+  // The agency's own checks of this post: team only, never shown to the client.
+  const [checks, setChecks] = useState<AgencyCheckEntry[]>([]);
+  const checkedPostId = agencyCheck?.enabled && post ? post.id : null;
+  useEffect(() => {
+    setChecks([]);
+    if (!checkedPostId) {
+      return;
+    }
+    let live = true;
+    getPostChecks(checkedPostId)
+      .then((list) => {
+        if (live) setChecks(list);
+      })
+      .catch(() => {
+        // Extra information; the post itself is already on screen.
+      });
+    return () => {
+      live = false;
+    };
+  }, [checkedPostId, post?.status]);
+
+  const [returning, setReturning] = useState(false);
+  const [returnComment, setReturnComment] = useState("");
+  const [checking, setChecking] = useState(false);
+  useEffect(() => {
+    setReturning(false);
+    setReturnComment("");
+  }, [post?.id, open]);
+
+  async function decideCheck(decision: "APPROVE" | "RETURN") {
+    if (!post) return;
+    setError(null);
+    setChecking(true);
+    try {
+      await checkPost(post.id, decision, decision === "RETURN" ? returnComment.trim() : null);
+      onChecked?.();
+    } catch (err) {
+      setError(apiErrorMessage(err, t));
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  const statuses = postStatusOrder(agencyCheck);
+  const mayCheck = post !== null && post.status === "CHECK" && canSendToClient(agencyCheck, post.type);
+  const sendsToClient = canSendToClient(agencyCheck, form.type);
 
   const typeOptions = useMemo(() => POST_TYPE_ORDER.map((value) => ({ value, label: t.postType[value] })), [t]);
 
@@ -226,6 +285,75 @@ export function PostDrawer({
             )}
             {post && answers.length > 1 && <ClientAnswerList answers={answers} />}
 
+            {post?.status === "CHECK" && (
+              <div className={styles.checkPanel} role="group" aria-label={t.postDrawer.check.title}>
+                <strong>{t.postDrawer.check.title}</strong>
+                <span>{t.postDrawer.check.waiting}</span>
+                {mayCheck && !returning && (
+                  <div className={styles.checkButtons}>
+                    <button
+                      type="button"
+                      className={styles.checkApprove}
+                      disabled={checking}
+                      onClick={() => void decideCheck("APPROVE")}
+                    >
+                      {checking ? t.postDrawer.check.sending : t.postDrawer.check.approve}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.checkReturn}
+                      disabled={checking}
+                      onClick={() => setReturning(true)}
+                    >
+                      {t.postDrawer.check.returnBack}
+                    </button>
+                  </div>
+                )}
+                {mayCheck && returning && (
+                  <div className={styles.checkReturnForm}>
+                    <label className={styles.field}>
+                      <span>{t.postDrawer.check.commentLabel}</span>
+                      <textarea
+                        value={returnComment}
+                        maxLength={2000}
+                        rows={3}
+                        placeholder={t.postDrawer.check.commentPlaceholder}
+                        onChange={(event) => setReturnComment(event.target.value)}
+                      />
+                    </label>
+                    <div className={styles.checkButtons}>
+                      <button
+                        type="button"
+                        className={styles.checkApprove}
+                        disabled={checking || !returnComment.trim()}
+                        onClick={() => void decideCheck("RETURN")}
+                      >
+                        {checking ? t.postDrawer.check.sending : t.postDrawer.check.send}
+                      </button>
+                      <button type="button" className={styles.checkReturn} onClick={() => setReturning(false)}>
+                        {t.postDrawer.check.cancel}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            {checks.length > 0 && (
+              <div className={styles.checkHistory}>
+                <span className={styles.checkHistoryTitle}>{t.postDrawer.check.historyTitle}</span>
+                <ul>
+                  {checks.map((entry, index) => (
+                    <li key={`${entry.at}-${index}`}>
+                      <strong>{t.postDrawer.check.decision[entry.decision]}</strong>
+                      {entry.by ? ` · ${entry.by}` : ""}
+                      {` · ${formatSentAt(entry.at, locale)}`}
+                      {entry.comment && <span className={styles.checkComment}>«{entry.comment}»</span>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {post && (
               <div className={styles.authorRow}>
                 <span>{t.postDrawer.authorLabel}</span>
@@ -336,7 +464,7 @@ export function PostDrawer({
             <fieldset className={styles.field}>
               <legend>{t.postDrawer.fields.status}</legend>
               <div className={styles.stepper}>
-                {POST_STATUS_ORDER.map((status) => (
+                {statuses.map((status) => (
                   <button
                     key={status}
                     type="button"
@@ -346,12 +474,16 @@ export function PostDrawer({
                         : styles.step
                     }
                     aria-pressed={status === form.status}
+                    disabled={status === "REVIEW" && !sendsToClient && form.status !== "REVIEW"}
                     onClick={() => setForm({ ...form, status })}
                   >
                     {t.postStatusShort[status]}
                   </button>
                 ))}
               </div>
+              {!sendsToClient && form.status !== "REVIEW" && (
+                <span className={styles.hint}>{t.postDrawer.check.onlyChecker}</span>
+              )}
             </fieldset>
 
             {/* What the client reads in their cabinet. Separate from the

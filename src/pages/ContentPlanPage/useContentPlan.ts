@@ -1,11 +1,19 @@
 import { useQueries } from "@tanstack/react-query";
 import { useRef } from "react";
-import { contentPlanQueryKey, getContentPlan, type ContentPlanClient, type Post } from "../../api/contentPlan";
+import {
+  contentPlanQueryKey,
+  getContentPlan,
+  type AgencyCheck,
+  type ContentPlanClient,
+  type Post,
+} from "../../api/contentPlan";
 
 interface ContentPlanRange {
   posts: Post[];
   /** The section's own client picker — the same list whichever month answered. */
   clients: ContentPlanClient[];
+  /** «Перевірка в агенції» for this person; null until the plan loads or when the server has none. */
+  agencyCheck: AgencyCheck | null;
   /** True only until the first answer arrives; a reload over existing data is `isFetching`. */
   isLoading: boolean;
   /** A read is in flight over data already on screen — dim it, don't replace it. */
@@ -51,11 +59,12 @@ export function useContentPlan(months: string[], clientId: string | null): Conte
   // The last answer that arrived, kept so a refetch under a new key dims the
   // plan instead of unmounting it. Assigning during render is safe: it is
   // derived from this render's own data and touches nothing outside the hook.
-  const previous = useRef<Pick<ContentPlanRange, "posts" | "clients"> | null>(null);
+  const previous = useRef<Pick<ContentPlanRange, "posts" | "clients" | "agencyCheck"> | null>(null);
   if (loaded.length > 0) {
     previous.current = {
       posts: results.flatMap((result) => result.data?.posts ?? []),
       clients: loaded[0].data?.clients ?? [],
+      agencyCheck: loaded[0].data?.agencyCheck ?? null,
     };
   }
 
@@ -65,6 +74,7 @@ export function useContentPlan(months: string[], clientId: string | null): Conte
   return {
     posts: shown?.posts ?? [],
     clients: shown?.clients ?? [],
+    agencyCheck: shown?.agencyCheck ?? null,
     isLoading: !hasData && results.some((result) => result.isPending),
     isFetching: results.some((result) => result.isFetching),
     isError: !hasData && failed.length > 0,

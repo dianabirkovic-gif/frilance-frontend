@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { loadErrorReason } from "../../i18n/apiErrorMessage";
 import { useCallback, useMemo, useState } from "react";
-import { nextPostStatus, POST_STATUS_ORDER, type Post, type UpdatePostPayload } from "../../api/contentPlan";
+import { nextPostStatus, postStatusOrder, type Post, type UpdatePostPayload } from "../../api/contentPlan";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, PlusIcon } from "../../atoms/icons/icons";
 import { useAuth } from "../../hooks/useAuth";
 import { useToday } from "../../hooks/useToday";
@@ -72,10 +72,18 @@ export function ContentPlanPage() {
   const range = useMemo(() => rangeFor(view, anchor), [view, anchor]);
   const months = useMemo(() => monthsInRange(range.from, range.to), [range]);
 
-  const { posts, clients, isLoading, isFetching, isError, isPartialError, error, refetch } = useContentPlan(
+  const { posts, clients, agencyCheck, isLoading, isFetching, isError, isPartialError, error, refetch } = useContentPlan(
     months,
     selectedClientId,
   );
+  // A click moves a post one status on; with the agency check on, content waiting for a check
+  // moves on only for someone who checks its format.
+  const cycleStatus = (post: Post) => {
+    const next = nextPostStatus(post.status, agencyCheck, post.type);
+    if (next !== post.status) {
+      updateStatus.mutate({ id: post.id, status: next });
+    }
+  };
 
   const days = useMemo(
     () =>
@@ -276,7 +284,7 @@ export function ContentPlanPage() {
           chips are a different shape, which made the key read as a mismatch. */}
       {view !== "list" && (
         <div className={styles.legend} role="group" aria-label={t.contentPlanPage.legendLabel}>
-          {POST_STATUS_ORDER.map((status) => (
+          {postStatusOrder(agencyCheck).map((status) => (
             <span key={status} className={styles.legendItem}>
               <span className={`${styles.legendDot} ${styles[status.toLowerCase()]}`} />
               {t.postStatusShort[status]}
@@ -294,7 +302,7 @@ export function ContentPlanPage() {
           showClientName={selectedClientId === null}
           onAddPost={openCreateDrawer}
           onEditPost={openEditDrawer}
-          onCycleStatus={(post) => updateStatus.mutate({ id: post.id, status: nextPostStatus(post.status) })}
+          onCycleStatus={cycleStatus}
           onRatePost={(post, rating) => ratePost.mutate({ id: post.id, rating })}
           onDeletePost={setPostPendingDeletion}
         />
@@ -306,7 +314,7 @@ export function ContentPlanPage() {
           showClientName={selectedClientId === null}
           onAddPost={openCreateDrawer}
           onEditPost={openEditDrawer}
-          onCycleStatus={(post) => updateStatus.mutate({ id: post.id, status: nextPostStatus(post.status) })}
+          onCycleStatus={cycleStatus}
           onRatePost={(post, rating) => ratePost.mutate({ id: post.id, rating })}
           onDeletePost={setPostPendingDeletion}
         />
@@ -318,6 +326,7 @@ export function ContentPlanPage() {
           open={isDrawerOpen}
           post={editingPost}
           clients={clients}
+          agencyCheck={agencyCheck}
           defaultClientId={selectedClientId}
           defaultDate={drawerDate}
           isSubmitting={createPost.isPending || updatePost.isPending}
@@ -325,6 +334,10 @@ export function ContentPlanPage() {
           onClose={() => setIsDrawerOpen(false)}
           onMediaChanged={() => {
             void queryClient.invalidateQueries({ queryKey: ["contentPlan"] });
+          }}
+          onChecked={() => {
+            void queryClient.invalidateQueries({ queryKey: ["contentPlan"] });
+            setIsDrawerOpen(false);
           }}
         />
       )}

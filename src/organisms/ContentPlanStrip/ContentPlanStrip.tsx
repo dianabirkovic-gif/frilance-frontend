@@ -7,6 +7,7 @@ import styles from "./ContentPlanStrip.module.css";
 const STATUS_TONE: Record<PostStatus, ChipTone> = {
   READY: "ready",
   DRAFT: "draft",
+  CHECK: "review",
   REVIEW: "review",
   PUBLISHED: "ready",
 };

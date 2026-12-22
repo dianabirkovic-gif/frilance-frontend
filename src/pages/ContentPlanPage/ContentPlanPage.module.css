@@ -320,3 +320,7 @@
 .retry:hover {
   background: var(--ink-700);
 }
+
+.legendDot.check {
+  background: #7c5cbf;
+}

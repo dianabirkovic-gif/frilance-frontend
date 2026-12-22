@@ -19,6 +19,7 @@ import {
 import { interpolate } from "../../i18n/interpolate";
 import { useLocale } from "../../i18n/useLocale";
 import { formatLongDate } from "../../utils/calendarDays";
+import { POST_TYPE_ORDER, type PostType } from "../../api/contentPlan";
 import styles from "./ClientPortalTab.module.css";
 
 const ACCESS_KEYS: (keyof PortalAccess)[] = ["canApprove", "seeAds", "seePayments", "canRequest"];
@@ -177,7 +178,11 @@ function PersonCard({
   }
 
   const label = `${person.name ?? copy.unnamed} · ${copy.roles[person.role]}`;
-  const allowed = ACCESS_KEYS.filter((key) => person[key]).map((key) => copy.access[key]);
+  const allowed = ACCESS_KEYS.filter((key) => person[key]).map((key) =>
+    key === "canApprove" && person.approveTypes && person.approveTypes.length > 0
+      ? `${copy.access[key]}: ${person.approveTypes.map((type) => t.postType[type]).join(", ")}`
+      : copy.access[key],
+  );
 
   if (editing) {
     return (
@@ -264,7 +269,16 @@ function PersonForm({
     seeAds: initial.seeAds,
     seePayments: initial.seePayments,
     canRequest: initial.canRequest,
+    approveTypes: initial.approveTypes ?? [],
   });
+  const approveTypes = draft.approveTypes ?? [];
+  const approves = (type: PostType) => approveTypes.length === 0 || approveTypes.includes(type);
+  const setApproves = (type: PostType, on: boolean) => {
+    const current = approveTypes.length === 0 ? [...POST_TYPE_ORDER] : approveTypes;
+    const next = on ? [...current, type] : current.filter((value) => value !== type);
+    // Every format ticked is the same as no limit.
+    setDraft({ ...draft, approveTypes: next.length === POST_TYPE_ORDER.length ? [] : next });
+  };
 
   return (
     <form
@@ -305,14 +319,32 @@ function PersonForm({
         <legend className={styles.fieldLabel}>{copy.accessTitle}</legend>
         <p className={styles.info}>{copy.alwaysContent}</p>
         {ACCESS_KEYS.map((key) => (
-          <label key={key} className={styles.check}>
-            <input
-              type="checkbox"
-              checked={draft[key]}
-              onChange={(event) => setDraft({ ...draft, [key]: event.target.checked })}
-            />
-            {copy.access[key]}
-          </label>
+          <div key={key}>
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={draft[key]}
+                onChange={(event) => setDraft({ ...draft, [key]: event.target.checked })}
+              />
+              {copy.access[key]}
+            </label>
+            {key === "canApprove" && draft.canApprove && (
+              <div className={styles.formats} role="group" aria-label={copy.formatsLabel}>
+                <span className={styles.info}>{copy.formatsLabel}</span>
+                {POST_TYPE_ORDER.map((type) => (
+                  <label key={type} className={styles.check}>
+                    <input
+                      type="checkbox"
+                      checked={approves(type)}
+                      disabled={approves(type) && approveTypes.length === 1}
+                      onChange={(event) => setApproves(type, event.target.checked)}
+                    />
+                    {t.postType[type]}
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
         ))}
       </fieldset>
       <div className={styles.row}>
