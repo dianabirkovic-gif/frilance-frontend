@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError } from "../../api/client";
+import { BrandMark } from "../../atoms/BrandMark/BrandMark";
 import { BRAND_NAME } from "../../config/brand";
 import { useAuth } from "../../hooks/useAuth";
 import { useLocale } from "../../i18n/useLocale";
@@ -43,7 +44,7 @@ export function ClaimInvitePage() {
     <div className={styles.page}>
       <form className={styles.card} onSubmit={handleSubmit}>
         <div className={styles.brand}>
-          <div className={styles.brandMark}>V</div>
+          <BrandMark size={32} className={styles.brandMark} />
           <div className={styles.brandName}>{BRAND_NAME}</div>
         </div>
         <p className={styles.intro}>{t.claimInvitePage.intro}</p>

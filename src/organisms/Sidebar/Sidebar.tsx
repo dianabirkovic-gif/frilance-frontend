@@ -4,6 +4,7 @@ import type { Role } from "../../api/auth";
 import type { SubscriptionResponse } from "../../api/billing";
 import { interpolate } from "../../i18n/interpolate";
 import { initials } from "../../utils/initials";
+import { BrandMark } from "../../atoms/BrandMark/BrandMark";
 import { BRAND_NAME } from "../../config/brand";
 import { type NavItem } from "../../config/navItems/navItems";
 import { useLocale } from "../../i18n/useLocale";
@@ -25,7 +26,9 @@ interface SidebarProps {
 function NavBadge({ item }: { item: NavItem }) {
   if (item.badge === undefined) return null;
   return (
-    <span className={item.danger ? `${styles.navBadge} ${styles.attn}` : styles.navBadge}>{item.badge}</span>
+    <span className={item.danger ? `${styles.navBadge} ${styles.attn}` : styles.navBadge}>
+      {item.badge}
+    </span>
   );
 }
 
@@ -35,7 +38,7 @@ export function Sidebar({ userName, userRole, navGroups, subscription = null }: 
   return (
     <aside className={styles.sidebar}>
       <div className={styles.brand}>
-        <div className={styles.brandMark}>V</div>
+        <BrandMark size={28} className={styles.brandMark} />
         <div className={styles.brandName}>{BRAND_NAME}</div>
       </div>
 
@@ -86,7 +89,9 @@ export function Sidebar({ userName, userRole, navGroups, subscription = null }: 
         <NavLink
           to="/plan"
           className={
-            subscription.status === "EXPIRED" ? `${styles.trialPill} ${styles.trialExpired}` : styles.trialPill
+            subscription.status === "EXPIRED"
+              ? `${styles.trialPill} ${styles.trialExpired}`
+              : styles.trialPill
           }
         >
           {subscription.status === "TRIAL"
@@ -95,7 +100,13 @@ export function Sidebar({ userName, userRole, navGroups, subscription = null }: 
         </NavLink>
       )}
 
-      <div className={subscription && subscription.status !== "ACTIVE" && subscription.status !== "FREE" ? `${styles.sidebarFoot} ${styles.afterPill}` : styles.sidebarFoot}>
+      <div
+        className={
+          subscription && subscription.status !== "ACTIVE" && subscription.status !== "FREE"
+            ? `${styles.sidebarFoot} ${styles.afterPill}`
+            : styles.sidebarFoot
+        }
+      >
         <div className={styles.avatar}>{initials(userName)}</div>
         <div>
           <div className={styles.userName}>{userName}</div>

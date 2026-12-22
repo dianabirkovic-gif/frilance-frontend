@@ -1,4 +1,5 @@
 import type { FormEvent, ReactNode } from "react";
+import { BrandMark } from "../../atoms/BrandMark/BrandMark";
 import { BRAND_NAME } from "../../config/brand";
 import styles from "./AuthLayout.module.css";
 
@@ -27,9 +28,7 @@ export function AuthLayout({ title, intro, onSubmit, noValidate, children }: Aut
   const content = (
     <>
       <div className={styles.brand}>
-        <div className={styles.brandMark} aria-hidden="true">
-          V
-        </div>
+        <BrandMark size={32} className={styles.brandMark} />
         <div className={styles.brandName}>{BRAND_NAME}</div>
       </div>
       {title && <h1 className={styles.title}>{title}</h1>}

@@ -1,11 +1,13 @@
 import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { BrandMark } from "../../atoms/BrandMark/BrandMark";
 import { BRAND_NAME } from "../../config/brand";
 import { useLocale } from "../../i18n/useLocale";
 import { PRIVACY_UK, TERMS_UK } from "./legalText";
 import styles from "./LegalPage.module.css";
 
-type Block = { kind: "h2"; text: string } | { kind: "p"; text: string } | { kind: "ul"; items: string[] };
+type Block =
+  { kind: "h2"; text: string } | { kind: "p"; text: string } | { kind: "ul"; items: string[] };
 
 /** Parses the small markdown subset `legalText.ts` is written in. */
 export function parseLegalText(source: string): Block[] {
@@ -28,9 +30,15 @@ export function parseLegalText(source: string): Block[] {
 
 /** `**bold**` is the only inline markup the text uses. */
 function inline(text: string): ReactNode {
-  return text.split(/(\*\*[^*]+\*\*)/).map((part, i) =>
-    part.startsWith("**") && part.endsWith("**") ? <strong key={i}>{part.slice(2, -2)}</strong> : <Fragment key={i}>{part}</Fragment>,
-  );
+  return text
+    .split(/(\*\*[^*]+\*\*)/)
+    .map((part, i) =>
+      part.startsWith("**") && part.endsWith("**") ? (
+        <strong key={i}>{part.slice(2, -2)}</strong>
+      ) : (
+        <Fragment key={i}>{part}</Fragment>
+      ),
+    );
 }
 
 interface LegalPageProps {
@@ -50,7 +58,10 @@ export function LegalPage({ document }: LegalPageProps) {
   return (
     <div className={styles.page}>
       <article className={styles.card}>
-        <div className={styles.brand}>{BRAND_NAME}</div>
+        <div className={styles.brand}>
+          <BrandMark size={24} />
+          {BRAND_NAME}
+        </div>
         <h1 className={styles.title}>{title}</h1>
         {locale !== "uk" && <p className={styles.note}>{t.legalPage.ukrainianOnly}</p>}
         {blocks.map((block, i) =>
