@@ -505,6 +505,13 @@ export interface Dictionary {
     telegramLinkNote: string;
     telegramDisconnect: string;
     telegramUnavailable: string;
+    telegramNoticesTitle: string;
+    telegramMorningPlan: string;
+    telegramMorningPlanHint: string;
+    telegramEventReminders: string;
+    telegramEventRemindersHint: string;
+    telegramPayments: string;
+    telegramPaymentsHint: string;
   };
   /** The targetologist's task board (the Таргет section). */
   targetKind: Record<TargetTaskKind, string>;

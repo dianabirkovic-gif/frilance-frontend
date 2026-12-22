@@ -1,6 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { disconnectTelegram, getTelegramStatus, startTelegramLink, telegramStatusQueryKey } from "../../api/telegram";
+import {
+  disconnectTelegram,
+  getTelegramStatus,
+  startTelegramLink,
+  telegramStatusQueryKey,
+  updateTelegramNotices,
+  type TelegramNotices,
+  type TelegramStatus,
+} from "../../api/telegram";
 import { apiErrorMessage } from "../../i18n/apiErrorMessage";
 import { useLocale } from "../../i18n/useLocale";
 import styles from "./SettingsPage.module.css";
@@ -33,12 +41,19 @@ export function TelegramSettingsCard() {
     },
   });
 
+  const notices = useMutation({
+    mutationFn: updateTelegramNotices,
+    onSuccess: (status) => queryClient.setQueryData(telegramStatusQueryKey, status),
+  });
+
   if (!data) {
     return null;
   }
 
   const connected = data.connected;
-  const error = connect.error ?? disconnect.error;
+  const error = connect.error ?? disconnect.error ?? notices.error;
+  const current = noticesOf(data);
+  const toggle = (key: keyof TelegramNotices, value: boolean) => notices.mutate({ ...current, [key]: value });
 
   return (
     <section className={styles.card} aria-labelledby="settings-telegram">
@@ -80,11 +95,66 @@ export function TelegramSettingsCard() {
         </div>
       )}
       {link && !connected && <p className={styles.note}>{t.settingsPage.telegramLinkNote}</p>}
+      {connected && (
+        <fieldset className={styles.noticeList} disabled={notices.isPending}>
+          <legend className={styles.rowTitle}>{t.settingsPage.telegramNoticesTitle}</legend>
+          <NoticeRow
+            title={t.settingsPage.telegramMorningPlan}
+            hint={t.settingsPage.telegramMorningPlanHint}
+            checked={current.morningPlan}
+            onChange={(value) => toggle("morningPlan", value)}
+          />
+          <NoticeRow
+            title={t.settingsPage.telegramEventReminders}
+            hint={t.settingsPage.telegramEventRemindersHint}
+            checked={current.eventReminders}
+            onChange={(value) => toggle("eventReminders", value)}
+          />
+          {current.payments !== null && (
+            <NoticeRow
+              title={t.settingsPage.telegramPayments}
+              hint={t.settingsPage.telegramPaymentsHint}
+              checked={current.payments}
+              onChange={(value) => toggle("payments", value)}
+            />
+          )}
+        </fieldset>
+      )}
       {error && (
         <p className={styles.error} role="alert">
           {apiErrorMessage(error, t)}
         </p>
       )}
     </section>
+  );
+}
+
+function noticesOf(status: TelegramStatus): TelegramNotices {
+  return {
+    morningPlan: status.morningPlan ?? true,
+    eventReminders: status.eventReminders ?? true,
+    payments: status.payments ?? null,
+  };
+}
+
+function NoticeRow({
+  title,
+  hint,
+  checked,
+  onChange,
+}: {
+  title: string;
+  hint: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <label className={styles.checkRow}>
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      <span className={styles.rowText}>
+        <span className={styles.rowTitle}>{title}</span>
+        <span className={styles.rowHint}>{hint}</span>
+      </span>
+    </label>
   );
 }

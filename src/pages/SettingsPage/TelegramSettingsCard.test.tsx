@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { disconnectTelegram, getTelegramStatus, startTelegramLink } from "../../api/telegram";
+import { disconnectTelegram, getTelegramStatus, startTelegramLink, updateTelegramNotices } from "../../api/telegram";
 import { LocaleProvider } from "../../i18n/LocaleProvider";
 import { uk } from "../../i18n/locales/uk";
 import { TelegramSettingsCard } from "./TelegramSettingsCard";
@@ -11,6 +11,7 @@ vi.mock("../../api/telegram", async (importOriginal) => ({
   getTelegramStatus: vi.fn(),
   startTelegramLink: vi.fn(),
   disconnectTelegram: vi.fn(),
+  updateTelegramNotices: vi.fn(),
 }));
 
 function renderCard() {
@@ -59,5 +60,50 @@ describe("TelegramSettingsCard", () => {
 
     expect(await screen.findByText(uk.settingsPage.telegramUnavailable)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: uk.settingsPage.telegramConnect })).not.toBeInTheDocument();
+  });
+
+  it("lets the owner switch off the morning plan, event reminders and payments", async () => {
+    const status = {
+      available: true,
+      connected: true,
+      botUrl: "https://t.me/VedyBot",
+      morningPlan: true,
+      eventReminders: true,
+      payments: true,
+    };
+    vi.mocked(getTelegramStatus).mockResolvedValue(status);
+    vi.mocked(updateTelegramNotices).mockResolvedValue({ ...status, morningPlan: false });
+    renderCard();
+
+    const plan = await screen.findByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramMorningPlan) });
+    expect(plan).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramPayments) })).toBeChecked();
+    fireEvent.click(plan);
+
+    await waitFor(() =>
+      expect(vi.mocked(updateTelegramNotices).mock.calls[0][0]).toEqual({
+        morningPlan: false,
+        eventReminders: true,
+        payments: true,
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramMorningPlan) })).not.toBeChecked(),
+    );
+  });
+
+  it("shows no payments switch to a team member", async () => {
+    vi.mocked(getTelegramStatus).mockResolvedValue({
+      available: true,
+      connected: true,
+      botUrl: "https://t.me/VedyBot",
+      morningPlan: true,
+      eventReminders: false,
+      payments: null,
+    });
+    renderCard();
+
+    expect(await screen.findByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramEventReminders) })).not.toBeChecked();
+    expect(screen.queryByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramPayments) })).toBeNull();
   });
 });

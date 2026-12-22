@@ -8,6 +8,19 @@ export interface TelegramStatus {
   connected: boolean;
   /** The bot's t.me page; null until the bot is set up. */
   botUrl: string | null;
+  /** The 9:00 plan of the day. */
+  morningPlan?: boolean;
+  /** A reminder an hour before an event. */
+  eventReminders?: boolean;
+  /** The owner's 9:00 notice about client payments; null for everyone else. */
+  payments?: boolean | null;
+}
+
+/** Which Telegram messages this person gets besides the clients' answers. */
+export interface TelegramNotices {
+  morningPlan: boolean;
+  eventReminders: boolean;
+  payments: boolean | null;
 }
 
 export const telegramStatusQueryKey = ["telegram", "status"] as const;
@@ -23,4 +36,8 @@ export function startTelegramLink(): Promise<{ url: string }> {
 
 export function disconnectTelegram(): Promise<TelegramStatus> {
   return apiRequest<TelegramStatus>("/me/telegram", { method: "DELETE" });
+}
+
+export function updateTelegramNotices(notices: TelegramNotices): Promise<TelegramStatus> {
+  return apiRequest<TelegramStatus>("/me/telegram/notices", { method: "PUT", body: notices });
 }
