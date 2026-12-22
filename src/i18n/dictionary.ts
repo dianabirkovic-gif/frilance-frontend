@@ -409,6 +409,15 @@ export interface Dictionary {
     readOnlyEmpty: string;
   };
   /** The client's own cabinet, opened by link with no account. */
+  firstSteps: {
+    title: string;
+    progressTemplate: string;
+    hide: string;
+    go: string;
+    doneLabel: string;
+    todoLabel: string;
+    steps: Record<"CLIENT" | "POST" | "CABINET" | "TELEGRAM" | "TEAM" | "PAYMENT_DETAILS", { title: string; hint: string }>;
+  };
   landing: {
     kicker: string;
     title: string;

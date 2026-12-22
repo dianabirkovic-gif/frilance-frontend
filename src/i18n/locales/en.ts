@@ -403,6 +403,22 @@ export const en: Dictionary = {
     updatedTemplate: "Updated {date}",
     readOnlyEmpty: "No agreements written yet.",
   },
+  firstSteps: {
+    title: "First steps",
+    progressTemplate: "{done} of {total} done",
+    hide: "Hide",
+    go: "Go",
+    doneLabel: "done",
+    todoLabel: "not done yet",
+    steps: {
+      CLIENT: { title: "Add your first client", hint: "Clients → «Add client»: contacts, package and the day their month starts." },
+      POST: { title: "Plan your first content", hint: "Content plan: a post, Reels or Stories with a date, photos and a caption." },
+      CABINET: { title: "Open a cabinet for the client", hint: "On the client card, the «Cabinet» tab: add a person and send them the link." },
+      TELEGRAM: { title: "Connect Telegram", hint: "Settings → «Connect Telegram»: your plan for the day and clients' answers." },
+      TEAM: { title: "Invite your team", hint: "Team: project managers, SMMs and targetologists with their own access." },
+      PAYMENT_DETAILS: { title: "Fill in your payment details", hint: "Settings: the client sees them in their cabinet and on invoices." },
+    },
+  },
   landing: {
     kicker: "For SMM agencies and freelancers",
     title: "Earn the same. Get less tired.",

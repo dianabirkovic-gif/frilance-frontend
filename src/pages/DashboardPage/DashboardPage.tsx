@@ -8,6 +8,7 @@ import { AddEventDialog } from "../../organisms/AddEventDialog/AddEventDialog";
 import { AttentionList } from "../../organisms/AttentionList/AttentionList";
 import { ContentPlanStrip } from "../../organisms/ContentPlanStrip/ContentPlanStrip";
 import { EventLedger } from "../../organisms/EventLedger/EventLedger";
+import { FirstStepsPanel } from "../../organisms/FirstStepsPanel/FirstStepsPanel";
 import { FinanceStrip } from "../../organisms/FinanceStrip/FinanceStrip";
 import { RevenueHero } from "../../organisms/RevenueHero/RevenueHero";
 import { TeamWorkload } from "../../organisms/TeamWorkload/TeamWorkload";
@@ -60,6 +61,7 @@ export function DashboardPage() {
 
   return (
     <div className={styles.page}>
+      {ownsTenant && <FirstStepsPanel />}
       <TodayPanel items={data.today ?? []} />
 
       {/* The agency's income is the owner's. A team member has no revenue to show,

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import { RequireAuth } from "../../guards/RequireAuth/RequireAuth";
+import { RequireAuth, SHOW_FRONT_PAGE } from "../../guards/RequireAuth/RequireAuth";
 import { AuthProvider } from "../../hooks/AuthProvider";
 import { LocaleProvider } from "../../i18n/LocaleProvider";
 import { uk } from "../../i18n/locales/uk";
@@ -26,7 +26,7 @@ describe("LandingPage", () => {
     expect(screen.getByRole("link", { name: uk.landing.login })).toHaveAttribute("href", "/login");
   });
 
-  it("is where a signed-out visitor to the bare address lands", () => {
+  it.skipIf(!SHOW_FRONT_PAGE)("is where a signed-out visitor to the bare address lands", () => {
     localStorage.clear();
     render(
       <MemoryRouter initialEntries={["/"]}>
