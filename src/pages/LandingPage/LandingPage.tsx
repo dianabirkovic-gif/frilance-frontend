@@ -80,7 +80,7 @@ export function LandingPage() {
             >
               <h3>{plan.name}</h3>
               <p className="vl-price">
-                <strong>{plan.price}</strong> {copy.perMonth}
+                <strong>{plan.price}</strong> {plan.unit}
               </p>
               <p className="vl-plan-for">{plan.for}</p>
               <ul>

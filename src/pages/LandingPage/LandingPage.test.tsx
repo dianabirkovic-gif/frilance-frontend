@@ -8,7 +8,7 @@ import { uk } from "../../i18n/locales/uk";
 import { LandingPage } from "./LandingPage";
 
 describe("LandingPage", () => {
-  it("says what Vedy is, shows both prices and the way in", () => {
+  it("says what Vedy is, shows the free plan and the way in", () => {
     render(
       <MemoryRouter>
         <LocaleProvider>
@@ -18,8 +18,9 @@ describe("LandingPage", () => {
     );
 
     expect(screen.getByRole("heading", { level: 1, name: uk.landing.title })).toBeInTheDocument();
-    expect(screen.getByText("299")).toBeInTheDocument();
-    expect(screen.getByText("699")).toBeInTheDocument();
+    expect(screen.getByText("0 грн")).toBeInTheDocument();
+    expect(screen.getByText("До 3 клієнтів")).toBeInTheDocument();
+    expect(screen.queryByText(/299|699/)).toBeNull();
     for (const link of screen.getAllByRole("link", { name: uk.landing.tryFree })) {
       expect(link).toHaveAttribute("href", "/register");
     }

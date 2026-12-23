@@ -430,8 +430,7 @@ export interface Dictionary {
     flowTitle: string;
     flow: string[];
     pricesTitle: string;
-    perMonth: string;
-    plans: { name: string; price: string; for: string; points: string[]; featured: boolean }[];
+    plans: { name: string; price: string; unit: string; for: string; points: string[]; featured: boolean }[];
     bonus: string;
     finalTitle: string;
     terms: string;
