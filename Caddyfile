@@ -77,3 +77,10 @@
 {$WWW_ADDRESS:www.localhost} {
 	redir https://{$SITE_ADDRESS}{uri} permanent
 }
+
+# Earlier addresses of the site (freelanceos.com.ua before Vedy) -> the current one, path kept, so
+# old links in chats, client cabinets and bookmarks still work. bootstrap.sh fills OLD_ADDRESSES
+# when the domain changes; the default is local-only.
+{$OLD_ADDRESSES:old.localhost} {
+	redir https://{$SITE_ADDRESS}{uri} permanent
+}
