@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import type { NavGroup } from "../../config/navItems/navItems";
 import type { Role } from "../../api/auth";
+import { LAUNCH_FREE } from "../../config/launch";
 import type { SubscriptionResponse } from "../../api/billing";
 import { interpolate } from "../../i18n/interpolate";
 import { initials } from "../../utils/initials";
@@ -32,7 +33,9 @@ function NavBadge({ item }: { item: NavItem }) {
   );
 }
 
-export function Sidebar({ userName, userRole, navGroups, subscription = null }: SidebarProps) {
+export function Sidebar({ userName, userRole, navGroups, subscription: given = null }: SidebarProps) {
+  // While everything is free for the launch there are no trial days to count down.
+  const subscription = LAUNCH_FREE ? null : given;
   const { t } = useLocale();
 
   return (

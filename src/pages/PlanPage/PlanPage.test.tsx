@@ -16,6 +16,10 @@ vi.mock("../../api/billing", async (importOriginal) => ({
   submitFeedback: vi.fn(),
 }));
 
+// These tests cover the paid-plan screen, kept for when plans go on sale.
+// The launch screen (everything free) is in PlanPage.launch.test.tsx.
+vi.mock("../../config/launch", () => ({ LAUNCH_FREE: false }));
+
 vi.mock("../../api/telegram", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../api/telegram")>()),
   getTelegramStatus: vi.fn().mockResolvedValue({ available: true, connected: false, botUrl: "https://t.me/FreelanceOSBot" }),

@@ -1366,6 +1366,11 @@ export interface Dictionary {
     error: string;
   };
   planPage: {
+    launchName: string;
+    launchPrice: string;
+    launchStatus: string;
+    launchReviewHeading: string;
+    launchReviewText: string;
     title: string;
     loading: string;
     loadErrorPrefix: string;

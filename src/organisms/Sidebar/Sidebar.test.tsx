@@ -1,12 +1,16 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { SubscriptionResponse } from "../../api/billing";
 import { visibleNavGroups } from "../../config/navItems/navItems";
 import { LocaleProvider } from "../../i18n/LocaleProvider";
 import { interpolate } from "../../i18n/interpolate";
 import { uk } from "../../i18n/locales/uk";
 import { Sidebar } from "./Sidebar";
+
+// The trial pill only exists once paid plans are on sale; while everything is free
+// for the launch the sidebar hides it (see Sidebar.launch.test.tsx).
+vi.mock("../../config/launch", () => ({ LAUNCH_FREE: false }));
 
 function renderSidebar(
   subscription: Pick<SubscriptionResponse, "status" | "daysLeft"> | null,

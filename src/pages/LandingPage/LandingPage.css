@@ -281,3 +281,8 @@
 .vl-footer a {
   color: var(--vl-muted);
 }
+
+/* One plan (everything free while we launch): keep the card readable, not page-wide. */
+.vl-prices:has(> .vl-plan:only-child) {
+  max-width: 460px;
+}

@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { FEEDBACK_MAX_LENGTH, FEEDBACK_MIN_LENGTH, type SubscriptionResponse } from "../../api/billing";
 import { ApiError } from "../../api/client";
 import { getTelegramStatus, telegramStatusQueryKey } from "../../api/telegram";
+import { LAUNCH_FREE } from "../../config/launch";
 import type { Dictionary } from "../../i18n/dictionary";
 import { interpolate } from "../../i18n/interpolate";
 import { useLocale } from "../../i18n/useLocale";
@@ -56,6 +57,8 @@ function outcomeFor(error: unknown): ReviewOutcome {
 
 /**
  * «Тариф»: the plan, the trial and the in-app review that earns more of it.
+ * While LAUNCH_FREE is on, it says everything is free for the launch instead,
+ * and the review is just a review (no bonus days to talk about).
  *
  * There is deliberately no payment button: card payments are not wired yet, and
  * the page says so instead of offering something that would not charge.
@@ -87,7 +90,7 @@ export function PlanPage() {
         onSuccess: (subscription) => {
           setText("");
           setOutcome(
-            bonusWasAvailable && !subscription.reviewBonusAvailable
+            !LAUNCH_FREE && bonusWasAvailable && !subscription.reviewBonusAvailable
               ? { kind: "bonus", days: bonusDays, accessUntil: subscription.accessUntil }
               : { kind: "thanks" },
           );
@@ -132,29 +135,45 @@ export function PlanPage() {
 
       {data && (
         <>
-          <section className={styles.card}>
-            <div className={styles.planRow}>
-              <h2 className={styles.planName}>{t.planPage.planName[data.plan]}</h2>
-              <span className={styles.price}>
-                {interpolate(t.planPage.priceTemplate, { price: formatAmount(data.priceUah) })}
-              </span>
-            </div>
-            <p className={data.status === "EXPIRED" ? `${styles.status} ${styles.expired}` : styles.status}>
-              {statusLine(data, t, locale)}
-            </p>
-            {data.status !== "FREE" && <p className={styles.note}>{t.planPage.paymentSoon}</p>}
-          </section>
+          {LAUNCH_FREE ? (
+            <section className={styles.card}>
+              <div className={styles.planRow}>
+                <h2 className={styles.planName}>{t.planPage.launchName}</h2>
+                <span className={styles.price}>{t.planPage.launchPrice}</span>
+              </div>
+              <p className={styles.status}>{t.planPage.launchStatus}</p>
+            </section>
+          ) : (
+            <section className={styles.card}>
+              <div className={styles.planRow}>
+                <h2 className={styles.planName}>{t.planPage.planName[data.plan]}</h2>
+                <span className={styles.price}>
+                  {interpolate(t.planPage.priceTemplate, { price: formatAmount(data.priceUah) })}
+                </span>
+              </div>
+              <p className={data.status === "EXPIRED" ? `${styles.status} ${styles.expired}` : styles.status}>
+                {statusLine(data, t, locale)}
+              </p>
+              {data.status !== "FREE" && <p className={styles.note}>{t.planPage.paymentSoon}</p>}
+            </section>
+          )}
 
           <section className={styles.card}>
             <h2 className={styles.reviewHeading}>
-              {data.reviewBonusAvailable
-                ? interpolate(t.planPage.reviewBonusHeadingTemplate, {
-                    period: bonusPeriod(data.reviewBonusDays, t, locale),
-                  })
-                : t.planPage.reviewThanksHeading}
+              {LAUNCH_FREE
+                ? t.planPage.launchReviewHeading
+                : data.reviewBonusAvailable
+                  ? interpolate(t.planPage.reviewBonusHeadingTemplate, {
+                      period: bonusPeriod(data.reviewBonusDays, t, locale),
+                    })
+                  : t.planPage.reviewThanksHeading}
             </h2>
             <p className={styles.note}>
-              {data.reviewBonusAvailable ? t.planPage.reviewBonusText : t.planPage.reviewThanksText}
+              {LAUNCH_FREE
+                ? t.planPage.launchReviewText
+                : data.reviewBonusAvailable
+                  ? t.planPage.reviewBonusText
+                  : t.planPage.reviewThanksText}
             </p>
 
             <form className={styles.form} onSubmit={handleSubmit}>

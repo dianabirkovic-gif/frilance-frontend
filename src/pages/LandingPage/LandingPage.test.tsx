@@ -19,7 +19,8 @@ describe("LandingPage", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: uk.landing.title })).toBeInTheDocument();
     expect(screen.getByText("0 грн")).toBeInTheDocument();
-    expect(screen.getByText("До 3 клієнтів")).toBeInTheDocument();
+    expect(screen.getByText("Скільки завгодно клієнтів")).toBeInTheDocument();
+    expect(screen.queryByText(/Pro|назавжди|До 3 клієнтів/)).toBeNull();
     expect(screen.queryByText(/299|699/)).toBeNull();
     for (const link of screen.getAllByRole("link", { name: uk.landing.tryFree })) {
       expect(link).toHaveAttribute("href", "/register");
