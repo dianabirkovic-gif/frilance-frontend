@@ -589,6 +589,8 @@ export const en: Dictionary = {
     telegramEventRemindersHint: "An hour before a Zoom call, a shoot or a meeting.",
     telegramPayments: "Client payments at 9:00",
     telegramPaymentsHint: "Who should pay today and who is overdue.",
+    telegramAllClients: "All clients",
+    telegramAllClientsHint: "Turn off to hear only about clients whose team you are on. Your team already hears only about their own clients.",
     contentCheck: {
       title: "Agency check",
       hint: "The owner or a project manager checks content before the client sees it.",

@@ -70,6 +70,7 @@ describe("TelegramSettingsCard", () => {
       morningPlan: true,
       eventReminders: true,
       payments: true,
+      allClients: true,
     };
     vi.mocked(getTelegramStatus).mockResolvedValue(status);
     vi.mocked(updateTelegramNotices).mockResolvedValue({ ...status, morningPlan: false });
@@ -78,6 +79,7 @@ describe("TelegramSettingsCard", () => {
     const plan = await screen.findByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramMorningPlan) });
     expect(plan).toBeChecked();
     expect(screen.getByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramPayments) })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramAllClients) })).toBeChecked();
     fireEvent.click(plan);
 
     await waitFor(() =>
@@ -85,6 +87,7 @@ describe("TelegramSettingsCard", () => {
         morningPlan: false,
         eventReminders: true,
         payments: true,
+        allClients: true,
       }),
     );
     await waitFor(() =>
@@ -92,7 +95,7 @@ describe("TelegramSettingsCard", () => {
     );
   });
 
-  it("shows no payments switch to a team member", async () => {
+  it("shows no payments or all-clients switch to a team member", async () => {
     vi.mocked(getTelegramStatus).mockResolvedValue({
       available: true,
       connected: true,
@@ -100,10 +103,12 @@ describe("TelegramSettingsCard", () => {
       morningPlan: true,
       eventReminders: false,
       payments: null,
+      allClients: null,
     });
     renderCard();
 
     expect(await screen.findByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramEventReminders) })).not.toBeChecked();
     expect(screen.queryByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramPayments) })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramAllClients) })).toBeNull();
   });
 });

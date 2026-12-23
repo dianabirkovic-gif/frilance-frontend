@@ -560,6 +560,8 @@ export interface Dictionary {
     telegramEventRemindersHint: string;
     telegramPayments: string;
     telegramPaymentsHint: string;
+    telegramAllClients: string;
+    telegramAllClientsHint: string;
     contentCheck: {
       title: string;
       hint: string;

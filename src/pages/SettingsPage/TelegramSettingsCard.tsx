@@ -118,6 +118,14 @@ export function TelegramSettingsCard() {
               onChange={(value) => toggle("payments", value)}
             />
           )}
+          {current.allClients !== null && (
+            <NoticeRow
+              title={t.settingsPage.telegramAllClients}
+              hint={t.settingsPage.telegramAllClientsHint}
+              checked={current.allClients}
+              onChange={(value) => toggle("allClients", value)}
+            />
+          )}
         </fieldset>
       )}
       {error && (
@@ -134,6 +142,7 @@ function noticesOf(status: TelegramStatus): TelegramNotices {
     morningPlan: status.morningPlan ?? true,
     eventReminders: status.eventReminders ?? true,
     payments: status.payments ?? null,
+    allClients: status.allClients ?? null,
   };
 }
 
