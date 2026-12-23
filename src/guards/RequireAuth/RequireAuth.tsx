@@ -3,10 +3,10 @@ import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
 /**
- * The front page (/welcome) is built but waits for the owner's word before the bare address
- * shows it: until then signed-out visitors still go to sign in.
+ * Signed-out visitors to the bare address see the front page (/welcome); any other
+ * protected address still sends them to sign in. Turned on with the owner's yes, Dec 23.
  */
-export const SHOW_FRONT_PAGE = false;
+export const SHOW_FRONT_PAGE = true;
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
