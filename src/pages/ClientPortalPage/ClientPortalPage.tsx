@@ -1,4 +1,5 @@
 import { ClientAnswerList } from "../../molecules/ClientAnswerList/ClientAnswerList";
+import { PostSaveActions } from "./PostSaveActions";
 import { useState, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -274,6 +275,7 @@ function PostCard({
           })}
         </ul>
       )}
+      <PostSaveActions post={post} token={token} />
 
       {post.status !== "REVIEW" && post.clientDecision === "APPROVED" && (
         <p className={styles.note}>{copy.approvedNote}</p>

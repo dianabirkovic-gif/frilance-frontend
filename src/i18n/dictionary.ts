@@ -442,6 +442,16 @@ export interface Dictionary {
     unnamed: string;
   };
   clientPortal: {
+    save: {
+      button: string;
+      preparing: string;
+      again: string;
+      done: string;
+      error: string;
+      copyText: string;
+      copied: string;
+      copyError: string;
+    };
     loading: string;
     openFull: string;
     notFoundTitle: string;

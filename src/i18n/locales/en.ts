@@ -471,6 +471,16 @@ export const en: Dictionary = {
     unnamed: "Client",
   },
   clientPortal: {
+    save: {
+      button: "Save to phone",
+      preparing: "Preparing files…",
+      again: "Tap again to save",
+      done: "Done",
+      error: "Could not save the files. Please try again.",
+      copyText: "Copy text",
+      copied: "Copied",
+      copyError: "Could not copy. Please select the text by hand.",
+    },
     loading: "Loading…",
     openFull: "Open full size",
     notFoundTitle: "This link doesn’t work",

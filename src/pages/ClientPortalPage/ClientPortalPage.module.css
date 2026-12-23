@@ -357,3 +357,18 @@
   font-size: 13.5px;
   line-height: 1.5;
 }
+
+/* «Зберегти на телефон» and «Скопіювати текст» under a post. */
+.saveRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.saveError {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+}
