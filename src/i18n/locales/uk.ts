@@ -470,6 +470,10 @@ export const uk: Dictionary = {
     decision: { APPROVED: "Погоджено", CHANGES_REQUESTED: "Правки" },
     unnamed: "Клієнт",
   },
+  updateBanner: {
+    text: "Сайт оновився",
+    reload: "Оновити сторінку",
+  },
   clientPortal: {
     save: {
       button: "Зберегти на телефон",

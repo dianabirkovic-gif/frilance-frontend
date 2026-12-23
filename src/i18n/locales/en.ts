@@ -470,6 +470,10 @@ export const en: Dictionary = {
     decision: { APPROVED: "Approved", CHANGES_REQUESTED: "Changes" },
     unnamed: "Client",
   },
+  updateBanner: {
+    text: "The site has been updated",
+    reload: "Reload page",
+  },
   clientPortal: {
     save: {
       button: "Save to phone",

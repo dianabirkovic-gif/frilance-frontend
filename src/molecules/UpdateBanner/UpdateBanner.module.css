@@ -1,0 +1,26 @@
+.banner {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 12px 10px 16px;
+  border-radius: 14px;
+  background: var(--brand-500);
+  color: var(--on-brand);
+  font-size: 14px;
+  box-shadow: var(--sh-lg);
+}
+
+.button {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--on-brand);
+  color: var(--brand-500);
+  font-weight: 600;
+}

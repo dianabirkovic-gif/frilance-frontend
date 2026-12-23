@@ -441,6 +441,10 @@ export interface Dictionary {
     decision: { APPROVED: string; CHANGES_REQUESTED: string };
     unnamed: string;
   };
+  updateBanner: {
+    text: string;
+    reload: string;
+  };
   clientPortal: {
     save: {
       button: string;
