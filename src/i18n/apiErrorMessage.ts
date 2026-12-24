@@ -24,6 +24,8 @@ const LOCALIZED_CODES: Record<string, keyof Dictionary["apiError"]> = {
   ACCOUNT_DEACTIVATED: "accountDeactivated",
   REQUEST_TITLE_REQUIRED: "requestTitleRequired",
   TOO_MANY_OPEN_REQUESTS: "tooManyOpenRequests",
+  INVALID_LINK: "invalidLink",
+  TOO_MANY_LINKS: "tooManyLinks",
 };
 
 /**

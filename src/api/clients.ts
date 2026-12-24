@@ -338,3 +338,28 @@ export function deleteClientFile(clientId: string, fileId: string): Promise<void
 export function downloadClientFile(clientId: string, fileId: string): Promise<Blob> {
   return apiRequestBlob(`/clients/${clientId}/files/${fileId}/download`);
 }
+
+/** Mirrors ClientAttachmentsResponse.ClientLinkDto: a named link on «Файли» (brief, Google Photos, Canva). */
+export interface ClientLink {
+  id: string;
+  title: string;
+  url: string;
+  addedByName: string;
+  createdAt: string;
+  canDelete: boolean;
+}
+
+export const clientLinksQueryKey = (clientId: string) => ["clientLinks", clientId] as const;
+
+export function getClientLinks(clientId: string): Promise<ClientLink[]> {
+  return apiRequest<ClientLink[]>(`/clients/${clientId}/links`);
+}
+
+/** An empty title falls back to the site's name; an address without https:// gets it. */
+export function addClientLink(clientId: string, link: { title: string; url: string }): Promise<ClientLink> {
+  return apiRequest<ClientLink>(`/clients/${clientId}/links`, { method: "POST", body: link });
+}
+
+export function deleteClientLink(clientId: string, linkId: string): Promise<void> {
+  return apiRequest<void>(`/clients/${clientId}/links/${linkId}`, { method: "DELETE" });
+}

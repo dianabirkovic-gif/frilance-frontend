@@ -246,6 +246,8 @@ export interface Dictionary {
     loadNotFound: string;
     loadServer: string;
     tooManyOpenRequests: string;
+    invalidLink: string;
+    tooManyLinks: string;
     clientHasNoEmail: string;
     notRemindable: string;
     paymentDetailsTooLong: string;
@@ -1108,6 +1110,17 @@ export interface Dictionary {
   };
   /** The client drawer's «Файли» tab. */
   clientFilesTab: {
+    linksTitle: string;
+    linksHint: string;
+    linkTitle: string;
+    linkTitlePlaceholder: string;
+    linkUrl: string;
+    addLink: string;
+    addingLink: string;
+    noLinks: string;
+    open: string;
+    deleteLinkConfirmTitle: string;
+    filesTitle: string;
     hintTemplate: string;
     upload: string;
     uploading: string;
