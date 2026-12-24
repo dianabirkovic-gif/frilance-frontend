@@ -611,6 +611,8 @@ export const uk: Dictionary = {
     telegramEventRemindersHint: "За годину до Zoom, зйомки чи зустрічі.",
     telegramPayments: "Оплати клієнтів о 9:00",
     telegramPaymentsHint: "Хто має заплатити сьогодні і хто прострочив.",
+    telegramTeamActivity: "Дії команди",
+    telegramTeamActivityHint: "Коли хтось із команди додає пост, надсилає його клієнту на погодження чи публікує. Звичайні правки тексту без сповіщень.",
     telegramAllClients: "Усі клієнти",
     telegramAllClientsHint: "Вимкни, щоб отримувати лише про клієнтів, де ти в команді клієнта. Команда й так отримує лише про своїх клієнтів.",
     contentCheck: {

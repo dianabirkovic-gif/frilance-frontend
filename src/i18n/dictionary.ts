@@ -584,6 +584,8 @@ export interface Dictionary {
     telegramPaymentsHint: string;
     telegramAllClients: string;
     telegramAllClientsHint: string;
+    telegramTeamActivity: string;
+    telegramTeamActivityHint: string;
     contentCheck: {
       title: string;
       hint: string;

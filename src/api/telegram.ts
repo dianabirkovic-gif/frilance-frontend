@@ -16,6 +16,8 @@ export interface TelegramStatus {
   payments?: boolean | null;
   /** The owner's choice: notices about every client (true) or only those she is on; null for everyone else. */
   allClients?: boolean | null;
+  /** The owner's notice about what the team does with posts; null for everyone else. */
+  teamActivity?: boolean | null;
 }
 
 /** Which Telegram messages this person gets besides the clients' answers. */
@@ -24,6 +26,7 @@ export interface TelegramNotices {
   eventReminders: boolean;
   payments: boolean | null;
   allClients: boolean | null;
+  teamActivity: boolean | null;
 }
 
 export const telegramStatusQueryKey = ["telegram", "status"] as const;
