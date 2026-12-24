@@ -1559,6 +1559,26 @@ export interface Dictionary {
   /** The two stored states. «Прострочено» is `financeRegister.overdueBadge` — it is not one of these. */
   paymentStatus: Record<PaymentStatus, string>;
   paymentMethod: Record<PaymentMethod, string>;
+  taxPanel: {
+    title: string;
+    statusLabel: string;
+    notChosen: string;
+    status: Record<"FOP2" | "FOP3" | "FOP3_VAT" | "OTHER", string>;
+    pick: string;
+    other: string;
+    singleTax: string;
+    militaryLevy: string;
+    esv: string;
+    total: string;
+    group3Note: string;
+    reserveNote: string;
+    yearIncome: string;
+    limitWarning: string;
+    next: string;
+    reminders: string;
+    disclaimerTemplate: string;
+    error: string;
+  };
   financeStrip: {
     goal: {
       open: string;

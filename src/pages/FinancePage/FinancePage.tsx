@@ -9,6 +9,7 @@ import {
 } from "../../api/finance";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "../../atoms/icons/icons";
 import { useAuth } from "../../hooks/useAuth";
+import { TaxPanel } from "../../organisms/TaxPanel/TaxPanel";
 import { useToday } from "../../hooks/useToday";
 import { interpolate } from "../../i18n/interpolate";
 import { useLocale } from "../../i18n/useLocale";
@@ -269,6 +270,7 @@ export function FinancePage() {
             onRepeat={repeatProject}
           />
           <PendingPayments entries={data.entries} onOpen={openEntry} />
+          {(user?.role === "OWNER" || user?.role === "FREELANCER") && <TaxPanel />}
           {/* The full register and the chart stay one tap away for whoever wants every line. */}
           <button type="button" className={styles.showAll} aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
             {showAll ? t.financeProjects.hideAll : t.financeProjects.showAll}

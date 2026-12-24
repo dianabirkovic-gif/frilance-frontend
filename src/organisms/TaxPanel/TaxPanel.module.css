@@ -1,0 +1,160 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.status select {
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-1);
+  background: var(--ink-800);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 7px 10px;
+}
+
+.note,
+.disclaimer,
+.warn,
+.error {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.warn {
+  color: var(--gold-500);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.month {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.month div {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.month dt {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.month dd {
+  margin: 2px 0 0;
+  font-family: var(--f-mono);
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.month .total {
+  background: var(--ink-700);
+}
+
+.limitLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-2);
+  margin-bottom: 6px;
+}
+
+.limitLabel b {
+  font-family: var(--f-mono);
+  color: var(--text-1);
+}
+
+.track {
+  height: 6px;
+  background: var(--ink-700);
+  border-radius: var(--r-pill);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: var(--r-pill);
+}
+
+.ok {
+  background: var(--brand-400);
+}
+
+.near {
+  background: var(--gold-500);
+}
+
+.over {
+  background: var(--danger);
+}
+
+.subTitle {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.deadlines {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.deadlines li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.date {
+  flex: none;
+  width: 52px;
+  font-family: var(--f-mono);
+  color: var(--text-2);
+}
+
+.what {
+  flex: 1;
+}
+
+.deadlines b {
+  font-family: var(--f-mono);
+  white-space: nowrap;
+}
