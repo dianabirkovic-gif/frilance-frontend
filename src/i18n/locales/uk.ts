@@ -483,6 +483,16 @@ export const uk: Dictionary = {
     reload: "Оновити сторінку",
   },
   clientPortal: {
+    telegram: {
+      title: "Сповіщення в Telegram",
+      hint: "Новий контент на погодження, нагадування й виконані запити просто в Telegram.",
+      connected: "Підключено. Сповіщення приходять у Telegram.",
+      connect: "Підключити",
+      open: "Відкрити Telegram",
+      afterOpen: "У Telegram натисніть «Старт», а тоді поверніться сюди.",
+      turnOff: "Вимкнути",
+      error: "Не вийшло. Спробуйте ще раз.",
+    },
     save: {
       button: "Зберегти на телефон",
       preparing: "Готуємо файли…",

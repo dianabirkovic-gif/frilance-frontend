@@ -483,6 +483,16 @@ export const en: Dictionary = {
     reload: "Reload page",
   },
   clientPortal: {
+    telegram: {
+      title: "Telegram notifications",
+      hint: "New content to approve, reminders and finished requests, right in Telegram.",
+      connected: "Connected. Notifications go to Telegram.",
+      connect: "Connect",
+      open: "Open Telegram",
+      afterOpen: "In Telegram press «Start», then come back here.",
+      turnOff: "Turn off",
+      error: "That didn't work. Please try again.",
+    },
     save: {
       button: "Save to phone",
       preparing: "Preparing files…",

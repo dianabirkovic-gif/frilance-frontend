@@ -208,3 +208,28 @@ export function createPortalRequest(
     body: request,
   });
 }
+
+/** «Сповіщення в Telegram» for this person in the cabinet. */
+export interface PortalTelegram {
+  available: boolean;
+  connected: boolean;
+}
+
+export function getPortalTelegram(token: string): Promise<PortalTelegram> {
+  return apiRequest<PortalTelegram>(`/portal/${encodeURIComponent(token)}/telegram`, { auth: false });
+}
+
+/** A one-time bot link (30 minutes) that ties this person's Telegram to this cabinet link. */
+export function startPortalTelegram(token: string): Promise<{ url: string }> {
+  return apiRequest<{ url: string }>(`/portal/${encodeURIComponent(token)}/telegram/link`, {
+    method: "POST",
+    auth: false,
+  });
+}
+
+export function stopPortalTelegram(token: string): Promise<PortalTelegram> {
+  return apiRequest<PortalTelegram>(`/portal/${encodeURIComponent(token)}/telegram`, {
+    method: "DELETE",
+    auth: false,
+  });
+}

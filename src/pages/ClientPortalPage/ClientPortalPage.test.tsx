@@ -15,6 +15,7 @@ vi.mock("../../api/portal", async (importOriginal) => ({
   getPortal: vi.fn(),
   decidePortalPost: vi.fn(),
   createPortalRequest: vi.fn(),
+  getPortalTelegram: vi.fn().mockResolvedValue({ available: false, connected: false }),
 }));
 
 vi.mock("../../utils/downloadPdf", () => ({ downloadPdf: vi.fn().mockResolvedValue(undefined) }));

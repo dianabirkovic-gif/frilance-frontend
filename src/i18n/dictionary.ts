@@ -454,6 +454,16 @@ export interface Dictionary {
     reload: string;
   };
   clientPortal: {
+    telegram: {
+      title: string;
+      hint: string;
+      connected: string;
+      connect: string;
+      open: string;
+      afterOpen: string;
+      turnOff: string;
+      error: string;
+    };
     save: {
       button: string;
       preparing: string;
