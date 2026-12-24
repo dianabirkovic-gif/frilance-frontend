@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   POST_TYPE_ORDER,
   SOCIAL_PLATFORM_ORDER,
@@ -53,6 +53,11 @@ interface PostDrawerProps {
   defaultDate: string;
   isSubmitting: boolean;
   onSubmit: (payload: UpdatePostPayload) => Promise<unknown>;
+  /**
+   * Saves a new post as it stands so photos and videos can go on it straight away, without
+   * «save, then open again». Returns the saved post; the drawer then edits it.
+   */
+  onCreateDraft?: (payload: UpdatePostPayload) => Promise<Post>;
   onClose: () => void;
   /** After a photo or video is added or removed — files save on their own, apart from the form. */
   onMediaChanged?: () => void;
@@ -79,6 +84,7 @@ export function PostDrawer({
   defaultDate,
   isSubmitting,
   onSubmit,
+  onCreateDraft,
   onClose,
   onMediaChanged,
   agencyCheck = null,
@@ -192,8 +198,13 @@ export function PostDrawer({
   // had typed — a half-written note included. Choosing the default client is a
   // separate concern, handled by the effect below, which only ever fills a
   // blank.
+  // The post this drawer just saved to put files on: the form already holds what was typed, so
+  // the reset below leaves it alone when that post comes back as `post`.
+  const createdHere = useRef<string | null>(null);
   useEffect(() => {
     if (!open) return;
+    if (post && post.id === createdHere.current) return;
+    createdHere.current = null;
     setError(null);
     setForm(
       post
@@ -231,20 +242,43 @@ export function PostDrawer({
     );
   }, [open, post, defaultClientId, clients]);
 
+  function payload(): UpdatePostPayload {
+    return {
+      clientId: form.clientId,
+      type: form.type,
+      title: form.title.trim(),
+      scheduledDate: form.scheduledDate,
+      status: form.status,
+      note: form.note,
+      platforms: form.platforms,
+      caption: form.caption.trim() ? form.caption.trim() : null,
+    };
+  }
+
+  /** For the first photo or video on a new post: save the post as it stands, then attach to it. */
+  async function ensurePostId(): Promise<string | null> {
+    if (post) return post.id;
+    if (!onCreateDraft) return null;
+    if (!form.title.trim() || !form.clientId) {
+      setError(t.postDrawer.media.needTitle);
+      return null;
+    }
+    setError(null);
+    try {
+      const created = await onCreateDraft(payload());
+      createdHere.current = created.id;
+      return created.id;
+    } catch (err) {
+      setError(apiErrorMessage(err, t));
+      return null;
+    }
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
     try {
-      await onSubmit({
-        clientId: form.clientId,
-        type: form.type,
-        title: form.title.trim(),
-        scheduledDate: form.scheduledDate,
-        status: form.status,
-        note: form.note,
-        platforms: form.platforms,
-        caption: form.caption.trim() ? form.caption.trim() : null,
-      });
+      await onSubmit(payload());
     } catch (err) {
       // Never `err.message` — that is the backend's English, and a validation
       // failure's message is the bare literal "Validation failed".
@@ -504,6 +538,7 @@ export function PostDrawer({
               postId={post?.id ?? null}
               initialMedia={post?.media ?? NO_MEDIA}
               onChanged={onMediaChanged}
+              ensurePostId={onCreateDraft ? ensurePostId : undefined}
             />
 
             {/* The note is last and largest: it is the one field somebody

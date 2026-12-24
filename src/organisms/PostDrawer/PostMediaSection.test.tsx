@@ -55,6 +55,30 @@ describe("PostMediaSection", () => {
     expect(screen.queryByRole("button", { name: uk.postDrawer.media.add })).not.toBeInTheDocument();
   });
 
+  it("on a new post, saves the post with the first file and puts the file on it", async () => {
+    uploadMock.mockResolvedValue(photo);
+    const ensurePostId = vi.fn().mockResolvedValue("new-post");
+    renderSection({ postId: null, ensurePostId });
+    expect(screen.getByText(uk.postDrawer.media.newPostHint)).toBeInTheDocument();
+
+    pick([new File(["data"], "menu.jpg", { type: "image/jpeg" })]);
+
+    expect(await screen.findByRole("img", { name: "menu.jpg" })).toBeInTheDocument();
+    expect(ensurePostId).toHaveBeenCalledTimes(1);
+    expect(uploadMock).toHaveBeenCalledWith("new-post", expect.any(File));
+    expect(contentMock).toHaveBeenCalledWith("new-post", "m1");
+  });
+
+  it("uploads nothing when the new post could not be saved", async () => {
+    const ensurePostId = vi.fn().mockResolvedValue(null);
+    renderSection({ postId: null, ensurePostId });
+
+    pick([new File(["data"], "menu.jpg", { type: "image/jpeg" })]);
+
+    await waitFor(() => expect(ensurePostId).toHaveBeenCalled());
+    expect(uploadMock).not.toHaveBeenCalled();
+  });
+
   it("shows images at once and loads a video only on play", async () => {
     renderSection({ initialMedia: [photo, clip] });
     expect(await screen.findByRole("img", { name: "menu.jpg" })).toHaveAttribute("src", "blob:preview");

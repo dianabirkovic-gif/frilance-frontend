@@ -135,6 +135,13 @@ export function ContentPlanPage() {
   const ratePost = useRatePost();
   const deletePost = useDeletePost();
 
+  /** A new post saved as it stands to take its first photo or video; the drawer then edits it. */
+  async function handleCreateDraft(payload: UpdatePostPayload) {
+    const created = await createPost.mutateAsync(payload);
+    setEditingPost(created);
+    return created;
+  }
+
   async function handleSubmitPost(payload: UpdatePostPayload) {
     if (editingPost) {
       await updatePost.mutateAsync({ id: editingPost.id, payload });
@@ -331,6 +338,7 @@ export function ContentPlanPage() {
           defaultDate={drawerDate}
           isSubmitting={createPost.isPending || updatePost.isPending}
           onSubmit={handleSubmitPost}
+          onCreateDraft={handleCreateDraft}
           onClose={() => setIsDrawerOpen(false)}
           onMediaChanged={() => {
             void queryClient.invalidateQueries({ queryKey: ["contentPlan"] });

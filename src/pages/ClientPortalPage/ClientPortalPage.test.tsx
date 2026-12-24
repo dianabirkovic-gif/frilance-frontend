@@ -116,7 +116,22 @@ describe("ClientPortalPage", () => {
     expect(image.getAttribute("src")).toMatch(/\/portal\/secret-token-123456789\/media\/m1$/);
     const video = screen.getByLabelText("reel.mp4");
     expect(video.tagName).toBe("VIDEO");
-    expect(video.getAttribute("src")).toMatch(/\/portal\/secret-token-123456789\/media\/m2$/);
+    // The first frame as the tile's picture; the original file plays in the viewer.
+    expect(video.getAttribute("src")).toMatch(/\/portal\/secret-token-123456789\/media\/m2#t=0\.1$/);
+  });
+
+  it("opens a photo on the page itself, not in a new tab", async () => {
+    const base = portal();
+    getMock.mockResolvedValue({
+      ...base,
+      posts: [{ ...base.posts[0], media: [{ id: "m1", kind: "IMAGE", name: "menu.jpg" }] }, base.posts[1]],
+    });
+    renderPage();
+
+    const image = await screen.findByRole("img", { name: "menu.jpg" });
+    expect(image.closest("a")).toBeNull();
+    fireEvent.click(image);
+    expect(screen.getByRole("dialog", { name: "menu.jpg" })).toBeInTheDocument();
   });
 
   it("approves a post", async () => {

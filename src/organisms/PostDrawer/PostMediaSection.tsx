@@ -11,6 +11,7 @@ import { CloseIcon } from "../../atoms/icons/icons";
 import { apiErrorMessage } from "../../i18n/apiErrorMessage";
 import { interpolate } from "../../i18n/interpolate";
 import { useLocale } from "../../i18n/useLocale";
+import { MediaLightbox } from "../../molecules/MediaLightbox/MediaLightbox";
 import styles from "./PostMediaSection.module.css";
 
 type Loaded = { status: "loading" } | { status: "error" } | { status: "ready"; url: string };
@@ -59,6 +60,7 @@ function MediaThumb({
 }) {
   const { t } = useLocale();
   const [requested, setRequested] = useState(false);
+  const [viewing, setViewing] = useState(false);
   const enabled = media.kind === "IMAGE" || requested;
   const loaded = useMediaObjectUrl(postId, media.id, enabled);
 
@@ -75,11 +77,21 @@ function MediaThumb({
         {enabled &&
           loaded.status === "ready" &&
           (media.kind === "IMAGE" ? (
-            <img src={loaded.url} alt={media.name} />
+            <button type="button" className={styles.zoom} onClick={() => setViewing(true)}>
+              <img src={loaded.url} alt={media.name} />
+            </button>
           ) : (
             <video src={loaded.url} controls autoPlay aria-label={media.name} />
           ))}
       </div>
+      {loaded.status === "ready" && (
+        <MediaLightbox
+          items={[{ url: loaded.url, kind: media.kind, name: media.name }]}
+          index={viewing ? 0 : null}
+          onIndex={() => {}}
+          onClose={() => setViewing(false)}
+        />
+      )}
       <div className={styles.meta}>
         <span className={styles.name} title={media.name}>
           {media.name}
@@ -104,6 +116,8 @@ interface PostMediaSectionProps {
   initialMedia: PostMedia[];
   /** Called after every upload or removal, so the plan behind the drawer refreshes. */
   onChanged?: () => void;
+  /** On a new post: saves it and gives its id, so the first file can go on straight away. */
+  ensurePostId?: () => Promise<string | null>;
 }
 
 /**
@@ -111,20 +125,24 @@ interface PostMediaSectionProps {
  * with the form's «Зберегти» — an upload can take a while, and losing it to a
  * closed drawer would be worse than having it saved early.
  */
-export function PostMediaSection({ postId, initialMedia, onChanged }: PostMediaSectionProps) {
+export function PostMediaSection({ postId, initialMedia, onChanged, ensurePostId }: PostMediaSectionProps) {
   const { t } = useLocale();
   const [media, setMedia] = useState<PostMedia[]>(initialMedia);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // The post saved a moment ago to take the first file: its files are the ones uploaded here.
+  const adopted = useRef<string | null>(null);
   // A drawer reopened for another post starts from that post's files.
   useEffect(() => {
+    if (postId && postId === adopted.current) return;
+    adopted.current = null;
     setMedia(initialMedia);
     setError(null);
   }, [postId, initialMedia]);
 
-  if (!postId) {
+  if (!postId && !ensurePostId) {
     return (
       <div className={styles.section}>
         <span className={styles.label}>{t.postDrawer.media.label}</span>
@@ -134,13 +152,34 @@ export function PostMediaSection({ postId, initialMedia, onChanged }: PostMediaS
   }
 
   const full = media.length >= MAX_POST_MEDIA;
+  // Until the drawer hands back the post saved for the first file, that post is the one in use.
+  const currentId = postId ?? adopted.current;
 
   async function handleFiles(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? []);
     event.target.value = "";
-    if (!postId || files.length === 0) return;
+    if (files.length === 0) return;
     setError(null);
     setBusy(true);
+    let id = postId;
+    // A new post is saved only for a file that can actually go on it.
+    const usable = files.some((file) => {
+      const kind = creativeKindOf(file.name);
+      return kind !== null && file.size <= (kind === "IMAGE" ? MAX_IMAGE_BYTES : MAX_VIDEO_BYTES);
+    });
+    if (!id && !usable) {
+      setError(t.postDrawer.media.unsupported);
+      setBusy(false);
+      return;
+    }
+    if (!id && ensurePostId) {
+      id = await ensurePostId();
+      adopted.current = id;
+    }
+    if (!id) {
+      setBusy(false);
+      return;
+    }
     let count = media.length;
     let changed = false;
     try {
@@ -159,7 +198,7 @@ export function PostMediaSection({ postId, initialMedia, onChanged }: PostMediaS
           continue;
         }
         try {
-          const saved = await uploadPostMedia(postId, file);
+          const saved = await uploadPostMedia(id, file);
           setMedia((current) => [...current, saved]);
           count += 1;
           changed = true;
@@ -174,11 +213,11 @@ export function PostMediaSection({ postId, initialMedia, onChanged }: PostMediaS
   }
 
   async function handleRemove(item: PostMedia) {
-    if (!postId) return;
+    if (!currentId) return;
     setError(null);
     setBusy(true);
     try {
-      await deletePostMedia(postId, item.id);
+      await deletePostMedia(currentId, item.id);
       setMedia((current) => current.filter((existing) => existing.id !== item.id));
       onChanged?.();
     } catch (removeError) {
@@ -196,7 +235,7 @@ export function PostMediaSection({ postId, initialMedia, onChanged }: PostMediaS
           {media.map((item) => (
             <MediaThumb
               key={item.id}
-              postId={postId}
+              postId={currentId ?? ""}
               media={item}
               disabled={busy}
               onRemove={() => void handleRemove(item)}
@@ -226,7 +265,9 @@ export function PostMediaSection({ postId, initialMedia, onChanged }: PostMediaS
           {error}
         </span>
       )}
-      <span className={styles.hint}>{full ? t.postDrawer.media.limitReached : t.postDrawer.media.hint}</span>
+      <span className={styles.hint}>
+        {full ? t.postDrawer.media.limitReached : currentId ? t.postDrawer.media.hint : t.postDrawer.media.newPostHint}
+      </span>
     </div>
   );
 }

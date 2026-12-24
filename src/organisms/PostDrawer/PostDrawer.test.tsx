@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "../../api/client";
 import type { Post } from "../../api/contentPlan";
@@ -72,6 +72,22 @@ describe("PostDrawer", () => {
       platforms: ["INSTAGRAM"],
       caption: null,
     });
+  });
+
+  it("saves a new post on the first photo, and asks for a topic first when there is none", async () => {
+    const onCreateDraft = vi.fn().mockResolvedValue({ id: "new-post" });
+    renderDrawer({ onCreateDraft });
+    const input = screen.getByTestId("post-media-input");
+
+    fireEvent.change(input, { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } });
+    expect(await screen.findByText(uk.postDrawer.media.needTitle)).toBeInTheDocument();
+    expect(onCreateDraft).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText(uk.postDrawer.fields.title), { target: { value: "Reels з кавою" } });
+    fireEvent.change(input, { target: { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] } });
+    await waitFor(() =>
+      expect(onCreateDraft).toHaveBeenCalledWith(expect.objectContaining({ title: "Reels з кавою", clientId: "client-1" })),
+    );
   });
 
   it("cross-posts to the networks picked, keeping at least one", () => {

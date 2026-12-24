@@ -113,3 +113,17 @@
   line-height: 1.4;
   color: var(--text-3);
 }
+
+.zoom {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  cursor: zoom-in;
+}
+
+.zoom img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

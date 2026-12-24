@@ -260,6 +260,8 @@ export const en: Dictionary = {
       onlyChecker: "Whoever checks this format sends it to the client. Pick «Check».",
     },
     media: {
+      needTitle: "Add a topic and pick a client, and the files will go on together with the post.",
+      newPostHint: "The post saves itself as soon as you add the first file.",
       label: "Photos and videos",
       hint: "Images up to 10 MB, videos up to 100 MB, 20 files at most. The client sees them in their cabinet once the post goes to review.",
       saveFirst: "Save the post first, then you can add photos and videos.",
@@ -469,6 +471,12 @@ export const en: Dictionary = {
     title: "Client's answers",
     decision: { APPROVED: "Approved", CHANGES_REQUESTED: "Changes" },
     unnamed: "Client",
+  },
+  mediaLightbox: {
+    close: "Close",
+    prev: "Previous",
+    next: "Next",
+    counterTemplate: "{current} of {total}",
   },
   updateBanner: {
     text: "The site has been updated",

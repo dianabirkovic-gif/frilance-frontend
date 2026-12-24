@@ -307,6 +307,8 @@ export interface Dictionary {
       onlyChecker: string;
     };
     media: {
+      needTitle: string;
+      newPostHint: string;
       label: string;
       hint: string;
       saveFirst: string;
@@ -440,6 +442,12 @@ export interface Dictionary {
     title: string;
     decision: { APPROVED: string; CHANGES_REQUESTED: string };
     unnamed: string;
+  };
+  mediaLightbox: {
+    close: string;
+    prev: string;
+    next: string;
+    counterTemplate: string;
   };
   updateBanner: {
     text: string;

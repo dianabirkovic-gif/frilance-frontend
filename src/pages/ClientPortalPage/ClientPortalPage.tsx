@@ -1,5 +1,6 @@
 import { ClientAnswerList } from "../../molecules/ClientAnswerList/ClientAnswerList";
 import { PostSaveActions } from "./PostSaveActions";
+import { MediaLightbox } from "../../molecules/MediaLightbox/MediaLightbox";
 import { useState, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -224,6 +225,8 @@ function PostCard({
   const queryClient = useQueryClient();
   const [writing, setWriting] = useState(false);
   const [comment, setComment] = useState("");
+  const [viewing, setViewing] = useState<number | null>(null);
+  const lightboxItems = post.media.map((item) => ({ url: portalMediaUrl(token, item.id), kind: item.kind, name: item.name }));
 
   const decide = useMutation({
     mutationFn: ({ decision, text }: { decision: PortalDecision; text: string | null }) =>
@@ -259,22 +262,28 @@ function PostCard({
 
       {post.media.length > 0 && (
         <ul className={styles.gallery}>
-          {post.media.map((item) => {
+          {post.media.map((item, index) => {
             const url = portalMediaUrl(token, item.id);
             return (
               <li key={item.id} className={styles.galleryItem}>
-                {item.kind === "IMAGE" ? (
-                  <a href={url} target="_blank" rel="noopener noreferrer" title={copy.openFull}>
+                <button type="button" className={styles.galleryOpen} onClick={() => setViewing(index)} title={copy.openFull}>
+                  {item.kind === "IMAGE" ? (
                     <img src={url} alt={item.name} loading="lazy" />
-                  </a>
-                ) : (
-                  <video src={url} controls preload="metadata" aria-label={item.name} />
-                )}
+                  ) : (
+                    <>
+                      <video src={`${url}#t=0.1`} preload="metadata" muted playsInline aria-label={item.name} />
+                      <span className={styles.playBadge} aria-hidden="true">
+                        ▶
+                      </span>
+                    </>
+                  )}
+                </button>
               </li>
             );
           })}
         </ul>
       )}
+      <MediaLightbox items={lightboxItems} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />
       <PostSaveActions post={post} token={token} />
 
       {post.status !== "REVIEW" && post.clientDecision === "APPROVED" && (
