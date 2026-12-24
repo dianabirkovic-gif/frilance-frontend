@@ -1,13 +1,17 @@
+import type { ReactNode } from "react";
 import { Panel } from "../../molecules/Panel/Panel";
 import type { LedgerEntry } from "../../api/dashboard";
 import { useLocale } from "../../i18n/useLocale";
 import { formatDayMonth } from "../../utils/calendarDays";
 import styles from "./EventLedger.module.css";
 
-const CURRENCY_FORMAT = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 0, signDisplay: "always" });
+const CURRENCY_FORMAT = new Intl.NumberFormat("uk-UA", {
+  maximumFractionDigits: 0,
+  signDisplay: "always",
+});
 
 function AmountCell({ entry }: { entry: LedgerEntry }) {
-  if (entry.amount === null) return <span className={styles.amount}>—</span>;
+  if (entry.amount === null) return null;
   return <span className={styles.amount}>{CURRENCY_FORMAT.format(entry.amount)} ₴</span>;
 }
 
@@ -25,8 +29,14 @@ export function EventLedger({
   entries,
   onAdd,
   onDelete,
+  monthNav,
+  loading,
 }: {
   entries: LedgerEntry[];
+  /** The ‹ month › switch, shown in the panel's head. */
+  monthNav?: ReactNode;
+  /** Another month is still loading. */
+  loading?: boolean;
   /** «+ Подія»; omitted, the button isn't shown. */
   onAdd?: () => void;
   /** Deletes an event someone added by hand. */
@@ -40,7 +50,9 @@ export function EventLedger({
       ? `${formatDayMonth(entry.date, t.calendar.monthsShort)}, ${entry.time}`
       : entry.time;
   const tagLabel = (entry: LedgerEntry) =>
-    entry.tag === "EVENT" && entry.kind ? t.eventLedger.kind[entry.kind] : t.eventLedger.tag[entry.tag];
+    entry.tag === "EVENT" && entry.kind
+      ? t.eventLedger.kind[entry.kind]
+      : t.eventLedger.tag[entry.tag];
   const deleteButton = (entry: LedgerEntry) =>
     entry.canDelete && entry.id && onDelete ? (
       <button
@@ -59,6 +71,7 @@ export function EventLedger({
     <Panel flush className={styles.panel}>
       <div className={styles.head}>
         <div className={styles.title}>{t.eventLedger.title}</div>
+        {monthNav}
         {onAdd && (
           <button type="button" className={styles.addBtn} onClick={onAdd}>
             {t.eventLedger.add}
@@ -66,8 +79,10 @@ export function EventLedger({
         )}
       </div>
 
-      {entries.length === 0 ? (
-        <div className={styles.empty}>{t.eventLedger.empty}</div>
+      {loading ? (
+        <div className={styles.empty}>…</div>
+      ) : entries.length === 0 ? (
+        <div className={styles.empty}>{t.eventLedger.emptyMonth}</div>
       ) : (
         <>
           <table className={styles.table}>
@@ -77,7 +92,7 @@ export function EventLedger({
                 <th>{t.eventLedger.headers.who}</th>
                 <th>{t.eventLedger.headers.action}</th>
                 <th>{t.eventLedger.headers.type}</th>
-                <th className={styles.amountHeader}>{t.eventLedger.headers.amount}</th>
+                <th aria-hidden="true" />
               </tr>
             </thead>
             <tbody>
@@ -88,13 +103,21 @@ export function EventLedger({
                     <span className={styles.actorAvatar}>{entry.actorInitials}</span>
                     {entry.actorName}
                   </td>
-                  <td>{entry.description}</td>
                   <td>
-                    <span className={`${styles.tag} ${styles[entry.tag.toLowerCase()]}`}>{tagLabel(entry)}</span>
+                    {entry.description}
+                    {entry.amount !== null && (
+                      <>
+                        {" "}
+                        <AmountCell entry={entry} />
+                      </>
+                    )}
                   </td>
-                  <td className={styles.amountCell}>
-                    {entry.tag === "EVENT" ? deleteButton(entry) : <AmountCell entry={entry} />}
+                  <td>
+                    <span className={`${styles.tag} ${styles[entry.tag.toLowerCase()]}`}>
+                      {tagLabel(entry)}
+                    </span>
                   </td>
+                  <td className={styles.amountCell}>{deleteButton(entry)}</td>
                 </tr>
               ))}
             </tbody>
@@ -110,10 +133,12 @@ export function EventLedger({
                   </div>
                   <div className={styles.mobileLine2}>
                     <span className={styles.time}>{when(entry)}</span>
-                    <span className={`${styles.tag} ${styles[entry.tag.toLowerCase()]}`}>{tagLabel(entry)}</span>
+                    <span className={`${styles.tag} ${styles[entry.tag.toLowerCase()]}`}>
+                      {tagLabel(entry)}
+                    </span>
                   </div>
                 </div>
-                {entry.tag === "EVENT" ? deleteButton(entry) : <AmountCell entry={entry} />}
+                {entry.amount !== null ? <AmountCell entry={entry} /> : deleteButton(entry)}
               </li>
             ))}
           </ul>

@@ -154,3 +154,32 @@
   font-size: 13px;
   color: var(--danger);
 }
+
+.ledgerNav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  margin-right: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.ledgerNav button {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-md);
+  font-size: 18px;
+  color: var(--text-2);
+}
+
+.ledgerNav button:hover {
+  background: var(--ink-700);
+  color: var(--text-1);
+}
+
+.ledgerNav span {
+  min-width: 96px;
+  text-align: center;
+}

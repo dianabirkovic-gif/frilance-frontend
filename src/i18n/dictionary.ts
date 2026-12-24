@@ -1269,6 +1269,9 @@ export interface Dictionary {
   };
   eventLedger: {
     title: string;
+    emptyMonth: string;
+    prevMonth: string;
+    nextMonth: string;
     empty: string;
     headers: {
       time: string;

@@ -1397,6 +1397,9 @@ export const uk: Dictionary = {
   },
   eventLedger: {
     title: "Реєстр подій",
+    emptyMonth: "У цьому місяці подій немає.",
+    prevMonth: "Попередній місяць",
+    nextMonth: "Наступний місяць",
     empty: "Ще немає подій.",
     headers: {
       time: "Час",

@@ -13,6 +13,24 @@ import { PageHeaderProvider } from "../../templates/AppShell/PageHeaderContext";
 import { DashboardPage } from "./DashboardPage";
 
 vi.mock("../../api/events", () => ({ createEvent: vi.fn(), deleteEvent: vi.fn() }));
+vi.mock("../../api/dashboard", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../api/dashboard")>()),
+  getEventLedger: vi.fn().mockResolvedValue([
+    {
+      time: "12:00",
+      actorInitials: "Д",
+      actorName: "Діана",
+      description: "Зйомка влітку",
+      tag: "EVENT",
+      amount: null,
+      direction: "NONE",
+      date: "2027-05-10",
+      kind: "SHOOT",
+      id: "e9",
+      canDelete: true,
+    },
+  ]),
+}));
 vi.mock("../../api/dashboardOrder", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../api/dashboardOrder")>()),
   getDashboardOrder: vi.fn().mockResolvedValue({ order: [] }),
@@ -182,5 +200,33 @@ describe("DashboardPage panels by role", () => {
     );
     await waitFor(() => expect(screen.queryByRole("region", { name: copy.title })).toBeNull());
     expect(getDashboardOrder).toHaveBeenCalled();
+  });
+
+  it("shows the event register a month at a time, with no amount column", async () => {
+    overview = {
+      ...ownerOverview(),
+      eventLedger: [
+        {
+          time: "10:00",
+          actorInitials: "Д",
+          actorName: "Діана",
+          description: "Оплатила рахунок",
+          tag: "MONEY",
+          amount: 5000,
+          direction: "IN",
+          date: "2026-12-24",
+          kind: null,
+          id: null,
+          canDelete: false,
+        },
+      ],
+    } as DashboardOverview;
+    renderPage();
+
+    expect(screen.queryByRole("columnheader", { name: uk.eventLedger.headers.amount })).toBeNull();
+    expect(screen.getAllByText(/Оплатила рахунок/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: uk.eventLedger.nextMonth }));
+    expect((await screen.findAllByText("Зйомка влітку")).length).toBeGreaterThan(0);
+    expect(screen.queryAllByText(/Оплатила рахунок/)).toHaveLength(0);
   });
 });

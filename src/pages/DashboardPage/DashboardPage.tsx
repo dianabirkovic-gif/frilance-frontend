@@ -15,7 +15,6 @@ import { useLocale } from "../../i18n/useLocale";
 import { AddEventDialog } from "../../organisms/AddEventDialog/AddEventDialog";
 import { AttentionList } from "../../organisms/AttentionList/AttentionList";
 import { ContentPlanStrip } from "../../organisms/ContentPlanStrip/ContentPlanStrip";
-import { EventLedger } from "../../organisms/EventLedger/EventLedger";
 import { FirstStepsPanel } from "../../organisms/FirstStepsPanel/FirstStepsPanel";
 import { FinanceStrip } from "../../organisms/FinanceStrip/FinanceStrip";
 import { RevenueHero } from "../../organisms/RevenueHero/RevenueHero";
@@ -24,6 +23,7 @@ import { TodayPanel } from "../../organisms/TodayPanel/TodayPanel";
 import { usePageFab } from "../../templates/AppShell/PageFabContext";
 import { usePageHeader } from "../../templates/AppShell/PageHeaderContext";
 import { DashboardOrderEditor } from "./DashboardOrderEditor";
+import { EventLedgerBlock } from "./EventLedgerBlock";
 import styles from "./DashboardPage.module.css";
 import { useDashboardOverview } from "./useDashboardOverview";
 
@@ -95,8 +95,8 @@ export function DashboardPage() {
     finance: showFinance ? <FinanceStrip summary={data.financeSummary} /> : undefined,
     team: showTeamWorkload ? <TeamWorkload members={data.teamWorkload} /> : undefined,
     events: (
-      <EventLedger
-        entries={data.eventLedger}
+      <EventLedgerBlock
+        current={data.eventLedger}
         onAdd={openAddEvent}
         onDelete={(id) => removeEvent.mutate(id)}
       />

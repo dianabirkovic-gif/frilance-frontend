@@ -1395,6 +1395,9 @@ export const en: Dictionary = {
     empty: "Nothing planned for this week yet.",
   },
   eventLedger: {
+    emptyMonth: "No events this month.",
+    prevMonth: "Previous month",
+    nextMonth: "Next month",
     title: "Event ledger",
     empty: "No events yet.",
     headers: {

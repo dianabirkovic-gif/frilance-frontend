@@ -134,3 +134,8 @@ export interface LedgerEntry {
 export function getDashboardOverview(): Promise<DashboardOverview> {
   return apiRequest<DashboardOverview>("/dashboard/overview");
 }
+
+/** «Реєстр подій» for one month, as 2026-12. */
+export function getEventLedger(month: string): Promise<LedgerEntry[]> {
+  return apiRequest<LedgerEntry[]>(`/dashboard/events?month=${encodeURIComponent(month)}`);
+}
