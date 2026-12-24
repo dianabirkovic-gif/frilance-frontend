@@ -123,6 +123,18 @@ export interface Dictionary {
     genericError: string;
   };
   dashboardPage: {
+    order: {
+      open: string;
+      title: string;
+      hint: string;
+      up: string;
+      down: string;
+      reset: string;
+      cancel: string;
+      save: string;
+      error: string;
+      blocks: Record<"today" | "revenue" | "attention" | "content" | "finance" | "team" | "events", string>;
+    };
     title: string;
     loading: string;
     loadErrorPrefix: string;
