@@ -967,6 +967,8 @@ export interface Dictionary {
     reactivateError: string;
   };
   teamTable: {
+    normLabel: string;
+    normHint: string;
     empty: string;
     headers: {
       member: string;
@@ -1558,6 +1560,16 @@ export interface Dictionary {
   paymentStatus: Record<PaymentStatus, string>;
   paymentMethod: Record<PaymentMethod, string>;
   financeStrip: {
+    goal: {
+      open: string;
+      hint: string;
+      revenue: string;
+      tax: string;
+      note: string;
+      save: string;
+      cancel: string;
+      error: string;
+    };
     title: string;
     /** A team member's version of the panel: their own pay, not the agency's. */
     personalTitle: string;
@@ -1581,6 +1593,12 @@ export interface Dictionary {
     /** The footer pill linking to «Тариф» during a trial, e.g. "Пробний період · 12 дн.". */
     trialPillTemplate: string;
     trialExpiredPill: string;
+  };
+  loadBar: {
+    countTemplate: string;
+    ofNormTemplate: string;
+    noNormHint: string;
+    state: { under: string; even: string; over: string };
   };
   teamWorkload: {
     title: string;

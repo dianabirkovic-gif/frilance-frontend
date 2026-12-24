@@ -14,6 +14,7 @@ const sample: TeamMember = {
   status: "ACTIVE",
   loadPercent: 85,
   clientCount: 6,
+  clientNorm: 5,
   access: { CLIENTS: "FULL", CONTENT: "READ", TARGET: "NONE", FINANCE: "NONE", ANALYTICS: "NONE" },
 };
 
@@ -39,7 +40,9 @@ describe("TeamTable", () => {
     expect(screen.getAllByText(sample.fullName).length).toBeGreaterThan(0);
     expect(screen.getAllByText(sample.email).length).toBeGreaterThan(0);
     expect(screen.getAllByText(uk.role.SMM).length).toBeGreaterThan(0);
-    expect(screen.getAllByText("85%").length).toBeGreaterThan(0);
+    // 6 clients against a norm of 5: past the norm.
+    expect(screen.getAllByText("6 з 5").length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("img", { name: /6 з 5\. Понад норму/ }).length).toBeGreaterThan(0);
   });
 
   it("shows an invited member's status distinctly from an active one", () => {

@@ -13,6 +13,8 @@ export interface TeamMember {
   loadPercent: number;
   clientCount: number;
   access: AccessMatrix;
+  /** «Скільки клієнтів може вести»; null until the owner sets it. */
+  clientNorm?: number | null;
 }
 
 /**
@@ -86,4 +88,9 @@ export function deactivateTeamMember(id: string, replacementUserId: string | nul
 /** Gives a removed member their access back, with the password and section access they had. */
 export function reactivateTeamMember(id: string): Promise<TeamMember> {
   return apiRequest<TeamMember>(`/team/${id}/reactivate`, { method: "POST" });
+}
+
+/** «Скільки клієнтів може вести», 1 to 100, or null to clear it. Owner only. */
+export function updateTeamMemberNorm(id: string, norm: number | null): Promise<TeamMember> {
+  return apiRequest<TeamMember>(`/team/${id}/norm`, { method: "PATCH", body: { norm } });
 }

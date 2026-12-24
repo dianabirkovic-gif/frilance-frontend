@@ -4,6 +4,7 @@ import { ApiError } from "../../api/client";
 import type { TeamMember } from "../../api/team";
 import { interpolate } from "../../i18n/interpolate";
 import { useLocale } from "../../i18n/useLocale";
+import { LoadBar } from "../../molecules/LoadBar/LoadBar";
 import { Panel } from "../../molecules/Panel/Panel";
 import { ConfirmationDialog } from "../ConfirmationDialog/ConfirmationDialog";
 import { initials } from "../../utils/initials";
@@ -75,7 +76,9 @@ function MemberActions({
         onClick={() => onReactivate(member)}
         disabled={reactivatingId === member.id}
       >
-        {reactivatingId === member.id ? t.teamTable.reactivatingAction : t.teamTable.reactivateAction}
+        {reactivatingId === member.id
+          ? t.teamTable.reactivatingAction
+          : t.teamTable.reactivateAction}
       </button>
     ) : null;
   }
@@ -121,6 +124,55 @@ function AccessSummary({ member }: { member: TeamMember }) {
   );
 }
 
+/**
+ * «Скільки клієнтів може вести»: a number the owner types in; saved when the field loses focus or on
+ * Enter. Empty clears it.
+ */
+function NormField({
+  member,
+  onChange,
+}: {
+  member: TeamMember;
+  onChange: (norm: number | null) => Promise<unknown>;
+}) {
+  const { t } = useLocale();
+  const [value, setValue] = useState(member.clientNorm ? String(member.clientNorm) : "");
+  const [failed, setFailed] = useState(false);
+  async function commit() {
+    const trimmed = value.trim();
+    const next = trimmed === "" ? null : Number(trimmed);
+    if (next !== null && (!Number.isInteger(next) || next < 1 || next > 100)) {
+      setFailed(true);
+      return;
+    }
+    if (next === (member.clientNorm ?? null)) return;
+    try {
+      setFailed(false);
+      await onChange(next);
+    } catch {
+      setFailed(true);
+    }
+  }
+  return (
+    <input
+      type="number"
+      inputMode="numeric"
+      min={1}
+      max={100}
+      className={failed ? `${styles.normInput} ${styles.normInputError}` : styles.normInput}
+      aria-label={`${t.teamTable.normLabel}: ${member.fullName}`}
+      title={t.teamTable.normHint}
+      placeholder="—"
+      value={value}
+      onChange={(event) => setValue(event.target.value)}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") (event.target as HTMLInputElement).blur();
+      }}
+    />
+  );
+}
+
 interface TeamTableProps {
   members: TeamMember[];
   canManageTeam: boolean;
@@ -132,6 +184,8 @@ interface TeamTableProps {
   /** «Повернути доступ» on a removed member's row. */
   onReactivate?: (member: TeamMember) => void;
   reactivatingId?: string | null;
+  /** Saves «скільки клієнтів може вести»; the owner only. */
+  onNormChange?: (member: TeamMember, norm: number | null) => Promise<unknown>;
 }
 
 /**
@@ -150,6 +204,7 @@ export function TeamTable({
   onRemove,
   onReactivate,
   reactivatingId = null,
+  onNormChange,
 }: TeamTableProps) {
   const { t } = useLocale();
   const [revokeTarget, setRevokeTarget] = useState<TeamMember | null>(null);
@@ -182,7 +237,7 @@ export function TeamTable({
               <th>{t.teamTable.headers.member}</th>
               <th>{t.teamTable.headers.role}</th>
               <th>{t.teamTable.headers.load}</th>
-              <th>{t.teamTable.headers.clients}</th>
+              <th>{t.teamTable.normLabel}</th>
               <th>{t.teamTable.accessColumn}</th>
               <th>{t.teamTable.headers.status}</th>
               {canManageTeam && <th></th>}
@@ -204,12 +259,15 @@ export function TeamTable({
                   <RoleBadge role={member.role} />
                 </td>
                 <td className={styles.loadCell}>
-                  <div className={styles.loadTrack}>
-                    <div className={styles.loadFill} style={{ width: `${member.loadPercent}%` }} />
-                  </div>
-                  <span className={styles.loadText}>{member.loadPercent}%</span>
+                  <LoadBar count={member.clientCount} norm={member.clientNorm} />
                 </td>
-                <td className={styles.mutedCell}>{member.clientCount}</td>
+                <td className={styles.mutedCell}>
+                  {onNormChange && member.status !== "DEACTIVATED" ? (
+                    <NormField member={member} onChange={(norm) => onNormChange(member, norm)} />
+                  ) : (
+                    (member.clientNorm ?? "—")
+                  )}
+                </td>
                 <td className={styles.accessCell}>
                   <AccessSummary member={member} />
                 </td>
@@ -251,7 +309,12 @@ export function TeamTable({
               </div>
             </div>
             <div className={styles.cardRight}>
-              <div className={styles.cardClients}>{member.clientCount}</div>
+              <div className={styles.cardClients}>
+                <LoadBar count={member.clientCount} norm={member.clientNorm} compact />
+                {onNormChange && member.status !== "DEACTIVATED" && (
+                  <NormField member={member} onChange={(norm) => onNormChange(member, norm)} />
+                )}
+              </div>
               {canManageTeam && (
                 <MemberActions
                   member={member}
@@ -270,7 +333,11 @@ export function TeamTable({
       <ConfirmationDialog
         open={revokeTarget !== null}
         title={t.teamTable.revokeConfirmTitle}
-        message={revokeTarget ? interpolate(t.teamTable.revokeConfirmMessageTemplate, { name: revokeTarget.fullName }) : ""}
+        message={
+          revokeTarget
+            ? interpolate(t.teamTable.revokeConfirmMessageTemplate, { name: revokeTarget.fullName })
+            : ""
+        }
         confirmLabel={t.teamTable.revokeAction}
         isConfirming={revokeTarget !== null && revokingId === revokeTarget.id}
         onConfirm={handleConfirmRevoke}

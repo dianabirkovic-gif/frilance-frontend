@@ -1,8 +1,8 @@
 import { Panel } from "../../molecules/Panel/Panel";
 import type { TeamMember } from "../../api/dashboard";
-import { interpolate } from "../../i18n/interpolate";
 import { useLocale } from "../../i18n/useLocale";
 import { initials } from "../../utils/initials";
+import { LoadBar } from "../../molecules/LoadBar/LoadBar";
 import styles from "./TeamWorkload.module.css";
 
 export function TeamWorkload({ members }: { members: TeamMember[] }) {
@@ -19,10 +19,7 @@ export function TeamWorkload({ members }: { members: TeamMember[] }) {
           <div className={styles.row} key={member.name}>
             <div className={styles.avatar}>{initials(member.name)}</div>
             <div className={styles.name}>{member.name}</div>
-            <div className={styles.track}>
-              <div className={styles.fill} style={{ width: `${member.loadPercent}%` }} />
-            </div>
-            <div className={styles.count}>{interpolate(t.teamWorkload.clientCountTemplate, { count: member.clientCount })}</div>
+            <LoadBar count={member.clientCount} norm={member.clientNorm} compact />
           </div>
         ))
       )}

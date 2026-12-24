@@ -1032,6 +1032,8 @@ export const en: Dictionary = {
     reactivateError: "Couldn’t give access back. Please try again.",
   },
   teamTable: {
+    normLabel: "Client norm",
+    normHint: "How many clients this person can handle at once, 1 to 100. Leave it empty to clear it.",
     empty: "No team members yet.",
     headers: {
       member: "Member",
@@ -1679,6 +1681,16 @@ export const en: Dictionary = {
     CASH: "Cash",
   },
   financeStrip: {
+    goal: {
+      open: "Monthly goal",
+      hint: "Set a monthly goal and the bars will show how far along you are.",
+      revenue: "How much I want to earn this month, ₴",
+      tax: "Tax, % of income",
+      note: "The goal holds from this month on, until you change it.",
+      save: "Save",
+      cancel: "Cancel",
+      error: "Couldn't save. Please try again.",
+    },
     title: "Financial standing",
     personalTitle: "My pay this month",
     personalEmpty: "No payouts yet this month.",
@@ -1702,6 +1714,16 @@ export const en: Dictionary = {
     comingSoonBadge: "from January",
     trialPillTemplate: "Trial · {count}d left",
     trialExpiredPill: "Free trial ended",
+  },
+  loadBar: {
+    countTemplate: "{count} cl.",
+    ofNormTemplate: "{count} of {norm}",
+    noNormHint: "Set a norm in «Team»: how many clients this person can handle.",
+    state: {
+      under: "Below the norm: room for more clients",
+      even: "Right at the norm",
+      over: "Over the norm: overloaded",
+    },
   },
   teamWorkload: {
     title: "Team workload",

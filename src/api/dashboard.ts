@@ -96,6 +96,8 @@ export interface FinanceSummary {
    */
   scope: "AGENCY" | "PERSONAL";
   rows: FinanceRow[];
+  /** AGENCY only: «Ціль на місяць» is set. */
+  goalSet?: boolean;
 }
 
 export interface FinanceRow {
@@ -103,6 +105,8 @@ export interface FinanceRow {
   amount: number;
   percentOfGoal: number;
   colorRole: "brand" | "info" | "gold";
+  /** What the bar measures against: the goal, the income for a share, the tax to set aside. */
+  target?: number | null;
 }
 
 export interface TeamMember {
@@ -110,6 +114,8 @@ export interface TeamMember {
   role: string;
   loadPercent: number;
   clientCount: number;
+  /** How many clients they can handle; null until the owner sets it in «Команда». */
+  clientNorm?: number | null;
 }
 
 export type EventTag = "MONEY" | "CONTENT" | "CLIENT" | "EVENT";

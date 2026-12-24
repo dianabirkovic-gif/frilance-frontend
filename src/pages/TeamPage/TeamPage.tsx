@@ -1,7 +1,12 @@
 import { useCallback, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { loadErrorReason } from "../../i18n/apiErrorMessage";
 import type { AccessMatrix } from "../../api/auth";
-import type { InviteTeamMemberPayload, TeamMember } from "../../api/team";
+import {
+  updateTeamMemberNorm,
+  type InviteTeamMemberPayload,
+  type TeamMember,
+} from "../../api/team";
 import { PlusIcon } from "../../atoms/icons/icons";
 import { useAuth } from "../../hooks/useAuth";
 import { interpolate } from "../../i18n/interpolate";
@@ -38,11 +43,15 @@ export function TeamPage() {
   // Removed people stay on the roster (so access can be given back) but after everyone else,
   // and they don't count as the team.
   const members = data
-    ? [...data.filter((member) => member.status !== "DEACTIVATED"), ...data.filter((member) => member.status === "DEACTIVATED")]
+    ? [
+        ...data.filter((member) => member.status !== "DEACTIVATED"),
+        ...data.filter((member) => member.status === "DEACTIVATED"),
+      ]
     : [];
   const teamSize = members.filter((member) => member.status !== "DEACTIVATED").length;
   const replacements = members.filter(
-    (member) => member.status === "ACTIVE" && member.role !== "OWNER" && member.id !== removeTarget?.id,
+    (member) =>
+      member.status === "ACTIVE" && member.role !== "OWNER" && member.id !== removeTarget?.id,
   );
 
   usePageHeader({
@@ -60,12 +69,18 @@ export function TeamPage() {
     if (!removeTarget) return;
     const name = removeTarget.fullName;
     try {
-      const result = await deactivateMember.mutateAsync({ id: removeTarget.id, replacementUserId: replacementId || null });
+      const result = await deactivateMember.mutateAsync({
+        id: removeTarget.id,
+        replacementUserId: replacementId || null,
+      });
       const parts = [interpolate(t.teamPage.removedTemplate, { name })];
       if (result.clientCount > 0) {
         parts.push(
           result.replacementName
-            ? interpolate(t.teamPage.handedOverTemplate, { count: result.clientCount, replacement: result.replacementName })
+            ? interpolate(t.teamPage.handedOverTemplate, {
+                count: result.clientCount,
+                replacement: result.replacementName,
+              })
             : interpolate(t.teamPage.unassignedTemplate, { count: result.clientCount }),
         );
       }
@@ -81,7 +96,10 @@ export function TeamPage() {
     setNotice(null);
     try {
       await reactivateMember.mutateAsync(member.id);
-      setNotice({ text: interpolate(t.teamPage.reactivatedTemplate, { name: member.fullName }), error: false });
+      setNotice({
+        text: interpolate(t.teamPage.reactivatedTemplate, { name: member.fullName }),
+        error: false,
+      });
     } catch {
       setNotice({ text: t.teamPage.reactivateError, error: true });
     }
@@ -92,6 +110,13 @@ export function TeamPage() {
 
   function handleInvite(payload: InviteTeamMemberPayload) {
     return inviteTeamMember.mutateAsync(payload);
+  }
+
+  const queryClient = useQueryClient();
+  async function saveNorm(member: TeamMember, norm: number | null) {
+    await updateTeamMemberNorm(member.id, norm);
+    await queryClient.invalidateQueries({ queryKey: ["team"] });
+    await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
   }
 
   function handleUpdateAccess(id: string, access: AccessMatrix) {
@@ -129,7 +154,10 @@ export function TeamPage() {
       )}
 
       {notice && (
-        <p className={notice.error ? `${styles.notice} ${styles.noticeError}` : styles.notice} role="status">
+        <p
+          className={notice.error ? `${styles.notice} ${styles.noticeError}` : styles.notice}
+          role="status"
+        >
           {notice.text}
         </p>
       )}
@@ -143,6 +171,7 @@ export function TeamPage() {
         onRemove={canManageTeam ? askRemove : undefined}
         onReactivate={canManageTeam ? handleReactivate : undefined}
         reactivatingId={reactivateMember.isPending ? reactivateMember.variables : null}
+        onNormChange={canManageTeam ? saveNorm : undefined}
       />
 
       {canManageTeam && (
@@ -165,11 +194,16 @@ export function TeamPage() {
             message={
               removeTarget ? (
                 <div className={styles.removeBody}>
-                  <p>{interpolate(t.teamPage.removeMessageTemplate, { name: removeTarget.fullName })}</p>
+                  <p>
+                    {interpolate(t.teamPage.removeMessageTemplate, { name: removeTarget.fullName })}
+                  </p>
                   {removeTarget.clientCount > 0 || replacements.length > 0 ? (
                     <label className={styles.removeField}>
                       <span>{t.teamPage.replacementLabel}</span>
-                      <select value={replacementId} onChange={(event) => setReplacementId(event.target.value)}>
+                      <select
+                        value={replacementId}
+                        onChange={(event) => setReplacementId(event.target.value)}
+                      >
                         <option value="">{t.teamPage.replacementNone}</option>
                         {replacements.map((member) => (
                           <option key={member.id} value={member.id}>
