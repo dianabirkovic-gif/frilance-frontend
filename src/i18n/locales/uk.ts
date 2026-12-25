@@ -1685,6 +1685,8 @@ export const uk: Dictionary = {
     title: "Податки",
     statusLabel: "Мій статус",
     notChosen: "Не вибрано",
+    scheduleLabel: "Як я плачу",
+    schedule: { MONTHLY: "Щомісяця", QUARTERLY: "Раз на квартал наперед" },
     status: {
       FOP2: "ФОП 2 група",
       FOP3: "ФОП 3 група, без ПДВ",

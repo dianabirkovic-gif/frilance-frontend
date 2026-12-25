@@ -22,6 +22,7 @@ vi.mock("../../api/tax", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../api/tax")>()),
   getTaxProfile: vi.fn().mockResolvedValue({
     status: null,
+    schedule: "MONTHLY",
     singleTax: null,
     militaryLevy: null,
     esv: null,
@@ -33,6 +34,7 @@ vi.mock("../../api/tax", async (importOriginal) => ({
   }),
   setTaxStatus: vi.fn().mockResolvedValue({
     status: "FOP2",
+    schedule: "MONTHLY",
     singleTax: 1909.2,
     militaryLevy: 954.6,
     esv: 2100.12,
@@ -62,6 +64,11 @@ describe("TaxPanel", () => {
 
     fireEvent.change(screen.getByLabelText(copy.statusLabel), { target: { value: "FOP2" } });
     await waitFor(() => expect(vi.mocked(setTaxStatus).mock.calls[0][0]).toBe("FOP2"));
+    expect(await screen.findByLabelText(copy.scheduleLabel)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(copy.scheduleLabel), { target: { value: "QUARTERLY" } });
+    await waitFor(() =>
+      expect(vi.mocked(setTaxStatus).mock.calls[1]).toEqual(["FOP2", "QUARTERLY"]),
+    );
     expect(await screen.findByText(copy.total)).toBeInTheDocument();
     expect(screen.getByText(/4\s963,92 ₴/)).toBeInTheDocument();
     expect(screen.getByText(copy.limitWarning)).toBeInTheDocument();

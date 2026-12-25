@@ -1,5 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getTaxProfile, setTaxStatus, taxProfileQueryKey, type TaxStatus } from "../../api/tax";
+import {
+  getTaxProfile,
+  setTaxStatus,
+  taxProfileQueryKey,
+  type TaxSchedule,
+  type TaxStatus,
+} from "../../api/tax";
 import { interpolate } from "../../i18n/interpolate";
 import { useLocale } from "../../i18n/useLocale";
 import { Panel } from "../../molecules/Panel/Panel";
@@ -20,7 +26,8 @@ export function TaxPanel() {
   const queryClient = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: taxProfileQueryKey, queryFn: getTaxProfile });
   const save = useMutation({
-    mutationFn: setTaxStatus,
+    mutationFn: ({ status, schedule }: { status: TaxStatus | null; schedule?: TaxSchedule }) =>
+      setTaxStatus(status, schedule),
     onSuccess: async (profile) => {
       queryClient.setQueryData(taxProfileQueryKey, profile);
       await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
@@ -45,7 +52,9 @@ export function TaxPanel() {
           <select
             value={data?.status ?? ""}
             disabled={isLoading || save.isPending}
-            onChange={(event) => save.mutate((event.target.value || null) as TaxStatus | null)}
+            onChange={(event) =>
+              save.mutate({ status: (event.target.value || null) as TaxStatus | null })
+            }
           >
             <option value="">{copy.notChosen}</option>
             {STATUSES.map((status) => (
@@ -56,6 +65,22 @@ export function TaxPanel() {
           </select>
         </label>
       </div>
+
+      {fop && data && (
+        <label className={styles.status}>
+          <span>{copy.scheduleLabel}</span>
+          <select
+            value={data.schedule}
+            disabled={save.isPending}
+            onChange={(event) =>
+              save.mutate({ status: data.status, schedule: event.target.value as TaxSchedule })
+            }
+          >
+            <option value="MONTHLY">{copy.schedule.MONTHLY}</option>
+            <option value="QUARTERLY">{copy.schedule.QUARTERLY}</option>
+          </select>
+        </label>
+      )}
 
       {!data?.status && <p className={styles.note}>{copy.pick}</p>}
       {data?.status === "OTHER" && <p className={styles.note}>{copy.other}</p>}

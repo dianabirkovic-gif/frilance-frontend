@@ -1563,6 +1563,8 @@ export interface Dictionary {
     title: string;
     statusLabel: string;
     notChosen: string;
+    scheduleLabel: string;
+    schedule: Record<"MONTHLY" | "QUARTERLY", string>;
     status: Record<"FOP2" | "FOP3" | "FOP3_VAT" | "OTHER", string>;
     pick: string;
     other: string;

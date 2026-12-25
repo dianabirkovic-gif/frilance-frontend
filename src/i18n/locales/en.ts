@@ -1684,6 +1684,8 @@ export const en: Dictionary = {
     title: "Taxes",
     statusLabel: "My status",
     notChosen: "Not chosen",
+    scheduleLabel: "How I pay",
+    schedule: { MONTHLY: "Every month", QUARTERLY: "A quarter in advance" },
     status: {
       FOP2: "Sole proprietor, group 2",
       FOP3: "Sole proprietor, group 3, no VAT",
