@@ -1,0 +1,42 @@
+# Builds the iPhone app on GitHub's macOS runner (free for public repositories), unsigned,
+# for the simulator: proves the native project compiles. Signing, TestFlight and the App Store
+# come once the Apple Developer account exists.
+name: iOS build check
+on:
+  push:
+    branches: [claude/ios-app]
+    paths-ignore: ["docs/**", "**/*.md"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Pick the newest Xcode 26+ on the runner (App Store uploads need the iOS 26 SDK)
+        run: |
+          XC=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XC" ]; then echo "No Xcode 26 on this runner"; ls -d /Applications/Xcode*.app; exit 1; fi
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+      - run: npm ci
+      - run: npm run build:ios
+      - run: npx cap sync ios
+      - name: Build the app (simulator, unsigned)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+          test -d build/Build/Products/Debug-iphonesimulator/App.app
+      - name: Keep the built app for a simulator
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vedy-simulator
+          path: build/Build/Products/Debug-iphonesimulator/App.app
+          retention-days: 14

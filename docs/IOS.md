@@ -14,16 +14,21 @@ Work lives on branch `claude/ios-app`; `main` and the launch branch are untouche
   (`https://vedy.com.ua/api/v1`) and `VITE_NATIVE_APP=true`.
 - `src/config/platform.ts` — `IS_NATIVE_APP`, read from the build mode so the site bundle
   carries nothing of Capacitor. Signed-out users in the app open on `/login`, never `/welcome`.
+- `ios/` — the native Xcode project (Capacitor 9, Swift Package Manager, iOS 16+), bundle id
+  `ua.com.vedy.app`, display name «Vedy», icon and splash from the chosen «Ріст» logo.
+- `.github/workflows/ios-build.yml` — on every push to `claude/ios-app`, GitHub's macOS runner
+  (free for public repositories) picks Xcode 26+, builds the web bundle, syncs it and builds the
+  app unsigned for the simulator; the `.app` is kept as a run artifact for 14 days.
 
-## Still to do for the first build
+After changing web code: `npm run build:ios && npx cap sync ios` (the Capacitor CLI needs Node 24+;
+npm 11 keeps the lockfile format).
 
-1. Add Capacitor packages (needs Node 24+ for the CLI):
-   `npm i @capacitor/core@^9 @capacitor/ios@^9 && npm i -D @capacitor/cli@^9`
-2. `npm run build:ios && npx cap add ios && npx cap sync ios` → creates `ios/` (commit it).
-3. Server: add `capacitor://localhost` to `CORS_ALLOWED_ORIGINS` (backend reads it as a
+## Still to do
+
+1. Server: add `capacitor://localhost` to `CORS_ALLOWED_ORIGINS` (backend reads it as a
    comma list; the app's pages load from that origin). Without it the login request is
    refused by the browser engine. No backend code change is needed.
-4. Build: Xcode 26+ (needs macOS Sequoia 15.6+), or a cloud Mac (GitHub Actions macOS
+2. Build: Xcode 26+ (needs macOS Sequoia 15.6+), or a cloud Mac (GitHub Actions macOS
    runner on this public repo, or Codemagic). App Store uploads must use Xcode 26 / iOS 26 SDK
    since 28 Apr 2026.
 
