@@ -104,6 +104,15 @@ export const MOBILE_TRAILING_TAB_ITEMS: NavItem[] = [
 ];
 
 /**
+ * The iPhone app pins the content plan in Фінанси's slot: the app's first version is built
+ * around what an SMM specialist opens from the phone every day (iOS plan, Dec 21), and
+ * Фінанси stays one tap away under "Ще".
+ */
+export const APP_TRAILING_TAB_ITEMS: NavItem[] = [
+  { labelKey: "content", icon: ContentIcon, path: "/content", section: "CONTENT" },
+];
+
+/**
  * Drops the sections this member has no access to, the owner-only items when
  * they aren't the owner, and any group left empty by either. Sidebar and
  * MobileTabBar both render from the result so a hidden tab is hidden in both
@@ -131,8 +140,10 @@ export function visibleMobileTabItems(
 export function visibleMobileTrailingTabItems(
   canView: (section: AppSection) => boolean,
   canManageTeam: boolean,
+  nativeApp = false,
 ): NavItem[] {
-  return MOBILE_TRAILING_TAB_ITEMS.filter((item) => isVisible(item, canView, canManageTeam));
+  const items = nativeApp ? APP_TRAILING_TAB_ITEMS : MOBILE_TRAILING_TAB_ITEMS;
+  return items.filter((item) => isVisible(item, canView, canManageTeam));
 }
 
 function isVisible(

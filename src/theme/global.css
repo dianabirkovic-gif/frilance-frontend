@@ -68,3 +68,15 @@ button {
   position: relative;
   z-index: 1;
 }
+
+/* The iPhone app (Capacitor): no grey flash on tap, no rubber-band bounce of the whole page,
+   no "copy / look up" sheet on a long press of buttons and links. Text stays selectable. */
+.native-app {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+.native-app a,
+.native-app button {
+  -webkit-touch-callout: none;
+}

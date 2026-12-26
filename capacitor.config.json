@@ -3,7 +3,7 @@
   "appName": "Vedy",
   "webDir": "dist",
   "ios": {
-    "contentInset": "always",
+    "contentInset": "never",
     "scheme": "Vedy"
   }
 }

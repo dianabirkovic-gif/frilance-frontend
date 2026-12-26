@@ -20,6 +20,19 @@ Work lives on branch `claude/ios-app`; `main` and the launch branch are untouche
   (free for public repositories) picks Xcode 26+, builds the web bundle, syncs it and builds the
   app unsigned for the simulator; the `.app` is kept as a run artifact for 14 days.
 
+- Phone shell in the app: edge to edge (`viewport-fit=cover`, Capacitor `contentInset: never`; the
+  existing `--safe-top` / `--safe-bottom` tokens take the notch and home bar), no zoom on a focused
+  field (`maximum-scale=1`), no tap flash or page bounce (`.native-app` in `global.css`). Only the
+  `ios*` build modes change the page; the site is untouched.
+- Tab bar in the app: Огляд, Клієнти, [+], Контент-план, Ще — the content plan takes Фінанси's
+  slot (`APP_TRAILING_TAB_ITEMS`); Фінанси stays under «Ще».
+- Screenshots: `npm run build:ios-demo` builds the app with invented data (`src/demo/demoApi.ts`,
+  `.env.ios-demo`) that answers the API in the page itself and walks through Огляд → Клієнти →
+  Контент-план. The workflow photographs it in the iPhone simulator (artifact `Vedy-screenshots`).
+  `src/demo/demoApi.test.tsx` renders the same screens through the real router so a broken demo
+  fails the tests rather than producing blank pictures. The demo code is never in the site's or the
+  real app's bundle (dynamic import behind `VITE_DEMO`).
+
 After changing web code: `npm run build:ios && npx cap sync ios` (the Capacitor CLI needs Node 24+;
 npm 11 keeps the lockfile format).
 

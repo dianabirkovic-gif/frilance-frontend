@@ -5,6 +5,7 @@ import {
   visibleMobileTrailingTabItems,
   visibleNavGroups,
 } from "../../config/navItems/navItems";
+import { IS_NATIVE_APP } from "../../config/platform";
 import { useAuth } from "../../hooks/useAuth";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { useSubscription } from "../../hooks/useSubscription";
@@ -52,7 +53,7 @@ function AppShellChrome() {
   const navGroups = useMemo(() => visibleNavGroups(canView, canManageTeam, isTeamMember), [canView, canManageTeam, isTeamMember]);
   const tabItems = useMemo(() => visibleMobileTabItems(canView, canManageTeam), [canView, canManageTeam]);
   const trailingTabItems = useMemo(
-    () => visibleMobileTrailingTabItems(canView, canManageTeam),
+    () => visibleMobileTrailingTabItems(canView, canManageTeam, IS_NATIVE_APP),
     [canView, canManageTeam],
   );
 
