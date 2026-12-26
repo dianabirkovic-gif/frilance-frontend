@@ -108,6 +108,9 @@ export function TaxPanel() {
           </dl>
           {data.status !== "FOP2" && <p className={styles.note}>{copy.group3Note}</p>}
           <p className={styles.note}>{copy.reserveNote}</p>
+          <p className={styles.note}>
+            {data.status === "FOP2" ? copy.reportsNote.FOP2 : copy.reportsNote.FOP3}
+          </p>
 
           {data.yearLimit != null && (
             <div className={styles.limit}>

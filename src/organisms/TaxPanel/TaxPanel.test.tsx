@@ -72,6 +72,7 @@ describe("TaxPanel", () => {
     expect(await screen.findByText(copy.total)).toBeInTheDocument();
     expect(screen.getByText(/4\s963,92 ₴/)).toBeInTheDocument();
     expect(screen.getByText(copy.limitWarning)).toBeInTheDocument();
+    expect(screen.getByText(copy.reportsNote.FOP2)).toBeInTheDocument();
     expect(screen.getByText("Єдиний податок і військовий збір за січень")).toBeInTheDocument();
   });
 });

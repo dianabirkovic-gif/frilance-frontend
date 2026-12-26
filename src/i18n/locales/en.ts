@@ -1684,7 +1684,7 @@ export const en: Dictionary = {
     title: "Taxes",
     statusLabel: "My status",
     notChosen: "Not chosen",
-    scheduleLabel: "How I pay",
+    scheduleLabel: "How I pay taxes",
     schedule: { MONTHLY: "Every month", QUARTERLY: "A quarter in advance" },
     status: {
       FOP2: "Sole proprietor, group 2",
@@ -1700,6 +1700,10 @@ export const en: Dictionary = {
     total: "Total this month",
     group3Note: "For group 3 the tax and levy are counted from this month's paid income.",
     reserveNote: "The «Tax reserve» bar on the overview now uses this sum, so the percent in «Monthly goal» is not needed.",
+    reportsNote: {
+      FOP2: "Group 2 files its return once a year, within 60 days after the year ends. «How I pay taxes» is only about payments.",
+      FOP3: "Group 3 files a return every quarter, within 40 days after the quarter ends, and pays within 10 more days.",
+    },
     yearIncome: "Income this year and the group's limit",
     limitWarning: "Income is close to the group's limit. Worth checking with an accountant.",
     next: "Next deadlines",

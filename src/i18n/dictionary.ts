@@ -1574,6 +1574,7 @@ export interface Dictionary {
     total: string;
     group3Note: string;
     reserveNote: string;
+    reportsNote: Record<"FOP2" | "FOP3", string>;
     yearIncome: string;
     limitWarning: string;
     next: string;
