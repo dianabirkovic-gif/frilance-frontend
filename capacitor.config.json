@@ -1,0 +1,9 @@
+{
+  "appId": "ua.com.vedy.app",
+  "appName": "Vedy",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "always",
+    "scheme": "Vedy"
+  }
+}

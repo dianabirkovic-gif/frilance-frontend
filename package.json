@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:ios": "tsc -b && vite build --mode ios",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
