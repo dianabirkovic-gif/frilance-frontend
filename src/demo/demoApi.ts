@@ -345,10 +345,10 @@ export function installDemoApi(): void {
 
 /**
  * For the screenshots: walks the app through its main screens, a few seconds each, so the
- * build machine can photograph each one: the agency's three tabs, then the client's sign-in
- * screen and their cabinet. `navigate` is the router's.
+ * build machine can photograph each one: the agency's three tabs, the sign-in screen with its
+ * way in for clients, the client's sign-in screen and their cabinet. `navigate` is the router's.
  */
-export function startDemoTour(navigate: (path: string) => void, stepMs = 12000): void {
-  const stops = ["/", "/clients", "/content", "/client", `/portal/${DEMO_CABINET_TOKEN}`];
+export function startDemoTour(navigate: (path: string) => void, stepMs = 15000): void {
+  const stops = ["/", "/clients", "/content", "/login", "/client", `/portal/${DEMO_CABINET_TOKEN}`];
   stops.forEach((path, i) => window.setTimeout(() => navigate(path), stepMs * i));
 }
