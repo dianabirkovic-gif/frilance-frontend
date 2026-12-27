@@ -1062,6 +1062,8 @@ export interface Dictionary {
     };
   };
   clientDetailDrawer: {
+    archiveDeletesTemplate: string;
+    archiveCleared: string;
     loading: string;
     /** The client became unreachable while its drawer was open — see ClientsPage. */
     unavailable: string;

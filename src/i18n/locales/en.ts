@@ -1186,6 +1186,8 @@ export const en: Dictionary = {
     callAriaLabel: "Call",
     messageAriaLabel: "Send a message",
     archiveIdle: "Archive",
+    archiveDeletesTemplate: "This client's posts, photos, videos and files will be deleted on {date}. Download what you need or bring the client back from the archive.",
+    archiveCleared: "This client's posts, photos, videos and files were deleted after 30 days in the archive. Payment records stay.",
     archiving: "Archiving...",
     archiveDone: "Archived",
     tabs: {
@@ -1212,7 +1214,7 @@ export const en: Dictionary = {
     sectionActivity: "Recent activity",
     activityEmpty: "No activity yet.",
     archiveConfirmTitle: "Archive client",
-    archiveConfirmMessageTemplate: "Archive client “{name}”?",
+    archiveConfirmMessageTemplate: "Archive client “{name}”? After 30 days Vedy deletes its posts, photos, videos and files. Payment records stay, and until then you can bring the client back.",
     archiveErrorFallback: "Couldn't archive the client. Please try again.",
     deleteIdle: "Delete",
     deleteConfirmTitle: "Delete the client?",

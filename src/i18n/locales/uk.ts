@@ -1187,6 +1187,8 @@ export const uk: Dictionary = {
     callAriaLabel: "Подзвонити",
     messageAriaLabel: "Написати листа",
     archiveIdle: "Архівувати",
+    archiveDeletesTemplate: "Пости, фото, відео й файли цього клієнта видаляться {date}. Щоб зберегти, скачай потрібне або поверни клієнта з архіву.",
+    archiveCleared: "Пости, фото, відео й файли цього клієнта видалено через 30 днів в архіві. Записи про оплати лишились.",
     archiving: "Архівуємо...",
     archiveDone: "Заархівовано",
     tabs: {
@@ -1213,7 +1215,7 @@ export const uk: Dictionary = {
     sectionActivity: "Останні події",
     activityEmpty: "Ще немає подій.",
     archiveConfirmTitle: "Архівувати клієнта",
-    archiveConfirmMessageTemplate: "Заархівувати клієнта «{name}»?",
+    archiveConfirmMessageTemplate: "Заархівувати клієнта «{name}»? Через 30 днів Vedy видалить його пости, фото, відео й файли. Записи про оплати лишаться, а до того клієнта можна повернути з архіву.",
     archiveErrorFallback: "Не вдалося заархівувати клієнта. Спробуйте ще раз.",
     deleteIdle: "Видалити",
     deleteConfirmTitle: "Видалити клієнта?",

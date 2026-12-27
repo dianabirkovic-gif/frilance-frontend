@@ -282,7 +282,7 @@ describe("ClientDetailDrawer", () => {
       <LocaleProvider>
         <ClientDetailDrawer
           open
-          detail={{ ...sample, status: "ARCHIVED" }}
+          detail={{ ...sample, status: "ARCHIVED", dataDeletesOn: "2027-01-26", dataCleared: false }}
           isLoading={false}
           isError={false}
           isArchiving={false}
@@ -300,6 +300,8 @@ describe("ClientDetailDrawer", () => {
     );
 
     expect(screen.getByRole("button", { name: uk.clientDetailDrawer.archiveDone })).toBeDisabled();
+    // Diana, Dec 27: the day its posts and files go is on the card.
+    expect(screen.getByText(/видаляться 26 січ/)).toBeInTheDocument();
   });
 
   it("hides the archive action entirely under a read-only Clients grant", () => {

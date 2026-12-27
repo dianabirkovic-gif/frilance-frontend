@@ -5,13 +5,22 @@ import { CloseIcon, MessageIcon, PhoneIcon } from "../../atoms/icons/icons";
 import { ConfirmationDialog } from "../ConfirmationDialog/ConfirmationDialog";
 import type { ClientDetailTab } from "../../i18n/dictionary";
 import { interpolate } from "../../i18n/interpolate";
+import { formatDayMonth } from "../../utils/calendarDays";
 import { useLocale } from "../../i18n/useLocale";
 import { AssigneePicker } from "../../molecules/AssigneePicker/AssigneePicker";
 import { initials } from "../../utils/initials";
 import { CooperationTimeline } from "./CooperationTimeline";
 import styles from "./ClientDetailDrawer.module.css";
 
-const TAB_ORDER: ClientDetailTab[] = ["overview", "content", "requests", "finance", "files", "notes", "portal"];
+const TAB_ORDER: ClientDetailTab[] = [
+  "overview",
+  "content",
+  "requests",
+  "finance",
+  "files",
+  "notes",
+  "portal",
+];
 
 const REVENUE_FORMAT = new Intl.NumberFormat("uk-UA", { maximumFractionDigits: 0 });
 
@@ -110,7 +119,10 @@ export function ClientDetailDrawer({
 
   return (
     <>
-      <div className={open ? `${styles.backdrop} ${styles.open}` : styles.backdrop} onClick={onClose} />
+      <div
+        className={open ? `${styles.backdrop} ${styles.open}` : styles.backdrop}
+        onClick={onClose}
+      />
       <div className={open ? `${styles.panel} ${styles.open}` : styles.panel}>
         <div className={styles.handle} />
         {isError && !isLoading ? (
@@ -213,7 +225,9 @@ function ClientDetailContent({
       setConfirmArchiveOpen(false);
     } catch (err) {
       setConfirmArchiveOpen(false);
-      window.alert(err instanceof ApiError ? err.message : t.clientDetailDrawer.archiveErrorFallback);
+      window.alert(
+        err instanceof ApiError ? err.message : t.clientDetailDrawer.archiveErrorFallback,
+      );
     }
   }
 
@@ -225,7 +239,9 @@ function ClientDetailContent({
       onClose();
     } catch (err) {
       setConfirmDeleteOpen(false);
-      window.alert(err instanceof ApiError ? err.message : t.clientDetailDrawer.deleteErrorFallback);
+      window.alert(
+        err instanceof ApiError ? err.message : t.clientDetailDrawer.deleteErrorFallback,
+      );
     }
   }
 
@@ -240,15 +256,32 @@ function ClientDetailContent({
               {subtitle && <div className={styles.niche}>{subtitle}</div>}
             </div>
           </div>
-          <button className={styles.closeBtn} onClick={onClose} aria-label={t.clientDetailDrawer.close}>
+          <button
+            className={styles.closeBtn}
+            onClick={onClose}
+            aria-label={t.clientDetailDrawer.close}
+          >
             <CloseIcon width={14} height={14} />
           </button>
         </div>
+        {isArchived && detail.dataCleared && (
+          <p className={styles.archiveNote}>{t.clientDetailDrawer.archiveCleared}</p>
+        )}
+        {isArchived && !detail.dataCleared && detail.dataDeletesOn && (
+          <p className={styles.archiveNote}>
+            {interpolate(t.clientDetailDrawer.archiveDeletesTemplate, {
+              date: formatDayMonth(detail.dataDeletesOn, t.calendar.monthsShort),
+            })}
+          </p>
+        )}
         <div className={styles.quickActions}>
           {/* «Написати» opens the user's own mail app to the client's contact.
               «Виставити рахунок» comes back with invoices (January). */}
           {detail.contactEmail && (
-            <a className={`${styles.qaBtn} ${styles.primary}`} href={`mailto:${detail.contactEmail}`}>
+            <a
+              className={`${styles.qaBtn} ${styles.primary}`}
+              href={`mailto:${detail.contactEmail}`}
+            >
               {t.clientDetailDrawer.writeAction}
             </a>
           )}
@@ -263,7 +296,11 @@ function ClientDetailContent({
               disabled={isArchived || isArchiving}
               onClick={() => setConfirmArchiveOpen(true)}
             >
-              {isArchived ? t.clientDetailDrawer.archiveDone : isArchiving ? t.clientDetailDrawer.archiving : t.clientDetailDrawer.archiveIdle}
+              {isArchived
+                ? t.clientDetailDrawer.archiveDone
+                : isArchiving
+                  ? t.clientDetailDrawer.archiving
+                  : t.clientDetailDrawer.archiveIdle}
             </button>
           )}
           {canManageClient && (
@@ -339,7 +376,9 @@ function ClientDetailContent({
       <ConfirmationDialog
         open={confirmArchiveOpen}
         title={t.clientDetailDrawer.archiveConfirmTitle}
-        message={interpolate(t.clientDetailDrawer.archiveConfirmMessageTemplate, { name: detail.name })}
+        message={interpolate(t.clientDetailDrawer.archiveConfirmMessageTemplate, {
+          name: detail.name,
+        })}
         confirmLabel={t.clientDetailDrawer.archiveIdle}
         cancelLabel={t.confirmationDialog.cancelLabel}
         isConfirming={isArchiving}
@@ -351,7 +390,10 @@ function ClientDetailContent({
         open={confirmDeleteOpen}
         tone="danger"
         title={t.clientDetailDrawer.deleteConfirmTitle}
-        message={interpolate(t.clientDetailDrawer.deleteConfirmMessageTemplate, { name: detail.name, days: trashRetentionDays })}
+        message={interpolate(t.clientDetailDrawer.deleteConfirmMessageTemplate, {
+          name: detail.name,
+          days: trashRetentionDays,
+        })}
         confirmLabel={t.clientDetailDrawer.deleteConfirmLabel}
         cancelLabel={t.confirmationDialog.cancelLabel}
         isConfirming={isDeleting}
@@ -402,7 +444,9 @@ function OverviewTab({
       await onSaveAssignees(draftAssigneeIds);
       setIsEditingAssignees(false);
     } catch (err) {
-      setAssigneeError(err instanceof ApiError ? err.message : t.clientDetailDrawer.assigneesErrorFallback);
+      setAssigneeError(
+        err instanceof ApiError ? err.message : t.clientDetailDrawer.assigneesErrorFallback,
+      );
     } finally {
       setIsSavingAssignees(false);
     }
@@ -427,7 +471,9 @@ function OverviewTab({
               : t.clientDetailDrawer.statRevenueLabel}
           </div>
           <div className={styles.statValue}>
-            {detail.monthlyRevenue === null ? "—" : `₴${REVENUE_FORMAT.format(detail.monthlyRevenue)}`}
+            {detail.monthlyRevenue === null
+              ? "—"
+              : `₴${REVENUE_FORMAT.format(detail.monthlyRevenue)}`}
           </div>
         </div>
         <div className={styles.stat}>
@@ -469,7 +515,9 @@ function OverviewTab({
               onClick={handleSaveAssignees}
               disabled={isSavingAssignees}
             >
-              {isSavingAssignees ? t.clientDetailDrawer.savingAssignees : t.clientDetailDrawer.saveAssignees}
+              {isSavingAssignees
+                ? t.clientDetailDrawer.savingAssignees
+                : t.clientDetailDrawer.saveAssignees}
             </button>
           </div>
         </div>
