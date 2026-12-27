@@ -62,14 +62,51 @@ describe("ClientRequestsTab", () => {
     expect(screen.getByText(uk.clientWork.status.NEW)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: uk.clientWork.take }));
-    await waitFor(() => expect(updateClientRequestStatus).toHaveBeenCalledWith("r1", "IN_PROGRESS"));
+    await waitFor(() =>
+      expect(updateClientRequestStatus).toHaveBeenCalledWith("r1", "IN_PROGRESS", undefined),
+    );
     expect(await screen.findByText(uk.clientWork.status.IN_PROGRESS)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: uk.clientWork.done })).toBeInTheDocument();
   });
 
+  it("answers a request in words and says when it can't be done", async () => {
+    vi.mocked(getClientRequests).mockResolvedValue([request()]);
+    vi.mocked(updateClientRequestStatus).mockResolvedValue(
+      request({
+        status: "DECLINED",
+        reply: "Не входить у пакет",
+        repliedAt: "2026-12-27T18:00:00Z",
+      }),
+    );
+    renderTab();
+    fireEvent.click(await screen.findByRole("button", { name: uk.clientWork.replyOpen }));
+
+    // No reason, no «Не можемо виконати».
+    fireEvent.click(screen.getByRole("button", { name: uk.clientWork.replyDecline }));
+    expect(screen.getByText(uk.clientWork.replyNeeded)).toBeInTheDocument();
+    expect(updateClientRequestStatus).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText(uk.clientWork.replyLabel), {
+      target: { value: "Не входить у пакет" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: uk.clientWork.replyDecline }));
+    await waitFor(() =>
+      expect(updateClientRequestStatus).toHaveBeenCalledWith(
+        "r1",
+        "DECLINED",
+        "Не входить у пакет",
+      ),
+    );
+    expect(await screen.findByText("Не входить у пакет")).toBeInTheDocument();
+    expect(screen.getByText(uk.clientWork.status.DECLINED)).toBeInTheDocument();
+  });
+
   it("writes down the agreements", async () => {
     vi.mocked(getClientRequests).mockResolvedValue([]);
-    vi.mocked(saveClientAgreement).mockResolvedValue({ text: "12 постів на місяць", updatedAt: "2026-12-19T11:00:00Z" });
+    vi.mocked(saveClientAgreement).mockResolvedValue({
+      text: "12 постів на місяць",
+      updatedAt: "2026-12-19T11:00:00Z",
+    });
     renderTab();
 
     expect(await screen.findByText(uk.clientWork.empty)).toBeInTheDocument();
@@ -79,13 +116,18 @@ describe("ClientRequestsTab", () => {
 
     fireEvent.change(editor, { target: { value: "12 постів на місяць" } });
     fireEvent.click(save);
-    await waitFor(() => expect(saveClientAgreement).toHaveBeenCalledWith("c1", "12 постів на місяць"));
+    await waitFor(() =>
+      expect(saveClientAgreement).toHaveBeenCalledWith("c1", "12 постів на місяць"),
+    );
     expect(await screen.findByText(uk.clientWork.saved)).toBeInTheDocument();
   });
 
   it("only shows the agreements and no buttons without edit rights", async () => {
     vi.mocked(getClientRequests).mockResolvedValue([request()]);
-    vi.mocked(getClientAgreement).mockResolvedValue({ text: "Оплата до 5 числа", updatedAt: "2026-12-19T11:00:00Z" });
+    vi.mocked(getClientAgreement).mockResolvedValue({
+      text: "Оплата до 5 числа",
+      updatedAt: "2026-12-19T11:00:00Z",
+    });
     renderTab(false);
 
     expect(await screen.findByText("Оплата до 5 числа")).toBeInTheDocument();

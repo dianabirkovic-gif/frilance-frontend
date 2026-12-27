@@ -20,6 +20,7 @@ const NEXT_STATUS: Record<ClientRequestStatus, ClientRequestStatus> = {
   NEW: "IN_PROGRESS",
   IN_PROGRESS: "DONE",
   DONE: "IN_PROGRESS",
+  DECLINED: "IN_PROGRESS",
 };
 
 /**
@@ -47,7 +48,15 @@ function RequestsBlock({ clientId, canEdit }: { clientId: string; canEdit: boole
   });
 
   const move = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: ClientRequestStatus }) => updateClientRequestStatus(id, status),
+    mutationFn: ({
+      id,
+      status,
+      reply,
+    }: {
+      id: string;
+      status: ClientRequestStatus;
+      reply?: string;
+    }) => updateClientRequestStatus(id, status, reply),
     onSuccess: (updated) => {
       setError(false);
       queryClient.setQueryData<ClientRequest[]>(clientRequestsQueryKey(clientId), (old) =>
@@ -59,7 +68,13 @@ function RequestsBlock({ clientId, canEdit }: { clientId: string; canEdit: boole
     onError: () => setError(true),
   });
 
-  const actionLabel: Record<ClientRequestStatus, string> = { NEW: copy.take, IN_PROGRESS: copy.done, DONE: copy.reopen };
+  const actionLabel: Record<ClientRequestStatus, string> = {
+    NEW: copy.take,
+    IN_PROGRESS: copy.done,
+    DONE: copy.reopen,
+    DECLINED: copy.reopen,
+  };
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
 
   return (
     <section className={styles.block}>
@@ -80,26 +95,64 @@ function RequestsBlock({ clientId, canEdit }: { clientId: string; canEdit: boole
       {data && data.length > 0 && (
         <ul className={styles.list}>
           {data.map((request) => (
-            <li key={request.id} className={request.status === "DONE" ? `${styles.item} ${styles.done}` : styles.item}>
+            <li
+              key={request.id}
+              className={
+                request.status === "DONE" || request.status === "DECLINED"
+                  ? `${styles.item} ${styles.done}`
+                  : styles.item
+              }
+            >
               <div className={styles.itemHead}>
-                {request.urgent && request.status !== "DONE" && <span className={styles.urgent}>{copy.urgent}</span>}
+                {request.urgent && request.status !== "DONE" && request.status !== "DECLINED" && (
+                  <span className={styles.urgent}>{copy.urgent}</span>
+                )}
                 <span className={`${styles.status} ${styles[request.status.toLowerCase()]}`}>
                   {copy.status[request.status]}
                 </span>
                 <span className={styles.date}>
-                  {interpolate(copy.sentTemplate, { date: formatSentAt(request.createdAt, locale) })}
+                  {interpolate(copy.sentTemplate, {
+                    date: formatSentAt(request.createdAt, locale),
+                  })}
                 </span>
               </div>
               <p className={styles.itemTitle}>{request.title}</p>
               {request.details && <p className={styles.details}>{request.details}</p>}
               {request.requestedBy && <p className={styles.details}>{request.requestedBy}</p>}
-              {canEdit && (
+              {request.reply && replyingTo !== request.id && (
+                <div className={styles.reply}>
+                  <span className={styles.replyLabel}>
+                    {request.repliedAt
+                      ? interpolate(copy.repliedTemplate, {
+                          date: formatSentAt(request.repliedAt, locale),
+                        })
+                      : copy.replyLabel}
+                  </span>
+                  <p>{request.reply}</p>
+                </div>
+              )}
+              {canEdit && replyingTo === request.id && (
+                <ReplyForm
+                  request={request}
+                  busy={move.isPending}
+                  onSend={(reply, status) =>
+                    move.mutate(
+                      { id: request.id, status, reply },
+                      { onSuccess: () => setReplyingTo(null) },
+                    )
+                  }
+                  onCancel={() => setReplyingTo(null)}
+                />
+              )}
+              {canEdit && replyingTo !== request.id && (
                 <div className={styles.row}>
                   <button
                     type="button"
                     className={request.status === "DONE" ? styles.secondary : styles.primary}
                     disabled={move.isPending}
-                    onClick={() => move.mutate({ id: request.id, status: NEXT_STATUS[request.status] })}
+                    onClick={() =>
+                      move.mutate({ id: request.id, status: NEXT_STATUS[request.status] })
+                    }
                   >
                     {actionLabel[request.status]}
                   </button>
@@ -113,6 +166,13 @@ function RequestsBlock({ clientId, canEdit }: { clientId: string; canEdit: boole
                       {copy.done}
                     </button>
                   )}
+                  <button
+                    type="button"
+                    className={styles.secondary}
+                    onClick={() => setReplyingTo(request.id)}
+                  >
+                    {request.reply ? copy.replyEdit : copy.replyOpen}
+                  </button>
                 </div>
               )}
             </li>
@@ -121,6 +181,68 @@ function RequestsBlock({ clientId, canEdit }: { clientId: string; canEdit: boole
       )}
       {error && <p className={styles.error}>{copy.actionError}</p>}
     </section>
+  );
+}
+
+/**
+ * Diana, Dec 27: answer a request in words. «Надіслати відповідь» keeps the status and sends the
+ * text to the client; «Не можемо виконати» closes the request with it, and needs one.
+ */
+function ReplyForm({
+  request,
+  busy,
+  onSend,
+  onCancel,
+}: {
+  request: ClientRequest;
+  busy: boolean;
+  onSend: (reply: string, status: ClientRequestStatus) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useLocale();
+  const copy = t.clientWork;
+  const [text, setText] = useState(request.reply ?? "");
+  const [needsReason, setNeedsReason] = useState(false);
+  const blank = text.trim() === "";
+  const keepStatus: ClientRequestStatus = request.status === "NEW" ? "IN_PROGRESS" : request.status;
+
+  return (
+    <div className={styles.form}>
+      <textarea
+        className={styles.textarea}
+        value={text}
+        maxLength={2000}
+        rows={3}
+        aria-label={copy.replyLabel}
+        placeholder={copy.replyPlaceholder}
+        onChange={(event) => {
+          setText(event.target.value);
+          setNeedsReason(false);
+        }}
+      />
+      {needsReason && <p className={styles.error}>{copy.replyNeeded}</p>}
+      <div className={styles.row}>
+        <button
+          type="button"
+          className={styles.primary}
+          disabled={busy || blank}
+          onClick={() => onSend(text, keepStatus)}
+        >
+          {copy.replySend}
+        </button>
+        <button
+          type="button"
+          className={styles.secondary}
+          disabled={busy}
+          onClick={() => (blank ? setNeedsReason(true) : onSend(text, "DECLINED"))}
+        >
+          {copy.replyDecline}
+        </button>
+        <button type="button" className={styles.secondary} onClick={onCancel}>
+          {copy.replyCancel}
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -155,13 +277,21 @@ function AgreementBlock({ clientId, canEdit }: { clientId: string; canEdit: bool
           <p className={styles.state}>{copy.readOnlyEmpty}</p>
         ))}
       {data?.updatedAt && (
-        <p className={styles.info}>{interpolate(copy.updatedTemplate, { date: formatLongDate(data.updatedAt, locale) })}</p>
+        <p className={styles.info}>
+          {interpolate(copy.updatedTemplate, { date: formatLongDate(data.updatedAt, locale) })}
+        </p>
       )}
     </section>
   );
 }
 
-function AgreementEditor({ clientId, agreement }: { clientId: string; agreement: ClientAgreement }) {
+function AgreementEditor({
+  clientId,
+  agreement,
+}: {
+  clientId: string;
+  agreement: ClientAgreement;
+}) {
   const { t } = useLocale();
   const copy = t.clientWork;
   const queryClient = useQueryClient();

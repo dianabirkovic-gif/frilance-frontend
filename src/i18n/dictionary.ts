@@ -415,6 +415,16 @@ export interface Dictionary {
     done: string;
     reopen: string;
     actionError: string;
+    replyOpen: string;
+    replyEdit: string;
+    replyLabel: string;
+    replyPlaceholder: string;
+    replySend: string;
+    replyDecline: string;
+    replyCancel: string;
+    replyNeeded: string;
+    /** `{date}`. */
+    repliedTemplate: string;
     agreementsTitle: string;
     agreementsIntro: string;
     agreementsPlaceholder: string;
@@ -518,6 +528,7 @@ export interface Dictionary {
       urgent: string;
       /** `{date}`. */
       sentTemplate: string;
+      replyLabel: string;
     };
     agreementsIntro: string;
     waitingTemplate: string;

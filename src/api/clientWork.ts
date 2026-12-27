@@ -1,6 +1,7 @@
 import { apiRequest } from "./client";
 
-export type ClientRequestStatus = "NEW" | "IN_PROGRESS" | "DONE";
+/** DECLINED is «Не можемо виконати»: it always comes with the team's reply. */
+export type ClientRequestStatus = "NEW" | "IN_PROGRESS" | "DONE" | "DECLINED";
 
 /** Mirrors ClientWorkDtos.ClientRequestDto — a request a client sent from their cabinet. */
 export interface ClientRequest {
@@ -14,6 +15,9 @@ export interface ClientRequest {
   doneAt: string | null;
   /** Who on the client's side sent it, when known. */
   requestedBy?: string | null;
+  /** The team's answer, which the client reads in the cabinet and gets in Telegram. */
+  reply?: string | null;
+  repliedAt?: string | null;
 }
 
 /** Mirrors ClientWorkDtos.AgreementDto — «Домовленості»; text is null when nothing is written. */
@@ -29,8 +33,16 @@ export function getClientRequests(clientId: string): Promise<ClientRequest[]> {
   return apiRequest<ClientRequest[]>(`/clients/${clientId}/requests`);
 }
 
-export function updateClientRequestStatus(id: string, status: ClientRequestStatus): Promise<ClientRequest> {
-  return apiRequest<ClientRequest>(`/client-requests/${id}`, { method: "PATCH", body: { status } });
+/** `reply` left out keeps the current answer; a new one is sent to the client. */
+export function updateClientRequestStatus(
+  id: string,
+  status: ClientRequestStatus,
+  reply?: string,
+): Promise<ClientRequest> {
+  return apiRequest<ClientRequest>(`/client-requests/${id}`, {
+    method: "PATCH",
+    body: reply === undefined ? { status } : { status, reply },
+  });
 }
 
 export function getClientAgreement(clientId: string): Promise<ClientAgreement> {
@@ -39,5 +51,8 @@ export function getClientAgreement(clientId: string): Promise<ClientAgreement> {
 
 /** A blank text clears the block. */
 export function saveClientAgreement(clientId: string, text: string): Promise<ClientAgreement> {
-  return apiRequest<ClientAgreement>(`/clients/${clientId}/agreement`, { method: "PUT", body: { text } });
+  return apiRequest<ClientAgreement>(`/clients/${clientId}/agreement`, {
+    method: "PUT",
+    body: { text },
+  });
 }
