@@ -76,6 +76,17 @@ jobs:
           sleep 6;  xcrun simctl io "$UDID" screenshot shots/2-ohlyad.png
           sleep 8;  xcrun simctl io "$UDID" screenshot shots/3-kliienty.png
           sleep 8;  xcrun simctl io "$UDID" screenshot shots/4-kontent-plan.png
+      # The pictures again as text in the log, small JPEGs: the log is readable from places that
+      # cannot download artifacts. Lines between the markers decode with `base64 -d`.
+      - name: Print the screenshots into the log
+        run: |
+          for f in shots/*.png; do
+            n=$(basename "$f" .png)
+            sips -Z 1100 -s format jpeg -s formatOptions 72 "$f" --out "shots/$n.jpg" >/dev/null
+            echo "VEDY-SHOT-BEGIN $n"
+            base64 -b 76 -i "shots/$n.jpg"
+            echo "VEDY-SHOT-END $n"
+          done
       - name: Keep the screenshots
         uses: actions/upload-artifact@v4
         with:
