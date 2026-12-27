@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { clampToMonth, daysInMonth, rangeContains, rangeFor, rulerMonth, stepAnchor } from "./planRange";
+import {
+  clampToMonth,
+  daysInMonth,
+  rangeContains,
+  rangeFor,
+  rulerMonth,
+  stepAnchor,
+} from "./planRange";
 
 describe("rangeFor", () => {
   it("gives the week view the Monday-to-Sunday week around the anchor", () => {

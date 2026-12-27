@@ -209,6 +209,8 @@ export interface Dictionary {
   };
   contentPlanPage: {
     title: string;
+    dragHint: string;
+    moveError: string;
     loading: string;
     loadErrorPrefix: string;
     /** Shown over a partly-loaded range: the days that arrived stay on screen. */
@@ -432,6 +434,16 @@ export interface Dictionary {
     done: string;
     reopen: string;
     actionError: string;
+    replyOpen: string;
+    replyEdit: string;
+    replyLabel: string;
+    replyPlaceholder: string;
+    replySend: string;
+    replyDecline: string;
+    replyCancel: string;
+    replyNeeded: string;
+    /** `{date}`. */
+    repliedTemplate: string;
     agreementsTitle: string;
     agreementsIntro: string;
     agreementsPlaceholder: string;
@@ -538,6 +550,7 @@ export interface Dictionary {
       urgent: string;
       /** `{date}`. */
       sentTemplate: string;
+      replyLabel: string;
     };
     agreementsIntro: string;
     waitingTemplate: string;
@@ -1082,6 +1095,8 @@ export interface Dictionary {
     };
   };
   clientDetailDrawer: {
+    archiveDeletesTemplate: string;
+    archiveCleared: string;
     loading: string;
     /** The client became unreachable while its drawer was open — see ClientsPage. */
     unavailable: string;

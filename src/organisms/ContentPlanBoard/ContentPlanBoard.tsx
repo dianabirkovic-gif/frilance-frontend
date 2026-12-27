@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { Post, PostType } from "../../api/contentPlan";
+import type { PostDragState } from "../../hooks/usePostDrag";
 import { RatingStars } from "../../atoms/RatingStars/RatingStars";
 import { TrashIcon } from "../../atoms/icons/icons";
 import { interpolate } from "../../i18n/interpolate";
@@ -41,6 +42,8 @@ interface ContentPlanBoardProps {
   onCycleStatus: (post: Post) => void;
   onRatePost: (post: Post, rating: number | null) => void;
   onDeletePost: (post: Post) => void;
+  /** Drag and drop between days; absent, the cards stay where they are. */
+  drag?: PostDragState;
 }
 
 /**
@@ -64,6 +67,7 @@ export function ContentPlanBoard({
   onCycleStatus,
   onRatePost,
   onDeletePost,
+  drag,
 }: ContentPlanBoardProps) {
   const { t } = useLocale();
 
@@ -74,7 +78,11 @@ export function ContentPlanBoard({
     return (days[0].weekday + 6) % 7;
   }, [variant, days]);
 
-  const mobileDays = variant === "month" ? days.filter((day) => day.posts.length > 0) : days;
+  // While a post is carried, every day shows, so an empty one can take it.
+  const mobileDays =
+    variant === "month" && !drag?.dragging ? days.filter((day) => day.posts.length > 0) : days;
+  const overClass = (date: string) =>
+    drag?.overDate === date && drag.dragging ? ` ${styles.dropOver}` : "";
 
   const postCard = (post: Post) => (
     <PostCard
@@ -86,6 +94,7 @@ export function ContentPlanBoard({
       onCycleStatus={onCycleStatus}
       onRatePost={onRatePost}
       onDeletePost={onDeletePost}
+      drag={drag}
     />
   );
 
@@ -104,7 +113,14 @@ export function ContentPlanBoard({
           <div key={`blank-${index}`} className={styles.blankCol} aria-hidden />
         ))}
         {days.map((day) => (
-          <div key={day.date} className={day.isToday ? `${styles.dayCol} ${styles.isToday}` : styles.dayCol}>
+          <div
+            key={day.date}
+            data-drop-date={day.date}
+            className={
+              (day.isToday ? `${styles.dayCol} ${styles.isToday}` : styles.dayCol) +
+              overClass(day.date)
+            }
+          >
             <div className={styles.dayHead}>
               {variant === "week" && (
                 <div className={styles.dayName}>
@@ -128,13 +144,23 @@ export function ContentPlanBoard({
 
       <ul className={styles.mobileList}>
         {mobileDays.map((day) => (
-          <li key={day.date} className={styles.mobileGroup}>
-            <div className={day.isToday ? `${styles.mobileLabel} ${styles.isToday}` : styles.mobileLabel}>
+          <li
+            key={day.date}
+            data-drop-date={day.date}
+            className={styles.mobileGroup + overClass(day.date)}
+          >
+            <div
+              className={
+                day.isToday ? `${styles.mobileLabel} ${styles.isToday}` : styles.mobileLabel
+              }
+            >
               <span className={styles.mobileName}>
                 {t.calendar.weekdaysLong[day.weekday]}
                 {day.isToday && ` · ${t.contentPlanBoard.todaySuffix}`}
               </span>
-              <span className={styles.mobileDate}>{formatDayMonth(day.date, t.calendar.monthsShort)}</span>
+              <span className={styles.mobileDate}>
+                {formatDayMonth(day.date, t.calendar.monthsShort)}
+              </span>
             </div>
             {day.posts.length === 0 ? (
               <div className={styles.mobileEmptyDay}>{t.contentPlanBoard.emptyDay}</div>
@@ -143,7 +169,9 @@ export function ContentPlanBoard({
             )}
           </li>
         ))}
-        {mobileDays.length === 0 && <li className={styles.mobileEmpty}>{t.contentPlanBoard.empty}</li>}
+        {mobileDays.length === 0 && (
+          <li className={styles.mobileEmpty}>{t.contentPlanBoard.empty}</li>
+        )}
       </ul>
     </>
   );
@@ -157,6 +185,7 @@ function PostCard({
   onCycleStatus,
   onRatePost,
   onDeletePost,
+  drag,
 }: {
   post: Post;
   canEdit: boolean;
@@ -165,12 +194,18 @@ function PostCard({
   onCycleStatus: (post: Post) => void;
   onRatePost: (post: Post, rating: number | null) => void;
   onDeletePost: (post: Post) => void;
+  drag?: PostDragState;
 }) {
   const { t } = useLocale();
   const statusClass = styles[post.status.toLowerCase()];
+  const carried = drag?.dragging?.id === post.id ? ` ${styles.carried}` : "";
+  const movable = drag && canEdit ? ` ${styles.movable}` : "";
 
   return (
-    <div className={`${styles.card} ${statusClass}`}>
+    <div
+      className={`${styles.card} ${statusClass}${movable}${carried}`}
+      {...(canEdit ? drag?.handleProps(post) : {})}
+    >
       <button type="button" className={styles.cardMain} onClick={() => onEditPost(post)}>
         {showClientName && (
           <span className={styles.cardClient}>
@@ -194,11 +229,15 @@ function PostCard({
         )}
       </button>
 
-      <div className={styles.cardFoot}>
+      <div className={styles.cardFoot} data-no-drag>
         <StatusChip post={post} canEdit={canEdit} onCycleStatus={onCycleStatus} />
         <div className={styles.cardFootEnd}>
           {post.status === "PUBLISHED" && (
-            <RatingStars rating={post.rating} canEdit={canEdit} onRate={(rating) => onRatePost(post, rating)} />
+            <RatingStars
+              rating={post.rating}
+              canEdit={canEdit}
+              onRate={(rating) => onRatePost(post, rating)}
+            />
           )}
           {canEdit && (
             <button

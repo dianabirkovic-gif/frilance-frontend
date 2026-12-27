@@ -59,8 +59,14 @@ jobs:
         run: |
           xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
           xcrun simctl launch "$UDID" ua.com.vedy.app
-          sleep 20
-          xcrun simctl io "$UDID" screenshot shots/1-vkhid.png
+          # Several pictures, and the app's own log: a blank first screen must show why.
+          for i in 1 2 3 4; do
+            sleep 8
+            xcrun simctl io "$UDID" screenshot "shots/1-vkhid-$i.png"
+          done
+          xcrun simctl spawn "$UDID" log show --last 2m --style compact \
+            --predicate 'process == "App" OR process CONTAINS "WebContent"' 2>/dev/null \
+            | grep -iE "error|exception|fail|⚡️|capacitor|js eval" | tail -60 || true
           xcrun simctl terminate "$UDID" ua.com.vedy.app || true
           xcrun simctl uninstall "$UDID" ua.com.vedy.app
       - name: Build the demo app

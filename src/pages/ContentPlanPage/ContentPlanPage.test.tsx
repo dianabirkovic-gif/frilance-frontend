@@ -209,14 +209,18 @@ describe("ContentPlanPage", () => {
     // included, so there was no way to navigate back out of it.
     it("shows the days that loaded plus a banner when one month of the range fails", async () => {
       getContentPlanMock.mockImplementation((month) =>
-        month === "2026-09" ? Promise.reject(new Error("boom")) : Promise.resolve(plan(month, [post()])),
+        month === "2026-09"
+          ? Promise.reject(new Error("boom"))
+          : Promise.resolve(plan(month, [post()])),
       );
       await renderLoaded();
 
       fireEvent.click(screen.getByRole("button", { name: uk.contentPlanPage.nextPeriod }));
       fireEvent.click(screen.getByRole("button", { name: uk.contentPlanPage.nextPeriod }));
 
-      await waitFor(() => expect(screen.getByText(uk.contentPlanPage.partialLoadError)).toBeInTheDocument());
+      await waitFor(() =>
+        expect(screen.getByText(uk.contentPlanPage.partialLoadError)).toBeInTheDocument(),
+      );
       expect(screen.queryByText(/Не вдалося завантажити контент-план/)).not.toBeInTheDocument();
       expect(screen.getByText("31 сер — 6 вер")).toBeInTheDocument();
       expect(toggle(uk.contentPlanPage.views.month)).toBeInTheDocument();
@@ -238,8 +242,12 @@ describe("ContentPlanPage", () => {
       canEdit.mockReturnValue(false);
       await renderLoaded();
 
-      expect(screen.queryByRole("button", { name: uk.contentPlanPage.newPostButton })).not.toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: uk.contentPlanBoard.addOnDay })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: uk.contentPlanPage.newPostButton }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: uk.contentPlanBoard.addOnDay }),
+      ).not.toBeInTheDocument();
       // The plan itself is still readable.
       expect(screen.getAllByText("Reels про догляд").length).toBeGreaterThan(0);
     });
@@ -251,7 +259,9 @@ describe("ContentPlanPage", () => {
 
       const select = clientFilter();
       expect(within(select).getByRole("option", { name: "MUSE'23" })).toBeInTheDocument();
-      expect(within(select).getByRole("option", { name: uk.contentPlanPage.allClients })).toBeInTheDocument();
+      expect(
+        within(select).getByRole("option", { name: uk.contentPlanPage.allClients }),
+      ).toBeInTheDocument();
     });
 
     it("refetches for the chosen client without blanking the page", async () => {

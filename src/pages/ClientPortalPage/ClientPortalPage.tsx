@@ -263,7 +263,11 @@ function PostCard({
   const [writing, setWriting] = useState(false);
   const [comment, setComment] = useState("");
   const [viewing, setViewing] = useState<number | null>(null);
-  const lightboxItems = post.media.map((item) => ({ url: portalMediaUrl(token, item.id), kind: item.kind, name: item.name }));
+  const lightboxItems = post.media.map((item) => ({
+    url: portalMediaUrl(token, item.id),
+    kind: item.kind,
+    name: item.name,
+  }));
 
   const decide = useMutation({
     mutationFn: ({ decision, text }: { decision: PortalDecision; text: string | null }) =>
@@ -303,12 +307,23 @@ function PostCard({
             const url = portalMediaUrl(token, item.id);
             return (
               <li key={item.id} className={styles.galleryItem}>
-                <button type="button" className={styles.galleryOpen} onClick={() => setViewing(index)} title={copy.openFull}>
+                <button
+                  type="button"
+                  className={styles.galleryOpen}
+                  onClick={() => setViewing(index)}
+                  title={copy.openFull}
+                >
                   {item.kind === "IMAGE" ? (
                     <img src={url} alt={item.name} loading="lazy" />
                   ) : (
                     <>
-                      <video src={`${url}#t=0.1`} preload="metadata" muted playsInline aria-label={item.name} />
+                      <video
+                        src={`${url}#t=0.1`}
+                        preload="metadata"
+                        muted
+                        playsInline
+                        aria-label={item.name}
+                      />
                       <span className={styles.playBadge} aria-hidden="true">
                         ▶
                       </span>
@@ -320,7 +335,12 @@ function PostCard({
           })}
         </ul>
       )}
-      <MediaLightbox items={lightboxItems} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />
+      <MediaLightbox
+        items={lightboxItems}
+        index={viewing}
+        onIndex={setViewing}
+        onClose={() => setViewing(null)}
+      />
       <PostSaveActions post={post} token={token} />
 
       {post.status !== "REVIEW" && post.clientDecision === "APPROVED" && (
@@ -410,6 +430,7 @@ const REQUEST_STATUS_CLASS: Record<ClientRequest["status"], string> = {
   NEW: styles.statusReview,
   IN_PROGRESS: styles.statusReady,
   DONE: styles.statusPublished,
+  DECLINED: styles.statusDeclined,
 };
 
 /**
@@ -523,6 +544,12 @@ function RequestsSection({
           </div>
           <h2 className={styles.postTitle}>{request.title}</h2>
           {request.details && <p className={styles.caption}>{request.details}</p>}
+          {request.reply && (
+            <div className={styles.requestReply}>
+              <span className={styles.requestReplyLabel}>{copy.replyLabel}</span>
+              <p>{request.reply}</p>
+            </div>
+          )}
         </article>
       ))}
     </section>

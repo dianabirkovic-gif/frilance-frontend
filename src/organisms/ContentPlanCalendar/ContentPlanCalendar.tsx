@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { Post } from "../../api/contentPlan";
+import type { PostDragState } from "../../hooks/usePostDrag";
 import { RatingStars } from "../../atoms/RatingStars/RatingStars";
 import { TrashIcon } from "../../atoms/icons/icons";
 import { useToday } from "../../hooks/useToday";
@@ -21,6 +22,8 @@ interface ContentPlanCalendarProps {
   onCycleStatus: (post: Post) => void;
   onRatePost: (post: Post, rating: number | null) => void;
   onDeletePost: (post: Post) => void;
+  /** Drag and drop between days; absent, the rows stay where they are. */
+  drag?: PostDragState;
 }
 
 /**
@@ -44,6 +47,7 @@ export function ContentPlanCalendar({
   onCycleStatus,
   onRatePost,
   onDeletePost,
+  drag,
 }: ContentPlanCalendarProps) {
   const { t } = useLocale();
   const today = useToday();
@@ -51,6 +55,13 @@ export function ContentPlanCalendar({
 
   const weekdayLabels = t.calendar.weekdaysShort;
   const dayLabel = (day: CalendarDay) => formatDayMonth(day.date, t.calendar.monthsShort);
+  const overClass = (date: string) =>
+    drag?.overDate === date && drag.dragging ? ` ${styles.dropOver}` : "";
+  const postProps = (post: Post) => (drag && canEdit ? drag.handleProps(post) : {});
+  const postClass = (post: Post) =>
+    drag && canEdit
+      ? ` ${styles.movable}${drag.dragging?.id === post.id ? ` ${styles.carried}` : ""}`
+      : "";
 
   return (
     <>
@@ -71,12 +82,20 @@ export function ContentPlanCalendar({
           <tbody>
             {days.map((day) =>
               day.posts.length === 0 ? (
-                <tr key={day.date} className={rowClass(day, styles)}>
+                <tr
+                  key={day.date}
+                  data-drop-date={day.date}
+                  className={rowClass(day, styles) + overClass(day.date)}
+                >
                   <td className={styles.dateCell}>{dayLabel(day)}</td>
                   <td className={styles.mutedCell}>{weekdayLabels[day.weekday]}</td>
                   <td colSpan={6} className={styles.emptyDayCell}>
                     {canEdit ? (
-                      <button type="button" className={styles.addInline} onClick={() => onAddPost(day.date)}>
+                      <button
+                        type="button"
+                        className={styles.addInline}
+                        onClick={() => onAddPost(day.date)}
+                      >
                         {t.contentPlanCalendar.addOnDay}
                       </button>
                     ) : (
@@ -86,7 +105,12 @@ export function ContentPlanCalendar({
                 </tr>
               ) : (
                 day.posts.map((post, index) => (
-                  <tr key={post.id} className={rowClass(day, styles)}>
+                  <tr
+                    key={post.id}
+                    data-drop-date={day.date}
+                    className={rowClass(day, styles) + overClass(day.date) + postClass(post)}
+                    {...postProps(post)}
+                  >
                     {index === 0 && (
                       <>
                         <td rowSpan={day.posts.length} className={styles.dateCell}>
@@ -101,16 +125,20 @@ export function ContentPlanCalendar({
                       <span className={styles.typeTag}>{t.postType[post.type]}</span>
                     </td>
                     <td>
-                      <button type="button" className={styles.topicBtn} onClick={() => onEditPost(post)}>
+                      <button
+                        type="button"
+                        className={styles.topicBtn}
+                        onClick={() => onEditPost(post)}
+                      >
                         {post.title}
                       </button>
                       {showClientName && <div className={styles.clientName}>{post.clientName}</div>}
                     </td>
                     <td className={styles.authorCell}>{post.authorName ?? "—"}</td>
-                    <td>
+                    <td data-no-drag>
                       <StatusChip post={post} canEdit={canEdit} onCycleStatus={onCycleStatus} />
                     </td>
-                    <td>
+                    <td data-no-drag>
                       {post.status === "PUBLISHED" ? (
                         <RatingStars
                           rating={post.rating}
@@ -121,7 +149,7 @@ export function ContentPlanCalendar({
                         <span className={styles.mutedCell}>—</span>
                       )}
                     </td>
-                    <td className={styles.actionsCell}>
+                    <td className={styles.actionsCell} data-no-drag>
                       {canEdit && (
                         <button
                           type="button"
@@ -143,24 +171,37 @@ export function ContentPlanCalendar({
 
       <ul className={styles.cardList}>
         {days
-          .filter((day) => day.posts.length > 0)
+          // While a post is carried, every day shows, so an empty one can take it.
+          .filter((day) => day.posts.length > 0 || drag?.dragging)
           .map((day) => (
-            <li key={day.date} className={styles.dayCard}>
+            <li
+              key={day.date}
+              data-drop-date={day.date}
+              className={styles.dayCard + overClass(day.date)}
+            >
               <div className={day.isToday ? `${styles.cardDate} ${styles.today}` : styles.cardDate}>
                 {dayLabel(day)} · {weekdayLabels[day.weekday]}
               </div>
               {day.posts.map((post) => (
-                <div key={post.id} className={styles.cardPost}>
-                  <div className={styles.cardPostHead}>
+                <div
+                  key={post.id}
+                  className={styles.cardPost + postClass(post)}
+                  {...postProps(post)}
+                >
+                  <div className={styles.cardPostHead} data-no-drag>
                     <span className={styles.typeTag}>{t.postType[post.type]}</span>
                     <StatusChip post={post} canEdit={canEdit} onCycleStatus={onCycleStatus} />
                   </div>
-                  <button type="button" className={styles.topicBtn} onClick={() => onEditPost(post)}>
+                  <button
+                    type="button"
+                    className={styles.topicBtn}
+                    onClick={() => onEditPost(post)}
+                  >
                     {post.title}
                   </button>
                   {showClientName && <div className={styles.clientName}>{post.clientName}</div>}
                   {post.authorName && <div className={styles.clientName}>{post.authorName}</div>}
-                  <div className={styles.cardFooter}>
+                  <div className={styles.cardFooter} data-no-drag>
                     {post.status === "PUBLISHED" && (
                       <RatingStars
                         rating={post.rating}
@@ -183,7 +224,9 @@ export function ContentPlanCalendar({
               ))}
             </li>
           ))}
-        {posts.length === 0 && <li className={styles.mobileEmpty}>{t.contentPlanCalendar.empty}</li>}
+        {posts.length === 0 && (
+          <li className={styles.mobileEmpty}>{t.contentPlanCalendar.empty}</li>
+        )}
       </ul>
     </>
   );

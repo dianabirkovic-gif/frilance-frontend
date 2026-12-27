@@ -189,3 +189,28 @@
   font-size: 12px;
   color: var(--success);
 }
+
+.status.declined {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+/* Diana, Dec 27: the agency's answer, which the client reads too. */
+.reply {
+  margin: 6px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--brand-400);
+  background: var(--ink-800);
+  border-radius: var(--r-md);
+}
+
+.reply p {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+  font-size: 14px;
+}
+
+.replyLabel {
+  font-size: 12px;
+  color: var(--text-2);
+}

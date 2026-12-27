@@ -74,11 +74,15 @@ describe("useContentPlan", () => {
   it("merges the posts of every month the range touches", async () => {
     getContentPlanMock.mockImplementation((month) =>
       Promise.resolve(
-        month === "2026-08" ? plan(month, [post("aug", "2026-08-31")]) : plan(month, [post("sep", "2026-09-01")]),
+        month === "2026-08"
+          ? plan(month, [post("aug", "2026-08-31")])
+          : plan(month, [post("sep", "2026-09-01")]),
       ),
     );
 
-    const { result } = renderHook(() => useContentPlan(["2026-08", "2026-09"], null), { wrapper: wrapper() });
+    const { result } = renderHook(() => useContentPlan(["2026-08", "2026-09"], null), {
+      wrapper: wrapper(),
+    });
 
     await waitFor(() => expect(result.current.posts).toHaveLength(2));
     expect(result.current.posts.map((p) => p.id)).toEqual(["aug", "sep"]);
@@ -91,10 +95,14 @@ describe("useContentPlan", () => {
   it("does not report loading while one month is answered and the other is still in flight", async () => {
     const september = deferred<ContentPlan>();
     getContentPlanMock.mockImplementation((month) =>
-      month === "2026-08" ? Promise.resolve(plan(month, [post("aug", "2026-08-31")])) : september.promise,
+      month === "2026-08"
+        ? Promise.resolve(plan(month, [post("aug", "2026-08-31")]))
+        : september.promise,
     );
 
-    const { result } = renderHook(() => useContentPlan(["2026-08", "2026-09"], null), { wrapper: wrapper() });
+    const { result } = renderHook(() => useContentPlan(["2026-08", "2026-09"], null), {
+      wrapper: wrapper(),
+    });
 
     await waitFor(() => expect(result.current.posts).toHaveLength(1));
     expect(result.current.isLoading).toBe(false);
@@ -126,7 +134,9 @@ describe("useContentPlan", () => {
         : Promise.reject(new Error("boom")),
     );
 
-    const { result } = renderHook(() => useContentPlan(["2026-08", "2026-09"], null), { wrapper: wrapper() });
+    const { result } = renderHook(() => useContentPlan(["2026-08", "2026-09"], null), {
+      wrapper: wrapper(),
+    });
 
     await waitFor(() => expect(result.current.isPartialError).toBe(true));
     expect(result.current.isError).toBe(false);
@@ -149,10 +159,13 @@ describe("useContentPlan", () => {
   it("keeps the previous client's plan on screen while a new filter loads", async () => {
     getContentPlanMock.mockResolvedValue(plan("2026-08", [post("aug", "2026-08-31")]));
 
-    const { result, rerender } = renderHook(({ clientId }) => useContentPlan(["2026-08"], clientId), {
-      wrapper: wrapper(),
-      initialProps: { clientId: null as string | null },
-    });
+    const { result, rerender } = renderHook(
+      ({ clientId }) => useContentPlan(["2026-08"], clientId),
+      {
+        wrapper: wrapper(),
+        initialProps: { clientId: null as string | null },
+      },
+    );
 
     await waitFor(() => expect(result.current.posts).toHaveLength(1));
 

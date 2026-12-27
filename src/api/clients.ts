@@ -17,6 +17,10 @@ export interface ClientListItem {
   monthlyRevenue: number | null;
   revenueScope: RevenueScope;
   lastActivityLabel: string;
+  /** For a client in «Архів»: `YYYY-MM-DD`, the day its posts and files are deleted. */
+  dataDeletesOn?: string | null;
+  /** True once they are deleted. */
+  dataCleared?: boolean;
 }
 
 /** Mirrors ClientResponse.ClientDetailDto on the backend exactly — keep in sync. */
@@ -40,6 +44,8 @@ export interface ClientDetail {
   /** `YYYY-MM-DD`. */
   cooperationStartDate: string | null;
   serviceCost: number | null;
+  dataDeletesOn?: string | null;
+  dataCleared?: boolean;
 }
 
 /** `AGENCY` is the owner's picture; `PERSONAL` is a team member's own pay from the client. */
@@ -68,7 +74,14 @@ export type ClientStatus = "ACTIVE" | "ATTENTION" | "NEW" | "ARCHIVED";
 export type ClientStage = "INTRO" | "CONTRACT" | "PREPARATION" | "ACTIVE" | "PAUSED" | "FINISHED";
 
 /** Display order for the path — shared by AddClientDrawer's stage select, CooperationTimeline and the card's path. */
-export const CLIENT_STAGE_ORDER: ClientStage[] = ["INTRO", "CONTRACT", "PREPARATION", "ACTIVE", "PAUSED", "FINISHED"];
+export const CLIENT_STAGE_ORDER: ClientStage[] = [
+  "INTRO",
+  "CONTRACT",
+  "PREPARATION",
+  "ACTIVE",
+  "PAUSED",
+  "FINISHED",
+];
 
 export type PaymentTerms = "ADVANCE" | "SPLIT" | "POSTPAID";
 
@@ -134,7 +147,10 @@ export function getClientPlan(clientId: string): Promise<ClientPlan> {
   return apiRequest<ClientPlan>(`/clients/${clientId}/plan`);
 }
 
-export function updateClientPackage(clientId: string, payload: ClientPackagePayload): Promise<ClientPlan> {
+export function updateClientPackage(
+  clientId: string,
+  payload: ClientPackagePayload,
+): Promise<ClientPlan> {
   return apiRequest<ClientPlan>(`/clients/${clientId}/package`, { method: "PUT", body: payload });
 }
 
@@ -142,8 +158,15 @@ export function updateClientStage(clientId: string, stage: ClientStage): Promise
   return apiRequest<ClientPlan>(`/clients/${clientId}/stage`, { method: "PUT", body: { stage } });
 }
 
-export function markClientMonthItem(clientId: string, key: MonthItemKey, done: boolean): Promise<ClientPlan> {
-  return apiRequest<ClientPlan>(`/clients/${clientId}/month/marks`, { method: "POST", body: { key, done } });
+export function markClientMonthItem(
+  clientId: string,
+  key: MonthItemKey,
+  done: boolean,
+): Promise<ClientPlan> {
+  return apiRequest<ClientPlan>(`/clients/${clientId}/month/marks`, {
+    method: "POST",
+    body: { key, done },
+  });
 }
 
 /**
@@ -299,7 +322,23 @@ export const MAX_CLIENT_FILE_BYTES = 10 * 1024 * 1024;
 
 /** Mirrors the backend's allow-list in `ClientAttachmentsService` — the picker's `accept` hint, not a security check. */
 export const CLIENT_FILE_EXTENSIONS = [
-  "pdf", "png", "jpg", "jpeg", "gif", "webp", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "zip", "mp4", "mov",
+  "pdf",
+  "png",
+  "jpg",
+  "jpeg",
+  "gif",
+  "webp",
+  "doc",
+  "docx",
+  "xls",
+  "xlsx",
+  "ppt",
+  "pptx",
+  "txt",
+  "csv",
+  "zip",
+  "mp4",
+  "mov",
 ];
 
 export const clientNotesQueryKey = (clientId: string) => ["clientNotes", clientId] as const;
@@ -313,8 +352,15 @@ export function addClientNote(clientId: string, body: string): Promise<ClientNot
   return apiRequest<ClientNote>(`/clients/${clientId}/notes`, { method: "POST", body: { body } });
 }
 
-export function editClientNote(clientId: string, noteId: string, body: string): Promise<ClientNote> {
-  return apiRequest<ClientNote>(`/clients/${clientId}/notes/${noteId}`, { method: "PUT", body: { body } });
+export function editClientNote(
+  clientId: string,
+  noteId: string,
+  body: string,
+): Promise<ClientNote> {
+  return apiRequest<ClientNote>(`/clients/${clientId}/notes/${noteId}`, {
+    method: "PUT",
+    body: { body },
+  });
 }
 
 export function deleteClientNote(clientId: string, noteId: string): Promise<void> {
@@ -356,7 +402,10 @@ export function getClientLinks(clientId: string): Promise<ClientLink[]> {
 }
 
 /** An empty title falls back to the site's name; an address without https:// gets it. */
-export function addClientLink(clientId: string, link: { title: string; url: string }): Promise<ClientLink> {
+export function addClientLink(
+  clientId: string,
+  link: { title: string; url: string },
+): Promise<ClientLink> {
   return apiRequest<ClientLink>(`/clients/${clientId}/links`, { method: "POST", body: link });
 }
 

@@ -39,7 +39,9 @@ export function rangeFor(view: ContentPlanView, anchor: string): PlanRange {
  * paging a week and back would move the month the ruler draws.
  */
 export function stepAnchor(view: ContentPlanView, anchor: string, direction: 1 | -1): string {
-  return view === "week" ? shiftDays(anchor, direction * 7) : shiftMonthKeepingDay(anchor, direction);
+  return view === "week"
+    ? shiftDays(anchor, direction * 7)
+    : shiftMonthKeepingDay(anchor, direction);
 }
 
 /**
