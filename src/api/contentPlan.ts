@@ -41,7 +41,9 @@ export const MAX_POST_RATING = 3;
  * statuses are the four they always were.
  */
 export function postStatusOrder(check: AgencyCheck | null | undefined): readonly PostStatus[] {
-  return check?.enabled ? POST_STATUS_ORDER : POST_STATUS_ORDER.filter((status) => status !== "CHECK");
+  return check?.enabled
+    ? POST_STATUS_ORDER
+    : POST_STATUS_ORDER.filter((status) => status !== "CHECK");
 }
 
 /** May this person send a post of this format to the client (or is there no agency check)? */
@@ -53,7 +55,11 @@ export function canSendToClient(check: AgencyCheck | null | undefined, type: Pos
  * The next status on a click. With the agency check on, a post waiting for the check moves on
  * only for someone who checks its format; for anyone else the click does nothing.
  */
-export function nextPostStatus(status: PostStatus, check?: AgencyCheck | null, type?: PostType): PostStatus {
+export function nextPostStatus(
+  status: PostStatus,
+  check?: AgencyCheck | null,
+  type?: PostType,
+): PostStatus {
   const order = postStatusOrder(check);
   if (status === "CHECK" && type && !canSendToClient(check, type)) {
     return status;
@@ -77,8 +83,15 @@ export interface AgencyCheckEntry {
   at: string;
 }
 
-export function checkPost(id: string, decision: "APPROVE" | "RETURN", comment: string | null): Promise<Post> {
-  return apiRequest<Post>(`/content-plan/posts/${id}/check`, { method: "POST", body: { decision, comment } });
+export function checkPost(
+  id: string,
+  decision: "APPROVE" | "RETURN",
+  comment: string | null,
+): Promise<Post> {
+  return apiRequest<Post>(`/content-plan/posts/${id}/check`, {
+    method: "POST",
+    body: { decision, comment },
+  });
 }
 
 export function getPostChecks(id: string): Promise<AgencyCheckEntry[]> {
@@ -213,13 +226,27 @@ export function updatePost(id: string, payload: UpdatePostPayload): Promise<Post
   return apiRequest<Post>(`/content-plan/posts/${id}`, { method: "PUT", body: payload });
 }
 
+/** Drag and drop: only the date changes (Diana, Dec 27). */
+export function movePost(id: string, scheduledDate: string): Promise<Post> {
+  return apiRequest<Post>(`/content-plan/posts/${id}/date`, {
+    method: "PATCH",
+    body: { scheduledDate },
+  });
+}
+
 export function updatePostStatus(id: string, status: PostStatus): Promise<Post> {
-  return apiRequest<Post>(`/content-plan/posts/${id}/status`, { method: "PATCH", body: { status } });
+  return apiRequest<Post>(`/content-plan/posts/${id}/status`, {
+    method: "PATCH",
+    body: { status },
+  });
 }
 
 /** `null` clears the rating — the mockup's "скинути". */
 export function updatePostRating(id: string, rating: number | null): Promise<Post> {
-  return apiRequest<Post>(`/content-plan/posts/${id}/rating`, { method: "PATCH", body: { rating } });
+  return apiRequest<Post>(`/content-plan/posts/${id}/rating`, {
+    method: "PATCH",
+    body: { rating },
+  });
 }
 
 /** Every answer from the client's cabinet on this post: who approved, who asked for changes. */

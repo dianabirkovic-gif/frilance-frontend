@@ -408,3 +408,20 @@ button.statusChip:hover {
 .statusChip.check .chipDot {
   background: #7c5cbf;
 }
+
+/* Drag and drop (Diana, Dec 27): a card follows the mouse, or a finger after a long press. */
+.movable {
+  cursor: grab;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.carried {
+  opacity: 0.35;
+}
+
+.dropOver {
+  outline: 2px dashed var(--brand-400);
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--brand-400) 8%, transparent);
+}

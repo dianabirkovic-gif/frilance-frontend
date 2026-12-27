@@ -162,6 +162,8 @@ export const en: Dictionary = {
     monthsShort: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   },
   contentPlanPage: {
+    dragHint: "Drag a post to another day. On a phone, press and hold it first.",
+    moveError: "Couldn't move the post. Please try again.",
     title: "Content plan",
     loading: "Loading the content plan...",
     loadErrorPrefix: "Couldn't load the content plan. ",

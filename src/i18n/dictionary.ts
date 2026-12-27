@@ -190,6 +190,8 @@ export interface Dictionary {
   };
   contentPlanPage: {
     title: string;
+    dragHint: string;
+    moveError: string;
     loading: string;
     loadErrorPrefix: string;
     /** Shown over a partly-loaded range: the days that arrived stay on screen. */

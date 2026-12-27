@@ -324,3 +324,15 @@
 .legendDot.check {
   background: #7c5cbf;
 }
+
+.dragHint {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.dragError {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--danger);
+}

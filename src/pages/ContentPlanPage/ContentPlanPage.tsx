@@ -1,8 +1,19 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { loadErrorReason } from "../../i18n/apiErrorMessage";
 import { useCallback, useMemo, useState } from "react";
-import { nextPostStatus, postStatusOrder, type Post, type UpdatePostPayload } from "../../api/contentPlan";
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, PlusIcon } from "../../atoms/icons/icons";
+import {
+  nextPostStatus,
+  postStatusOrder,
+  type Post,
+  type UpdatePostPayload,
+} from "../../api/contentPlan";
+import {
+  ChevronDownIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  DownloadIcon,
+  PlusIcon,
+} from "../../atoms/icons/icons";
 import { useAuth } from "../../hooks/useAuth";
 import { useToday } from "../../hooks/useToday";
 import type { ContentPlanView } from "../../i18n/dictionary";
@@ -13,6 +24,8 @@ import { ConfirmationDialog } from "../../organisms/ConfirmationDialog/Confirmat
 import { ContentPlanBoard } from "../../organisms/ContentPlanBoard/ContentPlanBoard";
 import { ContentPlanExportDialog } from "../../organisms/ContentPlanExportDialog/ContentPlanExportDialog";
 import { ContentPlanCalendar } from "../../organisms/ContentPlanCalendar/ContentPlanCalendar";
+import { usePostDrag } from "../../hooks/usePostDrag";
+import { DragGhost } from "../../molecules/DragGhost/DragGhost";
 import { PostDrawer } from "../../organisms/PostDrawer/PostDrawer";
 import { usePageFab } from "../../templates/AppShell/PageFabContext";
 import { usePageHeader } from "../../templates/AppShell/PageHeaderContext";
@@ -39,6 +52,7 @@ import { useContentPlan } from "./useContentPlan";
 import {
   useCreatePost,
   useDeletePost,
+  useMovePost,
   useRatePost,
   useUpdatePost,
   useUpdatePostStatus,
@@ -72,10 +86,17 @@ export function ContentPlanPage() {
   const range = useMemo(() => rangeFor(view, anchor), [view, anchor]);
   const months = useMemo(() => monthsInRange(range.from, range.to), [range]);
 
-  const { posts, clients, agencyCheck, isLoading, isFetching, isError, isPartialError, error, refetch } = useContentPlan(
-    months,
-    selectedClientId,
-  );
+  const {
+    posts,
+    clients,
+    agencyCheck,
+    isLoading,
+    isFetching,
+    isError,
+    isPartialError,
+    error,
+    refetch,
+  } = useContentPlan(months, selectedClientId);
   // A click moves a post one status on; with the agency check on, content waiting for a check
   // moves on only for someone who checks its format.
   const cycleStatus = (post: Post) => {
@@ -84,6 +105,10 @@ export function ContentPlanPage() {
       updateStatus.mutate({ id: post.id, status: next });
     }
   };
+
+  // Diana, Dec 27: move a post to another day by dragging it, on a phone by holding it first.
+  const movePostMutation = useMovePost();
+  const drag = usePostDrag(canEdit, (post, date) => movePostMutation.mutate({ id: post.id, date }));
 
   const days = useMemo(
     () =>
@@ -122,7 +147,9 @@ export function ContentPlanPage() {
     openCreateDrawer(rangeContains(range, todayIso) ? todayIso : range.from);
   }, [range, todayIso, openCreateDrawer]);
 
-  usePageFab(canEdit ? { label: t.contentPlanPage.newPostButton, onClick: openCreateForRange } : null);
+  usePageFab(
+    canEdit ? { label: t.contentPlanPage.newPostButton, onClick: openCreateForRange } : null,
+  );
 
   const openEditDrawer = useCallback((post: Post) => {
     setEditingPost(post);
@@ -162,7 +189,9 @@ export function ContentPlanPage() {
   }
 
   const rangeTitle =
-    view === "week" ? formatRangeLabel(range.from, range.to, t.calendar.monthsShort) : monthTitle(month, locale);
+    view === "week"
+      ? formatRangeLabel(range.from, range.to, t.calendar.monthsShort)
+      : monthTitle(month, locale);
 
   const selectedClientName = clients.find((client) => client.id === selectedClientId)?.name;
 
@@ -300,33 +329,43 @@ export function ContentPlanPage() {
         </div>
       )}
 
-      <div className={isFetching ? `${styles.viewport} ${styles.busy}` : styles.viewport} aria-busy={isFetching}>
-      {view === "list" ? (
-        <ContentPlanCalendar
-          month={month}
-          posts={posts}
-          canEdit={canEdit}
-          showClientName={selectedClientId === null}
-          onAddPost={openCreateDrawer}
-          onEditPost={openEditDrawer}
-          onCycleStatus={cycleStatus}
-          onRatePost={(post, rating) => ratePost.mutate({ id: post.id, rating })}
-          onDeletePost={setPostPendingDeletion}
-        />
-      ) : (
-        <ContentPlanBoard
-          days={days}
-          variant={view}
-          canEdit={canEdit}
-          showClientName={selectedClientId === null}
-          onAddPost={openCreateDrawer}
-          onEditPost={openEditDrawer}
-          onCycleStatus={cycleStatus}
-          onRatePost={(post, rating) => ratePost.mutate({ id: post.id, rating })}
-          onDeletePost={setPostPendingDeletion}
-        />
-      )}
+      <div
+        className={isFetching ? `${styles.viewport} ${styles.busy}` : styles.viewport}
+        aria-busy={isFetching}
+      >
+        {view === "list" ? (
+          <ContentPlanCalendar
+            month={month}
+            posts={posts}
+            canEdit={canEdit}
+            showClientName={selectedClientId === null}
+            onAddPost={openCreateDrawer}
+            onEditPost={openEditDrawer}
+            onCycleStatus={cycleStatus}
+            onRatePost={(post, rating) => ratePost.mutate({ id: post.id, rating })}
+            onDeletePost={setPostPendingDeletion}
+            drag={drag}
+          />
+        ) : (
+          <ContentPlanBoard
+            days={days}
+            variant={view}
+            canEdit={canEdit}
+            showClientName={selectedClientId === null}
+            onAddPost={openCreateDrawer}
+            onEditPost={openEditDrawer}
+            onCycleStatus={cycleStatus}
+            onRatePost={(post, rating) => ratePost.mutate({ id: post.id, rating })}
+            onDeletePost={setPostPendingDeletion}
+            drag={drag}
+          />
+        )}
       </div>
+      <DragGhost drag={drag} />
+      {canEdit && <p className={styles.dragHint}>{t.contentPlanPage.dragHint}</p>}
+      {movePostMutation.isError && (
+        <p className={styles.dragError}>{t.contentPlanPage.moveError}</p>
+      )}
 
       {canEdit && (
         <PostDrawer

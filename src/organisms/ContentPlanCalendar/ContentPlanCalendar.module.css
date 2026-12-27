@@ -277,3 +277,24 @@ button.statusChip {
   background: rgba(124, 92, 191, 0.12);
   color: #6b4fb0;
 }
+
+/* Drag and drop (Diana, Dec 27): a row follows the mouse, or a finger after a long press. */
+.movable {
+  cursor: grab;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.carried {
+  opacity: 0.35;
+}
+
+.dropOver,
+.dropOver td {
+  background: color-mix(in srgb, var(--brand-400) 10%, transparent);
+}
+
+li.dropOver {
+  outline: 2px dashed var(--brand-400);
+  outline-offset: -2px;
+}
