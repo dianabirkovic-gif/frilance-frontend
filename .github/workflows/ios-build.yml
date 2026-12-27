@@ -74,9 +74,11 @@ jobs:
         run: |
           xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
           xcrun simctl launch "$UDID" ua.com.vedy.app
-          sleep 6;  xcrun simctl io "$UDID" screenshot shots/2-ohlyad.png
-          sleep 8;  xcrun simctl io "$UDID" screenshot shots/3-kliienty.png
-          sleep 8;  xcrun simctl io "$UDID" screenshot shots/4-kontent-plan.png
+          # The demo moves to the next screen every 12 s (startDemoTour); each picture is taken
+          # mid-way through its screen's slot, with room for a slow simulator start.
+          sleep 7;  xcrun simctl io "$UDID" screenshot shots/2-ohlyad.png
+          sleep 12; xcrun simctl io "$UDID" screenshot shots/3-kliienty.png
+          sleep 12; xcrun simctl io "$UDID" screenshot shots/4-kontent-plan.png
       # The pictures again as text in the log, small JPEGs: the log is readable from places that
       # cannot download artifacts. Lines between the markers decode with `base64 -d`.
       - name: Print the screenshots into the log

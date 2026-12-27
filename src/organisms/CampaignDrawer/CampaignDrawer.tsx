@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useFocusOnOpen } from "../../hooks/useFocusOnOpen";
 import type { TargetClient } from "../../api/target";
 import {
   CAMPAIGN_PLATFORM_ORDER,
@@ -64,6 +65,7 @@ export function CampaignDrawer({
   onSubmit,
   onClose,
 }: CampaignDrawerProps) {
+  const firstFieldRef = useFocusOnOpen<HTMLInputElement>(open);
   const { t, locale } = useLocale();
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState<string | null>(null);
@@ -192,7 +194,7 @@ export function CampaignDrawer({
                 maxLength={255}
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
                 required
-                autoFocus
+                ref={firstFieldRef}
               />
             </label>
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useFocusOnOpen } from "../../hooks/useFocusOnOpen";
 import {
   POST_TYPE_ORDER,
   SOCIAL_PLATFORM_ORDER,
@@ -90,6 +91,7 @@ export function PostDrawer({
   agencyCheck = null,
   onChecked,
 }: PostDrawerProps) {
+  const firstFieldRef = useFocusOnOpen<HTMLInputElement>(open);
   const { t, locale } = useLocale();
   const [form, setForm] = useState({
     clientId: "",
@@ -430,7 +432,7 @@ export function PostDrawer({
                 value={form.title}
                 onChange={(event) => setForm({ ...form, title: event.target.value })}
                 required
-                autoFocus
+                ref={firstFieldRef}
               />
             </label>
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useFocusOnOpen } from "../../hooks/useFocusOnOpen";
 import type {
   ClientAssignee,
   ClientDetail,
@@ -58,6 +59,7 @@ export function AddClientDrawer({
   onSubmit,
   onClose,
 }: AddClientDrawerProps) {
+  const firstFieldRef = useFocusOnOpen<HTMLInputElement>(open);
   const { t } = useLocale();
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState<string | null>(null);
@@ -147,7 +149,7 @@ export function AddClientDrawer({
                 value={form.name}
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
                 required
-                autoFocus
+                ref={firstFieldRef}
               />
             </label>
 

@@ -304,7 +304,7 @@ export function installDemoApi(): void {
  * For the screenshots: walks the app through its main screens, a few seconds each, so the
  * build machine can photograph each one. `navigate` is the router's.
  */
-export function startDemoTour(navigate: (path: string) => void, stepMs = 8000): void {
+export function startDemoTour(navigate: (path: string) => void, stepMs = 12000): void {
   const stops = ["/", "/clients", "/content"];
   stops.forEach((path, i) => window.setTimeout(() => navigate(path), stepMs * i));
 }

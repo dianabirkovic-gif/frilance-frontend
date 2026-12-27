@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useFocusOnOpen } from "../../hooks/useFocusOnOpen";
 import type { AccessMatrix, Role } from "../../api/auth";
 import { ApiError } from "../../api/client";
 import type { InviteTeamMemberPayload, InviteTeamMemberResult } from "../../api/team";
@@ -41,6 +42,7 @@ function claimInviteLink(email: string, token: string): string {
  * copies the link and relays it to the invitee out-of-band.
  */
 export function InviteTeamMemberDrawer({ open, isSubmitting, onSubmit, onClose }: InviteTeamMemberDrawerProps) {
+  const firstFieldRef = useFocusOnOpen<HTMLInputElement>(open);
   const { t } = useLocale();
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState<string | null>(null);
@@ -139,7 +141,7 @@ export function InviteTeamMemberDrawer({ open, isSubmitting, onSubmit, onClose }
                   value={form.fullName}
                   onChange={(event) => setForm({ ...form, fullName: event.target.value })}
                   required
-                  autoFocus
+                  ref={firstFieldRef}
                 />
               </label>
 

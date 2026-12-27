@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useFocusOnOpen } from "../../hooks/useFocusOnOpen";
 import {
   TARGET_KIND_ORDER,
   TARGET_STATUS_ORDER,
@@ -57,6 +58,7 @@ export function TargetTaskDrawer({
   onSubmit,
   onClose,
 }: TargetTaskDrawerProps) {
+  const firstFieldRef = useFocusOnOpen<HTMLInputElement>(open);
   const { t } = useLocale();
   const [form, setForm] = useState(EMPTY_FORM);
   const [error, setError] = useState<string | null>(null);
@@ -162,7 +164,7 @@ export function TargetTaskDrawer({
                 maxLength={255}
                 onChange={(event) => setForm({ ...form, title: event.target.value })}
                 required
-                autoFocus
+                ref={firstFieldRef}
               />
             </label>
 
