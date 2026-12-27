@@ -70,22 +70,24 @@ jobs:
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -5
-      - name: Photograph Огляд, Клієнти, Контент-план
+      - name: Photograph the demo's screens
         run: |
+          # The demo walks Огляд → Клієнти → Контент-план → client sign-in → client cabinet, 12 s
+          # each (startDemoTour). A slow simulator shifts the timing, so take a picture every 6 s
+          # and keep them all; whoever reads them picks the sharp one for each screen.
           xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
           xcrun simctl launch "$UDID" ua.com.vedy.app
-          # The demo moves to the next screen every 12 s (startDemoTour); each picture is taken
-          # mid-way through its screen's slot, with room for a slow simulator start.
-          sleep 7;  xcrun simctl io "$UDID" screenshot shots/2-ohlyad.png
-          sleep 12; xcrun simctl io "$UDID" screenshot shots/3-kliienty.png
-          sleep 12; xcrun simctl io "$UDID" screenshot shots/4-kontent-plan.png
+          for i in $(seq -w 1 12); do
+            sleep 6
+            xcrun simctl io "$UDID" screenshot "shots/demo-$i.png"
+          done
       # The pictures again as text in the log, small JPEGs: the log is readable from places that
       # cannot download artifacts. Lines between the markers decode with `base64 -d`.
       - name: Print the screenshots into the log
         run: |
           for f in shots/*.png; do
             n=$(basename "$f" .png)
-            sips -Z 1100 -s format jpeg -s formatOptions 72 "$f" --out "shots/$n.jpg" >/dev/null
+            sips -Z 900 -s format jpeg -s formatOptions 60 "$f" --out "shots/$n.jpg" >/dev/null
             echo "VEDY-SHOT-BEGIN $n"
             base64 -b 76 -i "shots/$n.jpg"
             echo "VEDY-SHOT-END $n"
