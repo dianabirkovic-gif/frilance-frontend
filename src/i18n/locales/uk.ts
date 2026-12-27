@@ -17,6 +17,23 @@ export const uk: Dictionary = {
     forgotPassword: "Забули пароль?",
     noAccount: "Немає акаунта?",
     registerLink: "Зареєструватися",
+    clientQuestion: "Ви клієнт агенції?",
+    clientLink: "Увійти за посиланням",
+  },
+  clientLink: {
+    title: "Вхід для клієнта",
+    intro: "Вставте посилання на свій кабінет, яке надіслала вам агенція. Додаток запам'ятає його на цьому телефоні.",
+    linkLabel: "Посилання на кабінет",
+    linkPlaceholder: "https://vedy.com.ua/portal/…",
+    linkHint: "Пароль не потрібен: посилання і є вашим входом.",
+    submitIdle: "Відкрити кабінет",
+    submitLoading: "Перевіряємо...",
+    notALink: "Це не схоже на посилання на кабінет. Скопіюйте його повністю з повідомлення агенції.",
+    linkNotValid: "Посилання не діє. Попросіть агенцію надіслати нове.",
+    checkFailed: "Не вдалося перевірити посилання. Перевірте інтернет і спробуйте ще раз.",
+    savedTitle: "Кабінети на цьому телефоні",
+    agencyQuestion: "Ви з агенції?",
+    agencyLink: "Увійти з паролем",
   },
   authForm: {
     emailInvalid: "Вкажіть коректний email",
@@ -505,6 +522,8 @@ export const uk: Dictionary = {
     reload: "Оновити сторінку",
   },
   clientPortal: {
+    appSignOut: "Вийти",
+    appOtherCabinet: "Інший кабінет",
     telegram: {
       title: "Сповіщення в Telegram",
       hint: "Новий контент на погодження, нагадування й виконані запити просто в Telegram.",

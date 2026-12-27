@@ -36,6 +36,17 @@ Work lives on branch `claude/ios-app`; `main` and the launch branch are untouche
 After changing web code: `npm run build:ios && npx cap sync ios` (the Capacitor CLI needs Node 24+;
 npm 11 keeps the lockfile format).
 
+## Client sign-in (one app for the agency and its clients)
+
+A client has no account: each person on the client's side has a private cabinet link
+(`/portal/<token>`). In the app the sign-in screen offers «Ви клієнт агенції? Увійти за
+посиланням» → `/client` (`ClientLinkPage`, app-only route): the client pastes the link (or the bare
+token), the app checks it with `GET /portal/{token}` and keeps it on the phone
+(`config/clientCabinets.ts`, localStorage `vedy.clientCabinets`, latest first). On launch a signed-out
+app with a saved cabinet opens it (`RequireAuth`); the cabinet shows «Інший кабінет» / «Вийти»
+(«Вийти» forgets that link on this phone). No server change. Later: Universal Links so tapping the
+link in Telegram/Viber opens the app (needs `apple-app-site-association` on the site and the Team ID).
+
 ## TestFlight
 
 `.github/workflows/ios-testflight.yml` signs and uploads a build when a push to `claude/ios-app`

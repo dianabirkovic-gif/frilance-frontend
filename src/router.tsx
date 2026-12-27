@@ -1,4 +1,6 @@
 import { createBrowserRouter } from "react-router-dom";
+import { IS_NATIVE_APP } from "./config/platform";
+import { ClientLinkPage } from "./pages/ClientLinkPage/ClientLinkPage";
 import { RequireAuth } from "./guards/RequireAuth/RequireAuth";
 import { RequireOwner } from "./guards/RequireOwner/RequireOwner";
 import { RequireTeamMember } from "./guards/RequireTeamMember/RequireTeamMember";
@@ -40,6 +42,8 @@ export const router = createBrowserRouter([
   { path: "/privacy", element: <LegalPage document="privacy" /> },
   // The client cabinet: public, opened from the private link the agency sends.
   { path: "/portal/:token", element: <ClientPortalPage /> },
+  // iPhone app only: a client signs in with their cabinet link (no account).
+  ...(IS_NATIVE_APP ? [{ path: "/client", element: <ClientLinkPage /> }] : []),
   {
     path: "/",
     element: (

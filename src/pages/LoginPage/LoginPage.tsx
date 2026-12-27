@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { ApiError } from "../../api/client";
+import { IS_NATIVE_APP } from "../../config/platform";
 import { useLocale } from "../../i18n/useLocale";
 import { AuthLayout } from "../../templates/AuthLayout/AuthLayout";
 import styles from "./LoginPage.module.css";
@@ -76,6 +77,14 @@ export function LoginPage() {
           {t.loginPage.registerLink}
         </Link>
       </p>
+      {IS_NATIVE_APP && (
+        <p className={styles.links}>
+          <span>{t.loginPage.clientQuestion}</span>
+          <Link to="/client" className={styles.link}>
+            {t.loginPage.clientLink}
+          </Link>
+        </p>
+      )}
     </AuthLayout>
   );
 }

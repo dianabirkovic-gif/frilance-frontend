@@ -17,6 +17,23 @@ export const en: Dictionary = {
     forgotPassword: "Forgot your password?",
     noAccount: "No account yet?",
     registerLink: "Sign up",
+    clientQuestion: "Are you an agency's client?",
+    clientLink: "Sign in with your link",
+  },
+  clientLink: {
+    title: "Client sign-in",
+    intro: "Paste the link to your cabinet that your agency sent you. The app will remember it on this phone.",
+    linkLabel: "Cabinet link",
+    linkPlaceholder: "https://vedy.com.ua/portal/…",
+    linkHint: "No password needed: the link is your sign-in.",
+    submitIdle: "Open cabinet",
+    submitLoading: "Checking...",
+    notALink: "This doesn't look like a cabinet link. Copy the whole link from your agency's message.",
+    linkNotValid: "This link no longer works. Ask your agency for a new one.",
+    checkFailed: "Couldn't check the link. Check your connection and try again.",
+    savedTitle: "Cabinets on this phone",
+    agencyQuestion: "From the agency?",
+    agencyLink: "Sign in with a password",
   },
   authForm: {
     emailInvalid: "Enter a valid email",
@@ -505,6 +522,8 @@ export const en: Dictionary = {
     reload: "Reload page",
   },
   clientPortal: {
+    appSignOut: "Sign out",
+    appOtherCabinet: "Another cabinet",
     telegram: {
       title: "Telegram notifications",
       hint: "New content to approve, reminders and finished requests, right in Telegram.",

@@ -15,6 +15,7 @@ import type { FirstSteps } from "../api/firstSteps";
 import type { SectionSettings } from "../api/settings";
 import type { TelegramStatus } from "../api/telegram";
 import type { FinanceGoal } from "../api/financeGoal";
+import type { Portal } from "../api/portal";
 
 const FULL = { CLIENTS: "FULL", CONTENT: "FULL", TARGET: "FULL", FINANCE: "FULL", ANALYTICS: "FULL" } as const;
 
@@ -246,6 +247,44 @@ const SECTIONS: SectionSettings = { switchable: ["TARGET", "FINANCE", "ANALYTICS
 const TELEGRAM: TelegramStatus = { available: true, connected: true, botUrl: null };
 const GOAL: FinanceGoal = { revenueGoal: 60000, taxPercent: 5, since: null };
 
+/** The cabinet link a demo client signs in with (any value works: the demo knows only this one). */
+export const DEMO_CABINET_TOKEN = "demo-cabinet-lumi-2026";
+
+function portal(month: string, today: Date): Portal {
+  const lumi = posts(today).filter((post) => post.scheduledDate.startsWith(month)).slice(0, 4);
+  return {
+    clientName: "Студія краси Lumi",
+    agencyName: "Money Agency",
+    month,
+    contentEnabled: true,
+    targetEnabled: false,
+    posts: lumi.map((post, i) => ({
+      id: post.id,
+      date: post.scheduledDate,
+      type: post.type,
+      title: post.title,
+      status: i === 0 ? "PUBLISHED" : i === 1 ? "READY" : "REVIEW",
+      platforms: post.platforms,
+      caption: i >= 2 ? "Святкові образи вже чекають на вас ✨ Запис у Direct." : null,
+      clientDecision: i === 1 ? "APPROVED" : null,
+      clientComment: null,
+      clientDecidedBy: i === 1 ? "Олена" : null,
+      media: [],
+      canApprove: true,
+    })),
+    campaigns: [],
+    financeEnabled: false,
+    invoices: [],
+    paymentDetails: null,
+    agreements: null,
+    requests: [],
+    viewerName: "Олена",
+    viewerRole: "OWNER",
+    canApprove: true,
+    canRequest: true,
+  };
+}
+
 /** The demo's answer to one API call, or undefined for "no such thing here" (a 404). */
 export function demoAnswer(method: string, path: string, today: Date = new Date()): unknown {
   const url = new URL(path, "https://demo.invalid");
@@ -276,6 +315,10 @@ export function demoAnswer(method: string, path: string, today: Date = new Date(
       return TEAM;
     case "/content-plan":
       return contentPlan(url.searchParams.get("month") ?? iso(today).slice(0, 7), url.searchParams.get("clientId"), today);
+    case `/portal/${DEMO_CABINET_TOKEN}`:
+      return portal(url.searchParams.get("month") ?? iso(today).slice(0, 7), today);
+    case `/portal/${DEMO_CABINET_TOKEN}/telegram`:
+      return { available: true, connected: false };
     default:
       return undefined;
   }
@@ -302,9 +345,10 @@ export function installDemoApi(): void {
 
 /**
  * For the screenshots: walks the app through its main screens, a few seconds each, so the
- * build machine can photograph each one. `navigate` is the router's.
+ * build machine can photograph each one: the agency's three tabs, then the client's sign-in
+ * screen and their cabinet. `navigate` is the router's.
  */
 export function startDemoTour(navigate: (path: string) => void, stepMs = 12000): void {
-  const stops = ["/", "/clients", "/content"];
+  const stops = ["/", "/clients", "/content", "/client", `/portal/${DEMO_CABINET_TOKEN}`];
   stops.forEach((path, i) => window.setTimeout(() => navigate(path), stepMs * i));
 }

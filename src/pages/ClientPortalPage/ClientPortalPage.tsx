@@ -2,10 +2,12 @@ import { ClientAnswerList } from "../../molecules/ClientAnswerList/ClientAnswerL
 import { PostSaveActions } from "./PostSaveActions";
 import { PortalTelegram } from "./PortalTelegram";
 import { MediaLightbox } from "../../molecules/MediaLightbox/MediaLightbox";
-import { useState, type ReactNode } from "react";
-import { useParams } from "react-router-dom";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../../api/client";
+import { forgetCabinet, rememberCabinet } from "../../config/clientCabinets";
+import { IS_NATIVE_APP } from "../../config/platform";
 import type { ClientRequest } from "../../api/clientWork";
 import {
   createPortalRequest,
@@ -58,6 +60,14 @@ export function ClientPortalPage() {
     retry: (count, err) => !(err instanceof ApiError && err.status === 404) && count < 2,
   });
 
+  // The iPhone app keeps every cabinet it has opened, the latest first, so the next launch
+  // reopens it (see config/clientCabinets). The site keeps nothing: there the link is the way in.
+  const clientName = data?.clientName;
+  const agencyName = data?.agencyName ?? null;
+  useEffect(() => {
+    if (IS_NATIVE_APP && token && clientName) rememberCabinet({ token, clientName, agencyName });
+  }, [token, clientName, agencyName]);
+
   if (error instanceof ApiError && error.status === 404) {
     return (
       <Shell>
@@ -98,6 +108,7 @@ export function ClientPortalPage() {
   return (
     <Shell>
       <header className={styles.header}>
+        {IS_NATIVE_APP && <AppCabinetActions token={token} />}
         <span className={styles.kicker}>{copy.kicker}</span>
         <h1 className={styles.title}>{data.clientName}</h1>
         {data.agencyName && (
@@ -165,6 +176,29 @@ export function ClientPortalPage() {
 
       <footer className={styles.footer}>{copy.footer}</footer>
     </Shell>
+  );
+}
+
+/** iPhone app only: switch to (or add) another cabinet, or leave this one on this phone. */
+function AppCabinetActions({ token }: { token: string }) {
+  const { t } = useLocale();
+  const navigate = useNavigate();
+  return (
+    <div className={styles.appActions}>
+      <Link to="/client" className={styles.appAction}>
+        {t.clientPortal.appOtherCabinet}
+      </Link>
+      <button
+        type="button"
+        className={styles.appAction}
+        onClick={() => {
+          forgetCabinet(token);
+          navigate("/client", { replace: true });
+        }}
+      >
+        {t.clientPortal.appSignOut}
+      </button>
+    </div>
   );
 }
 

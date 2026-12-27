@@ -5,7 +5,10 @@ import { AuthProvider } from "../hooks/AuthProvider";
 import { LocaleProvider } from "../i18n/LocaleProvider";
 import { ThemeProvider } from "../theme/ThemeProvider";
 import { RouterProvider } from "react-router-dom";
-import { demoAnswer, installDemoApi } from "./demoApi";
+import { DEMO_CABINET_TOKEN, demoAnswer, installDemoApi } from "./demoApi";
+
+// The demo is an iPhone-app build: its router has the client sign-in screen.
+vi.mock("../config/platform", () => ({ IS_NATIVE_APP: true }));
 
 // The app build's absolute API address, set before any module reads it.
 vi.hoisted(() => {
@@ -54,6 +57,8 @@ describe("demo data for the app's screenshots", () => {
     ["/", "Студія краси Lumi"],
     ["/clients", "Кав'ярня «Зерно»"],
     ["/content", "Ранкова кава за 30 секунд"],
+    ["/client", "Вхід для клієнта"],
+    [`/portal/${DEMO_CABINET_TOKEN}`, "Студія краси Lumi"],
   ])("renders %s from the demo data", async (path, text) => {
     installDemoApi();
     window.history.pushState({}, "", path);

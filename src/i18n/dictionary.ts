@@ -45,6 +45,25 @@ export interface Dictionary {
     forgotPassword: string;
     noAccount: string;
     registerLink: string;
+    /** iPhone app only: the way in for an agency's client, who has a cabinet link, not an account. */
+    clientQuestion: string;
+    clientLink: string;
+  };
+  /** iPhone app only: a client signs in with the cabinet link the agency sent them. */
+  clientLink: {
+    title: string;
+    intro: string;
+    linkLabel: string;
+    linkPlaceholder: string;
+    linkHint: string;
+    submitIdle: string;
+    submitLoading: string;
+    notALink: string;
+    linkNotValid: string;
+    checkFailed: string;
+    savedTitle: string;
+    agencyQuestion: string;
+    agencyLink: string;
   };
   /** Shared by the public auth screens (sign-up, forgot / reset password). */
   authForm: {
@@ -468,6 +487,9 @@ export interface Dictionary {
     reload: string;
   };
   clientPortal: {
+    /** iPhone app only: leave this cabinet (the phone forgets its link) / add or switch to another. */
+    appSignOut: string;
+    appOtherCabinet: string;
     telegram: {
       title: string;
       hint: string;
