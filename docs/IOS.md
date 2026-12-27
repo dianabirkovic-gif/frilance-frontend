@@ -36,6 +36,18 @@ Work lives on branch `claude/ios-app`; `main` and the launch branch are untouche
 After changing web code: `npm run build:ios && npx cap sync ios` (the Capacitor CLI needs Node 24+;
 npm 11 keeps the lockfile format).
 
+## TestFlight
+
+`.github/workflows/ios-testflight.yml` signs and uploads a build when a push to `claude/ios-app`
+has `[testflight]` in its commit message. It needs four repository secrets (listed at the top of
+the workflow) from the owner's Apple Developer account; nothing secret lives in the repository.
+Before the first upload the owner creates the app in App Store Connect (My Apps → + → New App:
+iOS, name «Vedy», bundle ID `ua.com.vedy.app` — the bundle ID appears there once the first signed
+archive has registered it, or it can be added under Certificates, Identifiers & Profiles).
+Build number = the workflow run number; version = `MARKETING_VERSION` (1.0).
+Info.plist declares no non-exempt encryption (HTTPS only) and the camera / photo-library texts
+the post editor's file picker needs. iPhone: portrait only.
+
 ## Still to do
 
 1. Server: add `capacitor://localhost` to `CORS_ALLOWED_ORIGINS` (backend reads it as a

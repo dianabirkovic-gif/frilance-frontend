@@ -1,0 +1,71 @@
+# Signs the iPhone app and sends it to TestFlight (App Store Connect). Runs on a push to
+# claude/ios-app whose commit message contains [testflight], and does nothing until the four
+# repository secrets below exist (Settings → Secrets and variables → Actions):
+#   APPLE_TEAM_ID        — Team ID, developer.apple.com → Membership details
+#   ASC_KEY_ID           — App Store Connect → Users and Access → Integrations → key's Key ID
+#   ASC_ISSUER_ID        — the Issuer ID shown on that same page
+#   ASC_KEY_P8_BASE64    — the downloaded AuthKey_XXXX.p8, base64-encoded
+# The key needs the Admin role: Xcode's cloud signing creates the distribution certificate and
+# the profile for ua.com.vedy.app by itself. No certificate or profile is kept in the repository.
+name: iOS TestFlight
+on:
+  push:
+    branches: [claude/ios-app]
+    paths-ignore: ["docs/**", "**/*.md"]
+permissions:
+  contents: read
+jobs:
+  testflight:
+    if: contains(github.event.head_commit.message, '[testflight]')
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+    steps:
+      - name: Stop here until the Apple secrets exist
+        run: |
+          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64; do
+            if [ -z "${!v}" ]; then echo "::error::Secret $v is not set"; exit 1; fi
+          done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Pick the newest Xcode 26+ (App Store uploads need the iOS 26 SDK)
+        run: |
+          XC=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$XC" ] || { echo "No Xcode 26 on this runner"; exit 1; }
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+      - run: npm ci
+      - run: npm run build:ios
+      - run: npx cap sync ios
+      - name: Put the App Store Connect key in place
+        run: |
+          mkdir -p "$RUNNER_TEMP/asc"
+          echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$RUNNER_TEMP/asc/AuthKey.p8"
+          echo "KEY_PATH=$RUNNER_TEMP/asc/AuthKey.p8" >> "$GITHUB_ENV"
+          sed "s/TEAM_ID_PLACEHOLDER/$APPLE_TEAM_ID/" ios/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
+      - name: Archive (signed by Xcode's cloud signing)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Vedy.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            archive | tail -40
+      - name: Upload to App Store Connect (TestFlight)
+        run: |
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Vedy.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            | tail -40
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/asc"
