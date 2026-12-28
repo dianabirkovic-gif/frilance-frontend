@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { saveFile } from "../../utils/saveFile/saveFile";
 import {
   clientFilesQueryKey,
   deleteClientFile,
@@ -18,18 +19,11 @@ export function useClientFileMutations(clientId: string) {
   return {
     upload: useMutation({ mutationFn: (file: File) => uploadClientFile(clientId, file), onSuccess: refresh }),
     remove: useMutation({ mutationFn: (id: string) => deleteClientFile(clientId, id), onSuccess: refresh }),
-    /** Fetches with the bearer token, then hands the browser a download — a plain link could not send it. */
+    /** Fetches with the bearer token, then hands it over (download, or the share sheet in the app) — a plain link could not send the token. */
     download: useMutation({
       mutationFn: async (file: ClientFile) => {
         const blob = await downloadClientFile(clientId, file.id);
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement("a");
-        anchor.href = url;
-        anchor.download = file.name;
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-        URL.revokeObjectURL(url);
+        await saveFile(blob, file.name);
       },
     }),
   };

@@ -2,6 +2,8 @@ import { useState } from "react";
 import { portalMediaUrl, type PortalPost } from "../../api/portal";
 import { useLocale } from "../../i18n/useLocale";
 import { canShareFiles, copyText, downloadFiles, fetchFiles, shareFiles } from "../../utils/saveToPhone/saveToPhone";
+import { saveFiles } from "../../utils/saveFile/saveFile";
+import { IS_NATIVE_APP } from "../../config/platform";
 import styles from "./ClientPortalPage.module.css";
 
 type SaveState = "idle" | "preparing" | "again" | "done" | "error";
@@ -26,6 +28,18 @@ export function PostSaveActions({ post, token }: { post: PortalPost; token: stri
   }
 
   async function hand(files: File[]) {
+    // The iPhone app: its own share sheet («Зберегти N фото/відео»), not the web one.
+    if (IS_NATIVE_APP) {
+      try {
+        await saveFiles(files);
+        setReady(null);
+        setState("done");
+      } catch {
+        setReady(files);
+        setState("error");
+      }
+      return;
+    }
     if (!canShareFiles(files)) {
       downloadFiles(files);
       setState("done");

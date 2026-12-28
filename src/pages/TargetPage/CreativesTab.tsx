@@ -13,6 +13,7 @@ import { formatBytes } from "../../utils/adMetrics";
 import { ClientFilter } from "./ClientFilter";
 import { CreativePreview } from "./CreativePreview";
 import styles from "./TargetPage.module.css";
+import { saveFile } from "../../utils/saveFile/saveFile";
 import { useCreatives, useDeleteCreative, useUploadCreative } from "./useTargetAds";
 
 /**
@@ -60,14 +61,7 @@ export function CreativesTab() {
 
   async function handleDownload(creative: Creative) {
     const blob = await getCreativeContent(creative.id);
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = creative.originalName;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
+    await saveFile(blob, creative.originalName);
   }
 
   async function handleConfirmDeletion() {
