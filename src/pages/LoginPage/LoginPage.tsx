@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { ApiError } from "../../api/client";
 import { useLocale } from "../../i18n/useLocale";
@@ -10,6 +10,8 @@ import styles from "./LoginPage.module.css";
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const accountDeleted = Boolean((location.state as { accountDeleted?: boolean } | null)?.accountDeleted);
   const { t } = useLocale();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -40,6 +42,11 @@ export function LoginPage() {
 
   return (
     <AuthLayout onSubmit={handleSubmit}>
+      {accountDeleted && (
+        <div className={styles.notice} role="status">
+          {t.loginPage.accountDeleted}
+        </div>
+      )}
       <label className={styles.field}>
         <span>{t.loginPage.email}</span>
         <input

@@ -17,6 +17,7 @@ export const en: Dictionary = {
     forgotPassword: "Forgot your password?",
     noAccount: "No account yet?",
     registerLink: "Sign up",
+    accountDeleted: "Account deleted.",
   },
   authForm: {
     emailInvalid: "Enter a valid email",
@@ -134,7 +135,8 @@ export const en: Dictionary = {
       loadErrorPrefix: "Could not load the trash. ",
       retry: "Try again",
       empty: "The trash is empty. Deleted clients will appear here.",
-      hintTemplate: "A deleted client is kept for {days} days with all its posts, campaigns, files and notes. Restoring brings it back as it was; after that it is deleted for good.",
+      hintTemplate:
+        "A deleted client is kept for {days} days with all its posts, campaigns, files and notes. Restoring brings it back as it was; after that it is deleted for good.",
       headers: { client: "Client", deleted: "Deleted", purge: "Deleted for good" },
       deletedByTemplate: "{name}",
       purgeInTemplate: "in {days} days",
@@ -159,7 +161,20 @@ export const en: Dictionary = {
   calendar: {
     weekdaysShort: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     weekdaysLong: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-    monthsShort: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    monthsShort: [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ],
   },
   contentPlanPage: {
     dragHint: "Drag a post to another day. On a phone, press and hold it first.",
@@ -183,7 +198,8 @@ export const en: Dictionary = {
     clientFilterLabelTemplate: "Client: {client}",
     allClients: "all",
     deleteConfirmTitle: "Delete the post?",
-    deleteConfirmMessageTemplate: "\u201C{title}\u201D will be removed from the content plan. This can't be undone.",
+    deleteConfirmMessageTemplate:
+      "\u201C{title}\u201D will be removed from the content plan. This can't be undone.",
   },
   contentPlanBoard: {
     authorTemplate: "Author: {name}",
@@ -210,28 +226,36 @@ export const en: Dictionary = {
     },
   },
   apiError: {
-    clientCompleted: "Cooperation with this client is completed — no new posts or tasks can be added for them.",
+    clientCompleted:
+      "Cooperation with this client is completed — no new posts or tasks can be added for them.",
     noteTooLong: "The note is too long. Shorten it and try saving again.",
     dueBeforeIssue: "The due date cannot come before the issue date.",
     fileTooLarge: "The file is too large. Files and images are limited to 10 MB, videos to 100 MB.",
     unsupportedFileType: "This file type is not supported.",
     tooManyFiles: "A post can have 20 files at most.",
     invalidCampaignStat: "Clicks and reach cannot exceed impressions.",
-    invalidCampaignPeriod: "Invalid period: the start must not be after the end (at most 366 days).",
-    invalidFunnelPeriod: "Add the dates the ads ran: a funnel verdict means little without its period.",
-    remindedRecently: "A reminder about this invoice already went out today. You can send the next one tomorrow.",
+    invalidCampaignPeriod:
+      "Invalid period: the start must not be after the end (at most 366 days).",
+    invalidFunnelPeriod:
+      "Add the dates the ads ran: a funnel verdict means little without its period.",
+    remindedRecently:
+      "A reminder about this invoice already went out today. You can send the next one tomorrow.",
     telegramNotConfigured: "Telegram isn’t set up on the server yet. Please try again later.",
-    accountDeactivated: "The owner of this agency closed your access. If this is a mistake, please contact them.",
+    accountDeactivated:
+      "The owner of this agency closed your access. If this is a mistake, please contact them.",
     requestTitleRequired: "Say briefly what needs to be done.",
     loadNetwork: "Can’t reach the server. Check your connection and try again.",
     loadSignedOut: "Your session has ended. Sign out and sign in again.",
-    loadForbidden: "You don’t have access to this section. If your access just changed, reload the page.",
+    loadForbidden:
+      "You don’t have access to this section. If your access just changed, reload the page.",
     loadNotFound: "This no longer exists.",
     loadServer: "The server didn’t answer properly. Try again a little later.",
     invalidLink: "That doesn't look like a link. Copy the address from the browser, e.g. https://…",
     tooManyLinks: "This client already has too many links. Remove the ones you don't need.",
-    tooManyOpenRequests: "Many new requests are already waiting for the team. Try again a little later or write directly.",
-    clientHasNoEmail: "The client’s card has no contact email, so there’s nowhere to send the reminder.",
+    tooManyOpenRequests:
+      "Many new requests are already waiting for the team. Try again a little later or write directly.",
+    clientHasNoEmail:
+      "The client’s card has no contact email, so there’s nowhere to send the reminder.",
     notRemindable: "You can only send a reminder about unpaid income from a client.",
     paymentDetailsTooLong: "Payment details are too long: up to 2000 characters.",
   },
@@ -266,9 +290,13 @@ export const en: Dictionary = {
       platforms: "Where it goes out",
       caption: "Text for the client",
     },
-    noteHint: "The brief, the references, what was agreed — whatever is worth having to hand before publishing.",
+    noteHint:
+      "The brief, the references, what was agreed — whatever is worth having to hand before publishing.",
     captionHint: "The client sees this text in their portal. They never see the note below.",
-    clientAnswer: { APPROVED: "The client approved", CHANGES_REQUESTED: "The client asked for changes" },
+    clientAnswer: {
+      APPROVED: "The client approved",
+      CHANGES_REQUESTED: "The client asked for changes",
+    },
     check: {
       title: "Agency check",
       waiting: "Waiting for the check: the client doesn't see it yet.",
@@ -358,7 +386,8 @@ export const en: Dictionary = {
   },
   clientPortalLink: {
     title: "Client portal",
-    intro: "A private link for the client. They open it with no sign-up or password, see their content plan and ad results, and approve posts.",
+    intro:
+      "A private link for the client. They open it with no sign-up or password, see their content plan and ad results, and approve posts.",
     loading: "Loading…",
     loadError: "Couldn’t load the link.",
     create: "Create link",
@@ -369,7 +398,8 @@ export const en: Dictionary = {
     replace: "New link",
     replaceConfirm: "The old link will stop working. Create a new one?",
     revoke: "Turn off",
-    revokeConfirm: "The client won’t be able to open the portal with this link any more. Turn it off?",
+    revokeConfirm:
+      "The client won’t be able to open the portal with this link any more. Turn it off?",
     createdTemplate: "Link created {date}",
     whatClientSees: [
       "Posts you sent for approval, ready or published. The client never sees drafts.",
@@ -383,13 +413,20 @@ export const en: Dictionary = {
     noRights: "Only someone who can edit clients can create the link.",
     actionError: "That didn’t work. Try again.",
     peopleTitle: "People on the client's side",
-    peopleIntro: "Each person gets their own link and their own access. Everyone sees the content plan.",
+    peopleIntro:
+      "Each person gets their own link and their own access. Everyone sees the content plan.",
     empty: "Nobody added yet. Add the client's owner, administrator or manager.",
     addPerson: "+ Add person",
     nameLabel: "Name",
     namePlaceholder: "For example, Olena",
     roleLabel: "Who",
-    roles: { OWNER: "Owner", ADMIN: "Administrator", MANAGER: "Manager", MARKETER: "Marketer", OTHER: "Other" },
+    roles: {
+      OWNER: "Owner",
+      ADMIN: "Administrator",
+      MANAGER: "Manager",
+      MARKETER: "Marketer",
+      OTHER: "Other",
+    },
     accessTitle: "Can",
     formatsLabel: "Which formats",
     access: {
@@ -407,7 +444,8 @@ export const en: Dictionary = {
   },
   clientWork: {
     requestsTitle: "Client requests",
-    requestsIntro: "What the client sent from their portal. New requests also show in «Today» and arrive in Telegram.",
+    requestsIntro:
+      "What the client sent from their portal. New requests also show in «Today» and arrive in Telegram.",
     loading: "Loading…",
     loadError: "Couldn’t load.",
     retry: "Try again",
@@ -429,8 +467,10 @@ export const en: Dictionary = {
     replyNeeded: "Say why it can't be done, so the client knows.",
     repliedTemplate: "Reply from {date}",
     agreementsTitle: "Agreements",
-    agreementsIntro: "What you agreed with the client: scope, deadlines, price, approval rules. The client sees this in their portal but can’t change it.",
-    agreementsPlaceholder: "E.g.: 12 posts and 20 stories a month. Approvals within 2 working days. Payment by the 5th.",
+    agreementsIntro:
+      "What you agreed with the client: scope, deadlines, price, approval rules. The client sees this in their portal but can’t change it.",
+    agreementsPlaceholder:
+      "E.g.: 12 posts and 20 stories a month. Approvals within 2 working days. Payment by the 5th.",
     save: "Save",
     saving: "Saving…",
     saved: "Saved",
@@ -446,12 +486,30 @@ export const en: Dictionary = {
     doneLabel: "done",
     todoLabel: "not done yet",
     steps: {
-      CLIENT: { title: "Add your first client", hint: "Clients → «Add client»: contacts, package and the day their month starts." },
-      POST: { title: "Plan your first content", hint: "Content plan: a post, Reels or Stories with a date, photos and a caption." },
-      CABINET: { title: "Open a cabinet for the client", hint: "On the client card, the «Cabinet» tab: add a person and send them the link." },
-      TELEGRAM: { title: "Connect Telegram", hint: "Settings → «Connect Telegram»: your plan for the day and clients' answers." },
-      TEAM: { title: "Invite your team", hint: "Team: project managers, SMMs and targetologists with their own access." },
-      PAYMENT_DETAILS: { title: "Fill in your payment details", hint: "Settings: the client sees them in their cabinet and on invoices." },
+      CLIENT: {
+        title: "Add your first client",
+        hint: "Clients → «Add client»: contacts, package and the day their month starts.",
+      },
+      POST: {
+        title: "Plan your first content",
+        hint: "Content plan: a post, Reels or Stories with a date, photos and a caption.",
+      },
+      CABINET: {
+        title: "Open a cabinet for the client",
+        hint: "On the client card, the «Cabinet» tab: add a person and send them the link.",
+      },
+      TELEGRAM: {
+        title: "Connect Telegram",
+        hint: "Settings → «Connect Telegram»: your plan for the day and clients' answers.",
+      },
+      TEAM: {
+        title: "Invite your team",
+        hint: "Team: project managers, SMMs and targetologists with their own access.",
+      },
+      PAYMENT_DETAILS: {
+        title: "Fill in your payment details",
+        hint: "Settings: the client sees them in their cabinet and on invoices.",
+      },
     },
   },
   landing: {
@@ -463,12 +521,36 @@ export const en: Dictionary = {
     login: "Log in",
     featuresTitle: "Everything you work with every day",
     features: [
-      { icon: "🗓", title: "Content plan", text: "Posts, carousels, Reels, Stories and TikTok a month ahead, with photos, videos and captions." },
-      { icon: "✅", title: "Approvals without chats", text: "The client approves content in their own cabinet by link. In an agency, the owner or a project manager checks it first." },
-      { icon: "👥", title: "Client cabinet", text: "Content, ad results, invoices and requests. Each person on the client's side sees only what you open to them." },
-      { icon: "📈", title: "Ads in plain words", text: "Campaigns, sales and payback: did the client earn on the money they put in." },
-      { icon: "💰", title: "Money under control", text: "Who should pay, who is overdue, PDF invoices and team pay." },
-      { icon: "🔔", title: "Telegram assistant", text: "Your plan for the day at 9:00, reminders about meetings and shoots, clients' answers." },
+      {
+        icon: "🗓",
+        title: "Content plan",
+        text: "Posts, carousels, Reels, Stories and TikTok a month ahead, with photos, videos and captions.",
+      },
+      {
+        icon: "✅",
+        title: "Approvals without chats",
+        text: "The client approves content in their own cabinet by link. In an agency, the owner or a project manager checks it first.",
+      },
+      {
+        icon: "👥",
+        title: "Client cabinet",
+        text: "Content, ad results, invoices and requests. Each person on the client's side sees only what you open to them.",
+      },
+      {
+        icon: "📈",
+        title: "Ads in plain words",
+        text: "Campaigns, sales and payback: did the client earn on the money they put in.",
+      },
+      {
+        icon: "💰",
+        title: "Money under control",
+        text: "Who should pay, who is overdue, PDF invoices and team pay.",
+      },
+      {
+        icon: "🔔",
+        title: "Telegram assistant",
+        text: "Your plan for the day at 9:00, reminders about meetings and shoots, clients' answers.",
+      },
     ],
     flowTitle: "How the work goes",
     flow: [
@@ -546,7 +628,13 @@ export const en: Dictionary = {
     fromTemplate: "by {agency}",
     prevMonth: "Previous month",
     nextMonth: "Next month",
-    tabs: { content: "Content plan", ads: "Ads", payments: "Payments", requests: "Requests", agreements: "Agreements" },
+    tabs: {
+      content: "Content plan",
+      ads: "Ads",
+      payments: "Payments",
+      requests: "Requests",
+      agreements: "Agreements",
+    },
     requests: {
       intro: "Need something done? Write to the team here. The team sees urgent requests first.",
       titleLabel: "What needs to be done",
@@ -567,7 +655,8 @@ export const en: Dictionary = {
     },
     agreementsIntro: "What we agreed with you. If something has changed, write to us.",
     waitingTemplate: "Waiting for your approval: {count}",
-    waitingOthersTemplate: "Waiting for approval: {count}. Someone else on your side approves them.",
+    waitingOthersTemplate:
+      "Waiting for approval: {count}. Someone else on your side approves them.",
     nothingWaiting: "Nothing is waiting for approval right now.",
     emptyContent: "No posts to review for this month yet.",
     emptyAds: "No ads ran this month.",
@@ -618,13 +707,30 @@ export const en: Dictionary = {
       light: "Light",
       dark: "Dark",
     },
+    deleteAccount: {
+      title: "Delete account",
+      hintOwner:
+        "The whole agency will be deleted: clients, content plan, files, finances and the team. Your team and clients lose access at once. The data is kept for 30 more days in case of a mistake, then it is gone for good.",
+      hintFreelancer:
+        "Everything of yours will be deleted: clients, content plan, files and finances, and your clients' cabinets stop opening. The data is kept for 30 more days in case of a mistake, then it is gone for good.",
+      hintMember:
+        "Only your own account will be deleted. Clients and the agency's work stay with the owner. The data is kept for 30 more days in case of a mistake, then it is gone for good.",
+      open: "Delete account",
+      password: "Enter your password to confirm",
+      confirm: "Delete for good",
+      confirmLoading: "Deleting…",
+      cancel: "Cancel",
+      wrongPassword: "Wrong password.",
+      error: "Couldn't delete the account. Please try again.",
+    },
     title: "Settings",
     subtitle: "Sections, payments and notifications",
     loading: "Loading…",
     loadError: "Couldn’t load the settings.",
     retry: "Try again",
     sectionsTitle: "Sections",
-    sectionsHint: "A section that’s off disappears from the menu and the overview for everyone in your account. Nothing is deleted: switch it back on and it all returns.",
+    sectionsHint:
+      "A section that’s off disappears from the menu and the overview for everyone in your account. Nothing is deleted: switch it back on and it all returns.",
     sectionHints: {
       CONTENT: "Content plan, posts, stories and approvals",
       TARGET: "Ad campaigns, targeting tasks, sales and payback",
@@ -636,35 +742,43 @@ export const en: Dictionary = {
     keepOneNote: "The content plan and targeting can’t both be off: you need one of them to work.",
     teamNote: "What each team member sees is set in Team.",
     paymentsTitle: "Payments",
-    paymentsHint: "Clients see these details in their cabinet, on the Payments tab, and in an invoice reminder email.",
+    paymentsHint:
+      "Clients see these details in their cabinet, on the Payments tab, and in an invoice reminder email.",
     paymentDetailsLabel: "Payment details",
-    paymentDetailsPlaceholder: "Company or sole proprietor name\nIBAN …\nTax ID …\nPayment reference: SMM services",
+    paymentDetailsPlaceholder:
+      "Company or sole proprietor name\nIBAN …\nTax ID …\nPayment reference: SMM services",
     reminderEmailsLabel: "Email me every morning about payments",
-    reminderEmailsHint: "At 9:00: invoices due today, overdue since yesterday, then once a week until you mark them paid.",
+    reminderEmailsHint:
+      "At 9:00: invoices due today, overdue since yesterday, then once a week until you mark them paid.",
     save: "Save",
     saving: "Saving…",
     saved: "Saved",
     telegramTitle: "Telegram notifications",
-    telegramHint: "The bot messages you when a client approves a post, asks for changes or sends a request (if the post is yours or you look after that client), and sends your plan of the day and event reminders.",
+    telegramHint:
+      "The bot messages you when a client approves a post, asks for changes or sends a request (if the post is yours or you look after that client), and sends your plan of the day and event reminders.",
     telegramConnected: "Connected",
     telegramNotConnected: "Not connected",
     telegramConnect: "Connect Telegram",
     telegramConnecting: "Preparing the link…",
     telegramOpenBot: "Open the bot in Telegram",
-    telegramLinkNote: "Open the bot and press “Start”. The link works for 30 minutes, and this page updates by itself.",
+    telegramLinkNote:
+      "Open the bot and press “Start”. The link works for 30 minutes, and this page updates by itself.",
     telegramDisconnect: "Disconnect",
     telegramUnavailable: "Telegram notifications will work once the bot is set up on the server.",
     telegramNoticesTitle: "What else to send",
     telegramMorningPlan: "Plan of the day at 9:00",
-    telegramMorningPlanHint: "Events, posts to publish, posts waiting for the client's approval and open requests.",
+    telegramMorningPlanHint:
+      "Events, posts to publish, posts waiting for the client's approval and open requests.",
     telegramEventReminders: "Event reminders",
     telegramEventRemindersHint: "An hour before a Zoom call, a shoot or a meeting.",
     telegramPayments: "Client payments at 9:00",
     telegramPaymentsHint: "Who should pay today and who is overdue.",
     telegramTeamActivity: "Team activity",
-    telegramTeamActivityHint: "When someone on the team adds a post, sends it to the client for approval or publishes it. Plain text edits stay quiet.",
+    telegramTeamActivityHint:
+      "When someone on the team adds a post, sends it to the client for approval or publishes it. Plain text edits stay quiet.",
     telegramAllClients: "All clients",
-    telegramAllClientsHint: "Turn off to hear only about clients whose team you are on. Your team already hears only about their own clients.",
+    telegramAllClientsHint:
+      "Turn off to hear only about clients whose team you are on. Your team already hears only about their own clients.",
     contentCheck: {
       title: "Agency check",
       hint: "The owner or a project manager checks content before the client sees it.",
@@ -732,8 +846,14 @@ export const en: Dictionary = {
   },
   funnelLibrary: {
     subtitle: "Funnel library by niche",
-    intro: "Proven ad funnels for different niches. Open a niche, pick a funnel for a campaign, then mark whether it worked.",
-    funnelCount: { one: "{count} funnel", few: "{count} funnels", many: "{count} funnels", other: "{count} funnels" },
+    intro:
+      "Proven ad funnels for different niches. Open a niche, pick a funnel for a campaign, then mark whether it worked.",
+    funnelCount: {
+      one: "{count} funnel",
+      few: "{count} funnels",
+      many: "{count} funnels",
+      other: "{count} funnels",
+    },
     back: "All niches",
     when: "When to use",
     budget: "Budget",
@@ -765,8 +885,10 @@ export const en: Dictionary = {
     costPerSale: "Cost per sale",
     leadToSale: "Lead → sale",
     profit: "Profit from ads",
-    paybackTemplate: "Spent {spend}, got back {revenue}: {perHryvnia} UAH for every hryvnia of ads.",
-    paybackLossTemplate: "Spent {spend}, got back {revenue}: the ads haven't paid off yet, {perHryvnia} UAH for every hryvnia.",
+    paybackTemplate:
+      "Spent {spend}, got back {revenue}: {perHryvnia} UAH for every hryvnia of ads.",
+    paybackLossTemplate:
+      "Spent {spend}, got back {revenue}: the ads haven't paid off yet, {perHryvnia} UAH for every hryvnia.",
     paybackMissing: "Payback shows up once you add the client's sales and revenue.",
   },
   campaignsTab: {
@@ -789,7 +911,12 @@ export const en: Dictionary = {
       "The campaign “{name}” will be deleted with all its statistics. Creatives stay, but are unlinked from it.",
     funnelLabel: "Funnel:",
     funnelPeriodTemplate: "{from} — {to} · {days}",
-    funnelDays: { one: "{count} day", few: "{count} days", many: "{count} days", other: "{count} days" },
+    funnelDays: {
+      one: "{count} day",
+      few: "{count} days",
+      many: "{count} days",
+      other: "{count} days",
+    },
   },
   campaignDrawer: {
     createTitle: "New campaign",
@@ -809,7 +936,8 @@ export const en: Dictionary = {
       funnelFrom: "Ads ran from",
       funnelTo: "to",
     },
-    funnelPeriodHint: "Filled in from the days with stats. Change it if your verdict is about another period.",
+    funnelPeriodHint:
+      "Filled in from the days with stats. Change it if your verdict is about another period.",
     noFunnel: "No funnel",
     outcomeNotYet: "Too early to say",
     funnelNotePlaceholder: "What worked or not: creative, audience, offer…",
@@ -844,7 +972,8 @@ export const en: Dictionary = {
     deleteRowConfirm: "Delete this day's data?",
     editRow: "Edit",
     resultsTitle: "Sales and revenue",
-    resultsHint: "For a day, a week or a month, whichever suits. With many sales, upload a file from the CRM or shop.",
+    resultsHint:
+      "For a day, a week or a month, whichever suits. With many sales, upload a file from the CRM or shop.",
     resultFields: { from: "From", to: "To", sales: "Sales", revenue: "Revenue, ₴" },
     saveResult: "Add sales",
     resultsEmpty: "No sales entered yet.",
@@ -863,7 +992,8 @@ export const en: Dictionary = {
     eachRowIsASale: "— each row = 1 sale —",
     noRows: "The file has no day that can be loaded. Check the Date column.",
     summaryTemplate: "Days: {days}, sales: {sales}, revenue: {revenue}.",
-    problemsTemplate: "These rows were left out because the amount or count isn't a number: {lines}.",
+    problemsTemplate:
+      "These rows were left out because the amount or count isn't a number: {lines}.",
     doneTemplate: "Done: {created} days added, {updated} updated.",
     submit: "Load sales",
   },
@@ -876,7 +1006,8 @@ export const en: Dictionary = {
     fileUnreadable: "Could not read the file.",
     noTable: "No table was found in the file. Check that it is a CSV export of a report.",
     mappingTitle: "What each column means",
-    mappingHint: "Columns were recognised automatically. Check them and fix if needed — especially Leads: in Meta it is the Results column of the kind you count as a lead.",
+    mappingHint:
+      "Columns were recognised automatically. Check them and fix if needed — especially Leads: in Meta it is the Results column of the kind you count as a lead.",
     fields: {
       date: "Date",
       spend: "Spend",
@@ -892,7 +1023,8 @@ export const en: Dictionary = {
     dateFormatUs: "month/day (03/04 = 4 March)",
     campaignFilterLabel: "Campaign in the file",
     campaignFilterPlaceholder: "Choose a campaign from the file",
-    campaignFilterHint: "The file has several campaigns. Only the chosen one is imported — otherwise their days would be added together.",
+    campaignFilterHint:
+      "The file has several campaigns. Only the chosen one is imported — otherwise their days would be added together.",
     previewTitle: "What will be imported",
     summaryTemplate: "Days to import: {count} (new: {created}, replacing existing: {updated}).",
     skippedTemplate: "Non-data rows skipped: {count} (titles, totals).",
@@ -950,7 +1082,8 @@ export const en: Dictionary = {
     submitLoading: "Generating…",
     rangeInvalid: "Set a period: the start must not be after the end.",
     rangeTooLong: "The period is too long. The maximum is 366 days.",
-    noData: "There are no statistics for this client in this period. Enter data in the Campaigns tab.",
+    noData:
+      "There are no statistics for this client in this period. Enter data in the Campaigns tab.",
     loadError: "Could not generate the report. Try again.",
     pdf: {
       title: "Advertising report",
@@ -966,7 +1099,8 @@ export const en: Dictionary = {
       },
       headers: { campaign: "Campaign", platform: "Platform", date: "Date" },
       insights: {
-        summaryTemplate: "Over the period {spend} was spent and {leads} leads were generated, at an average of {cpl} per lead.",
+        summaryTemplate:
+          "Over the period {spend} was spent and {leads} leads were generated, at an average of {cpl} per lead.",
         summaryNoLeadsTemplate: "Over the period {spend} was spent. No leads were recorded.",
         roasTemplate: "Revenue was {revenue}, ROAS {roas}.",
         bestCampaignTemplate:
@@ -1038,20 +1172,23 @@ export const en: Dictionary = {
     inviteButton: "Invite member",
     subtitleTemplate: "{count} members",
     removeTitle: "Remove from the team",
-    removeMessageTemplate: "“{name}” will no longer be able to sign in to the agency. Clients, posts, finances and everything filled in stay with the agency.",
+    removeMessageTemplate:
+      "“{name}” will no longer be able to sign in to the agency. Clients, posts, finances and everything filled in stay with the agency.",
     replacementLabel: "Who takes over the clients",
     replacementNone: "Nobody yet, I’ll choose in the client card",
     removeConfirm: "Remove",
     removedTemplate: "“{name}” no longer has access.",
     handedOverTemplate: "Clients ({count}) handed over to: {replacement}.",
-    unassignedTemplate: "Clients ({count}) have nobody in charge yet: you can choose someone in the client card.",
+    unassignedTemplate:
+      "Clients ({count}) have nobody in charge yet: you can choose someone in the client card.",
     removeError: "Couldn’t remove. Please try again.",
     reactivatedTemplate: "“{name}” has access again.",
     reactivateError: "Couldn’t give access back. Please try again.",
   },
   teamTable: {
     normLabel: "Client norm",
-    normHint: "How many clients this person can handle at once, 1 to 100. Leave it empty to clear it.",
+    normHint:
+      "How many clients this person can handle at once, 1 to 100. Leave it empty to clear it.",
     empty: "No team members yet.",
     headers: {
       member: "Member",
@@ -1069,7 +1206,8 @@ export const en: Dictionary = {
     editAccessAction: "Edit access",
     revokeAction: "Cancel invite",
     revokeConfirmTitle: "Cancel invite",
-    revokeConfirmMessageTemplate: "Cancel the invite for \"{name}\"? The account will be deleted and can be invited again.",
+    revokeConfirmMessageTemplate:
+      'Cancel the invite for "{name}"? The account will be deleted and can be invited again.',
     revokeErrorFallback: "Couldn't cancel the invite. Please try again.",
     removeAction: "Remove",
     reactivateAction: "Give access back",
@@ -1095,10 +1233,11 @@ export const en: Dictionary = {
       role: "Role",
     },
     accessTitle: "Section access",
-    accessNote: "The role only fills these in to start — what you pick here is what the member gets.",
+    accessNote:
+      "The role only fills these in to start — what you pick here is what the member gets.",
     successTitle: "Invite created",
     successIntroTemplate:
-      "Send this link to \"{name}\" directly (e.g. Slack) — the system doesn't email it. The link only works once.",
+      'Send this link to "{name}" directly (e.g. Slack) — the system doesn\'t email it. The link only works once.',
     linkLabel: "Activation link",
     copyButton: "Copy",
     copiedButton: "Copied",
@@ -1202,8 +1341,10 @@ export const en: Dictionary = {
     callAriaLabel: "Call",
     messageAriaLabel: "Send a message",
     archiveIdle: "Archive",
-    archiveDeletesTemplate: "This client's posts, photos, videos and files will be deleted on {date}. Download what you need or bring the client back from the archive.",
-    archiveCleared: "This client's posts, photos, videos and files were deleted after 30 days in the archive. Payment records stay.",
+    archiveDeletesTemplate:
+      "This client's posts, photos, videos and files will be deleted on {date}. Download what you need or bring the client back from the archive.",
+    archiveCleared:
+      "This client's posts, photos, videos and files were deleted after 30 days in the archive. Payment records stay.",
     archiving: "Archiving...",
     archiveDone: "Archived",
     tabs: {
@@ -1230,7 +1371,8 @@ export const en: Dictionary = {
     sectionActivity: "Recent activity",
     activityEmpty: "No activity yet.",
     archiveConfirmTitle: "Archive client",
-    archiveConfirmMessageTemplate: "Archive client “{name}”? After 30 days Vedy deletes its posts, photos, videos and files. Payment records stay, and until then you can bring the client back.",
+    archiveConfirmMessageTemplate:
+      "Archive client “{name}”? After 30 days Vedy deletes its posts, photos, videos and files. Payment records stay, and until then you can bring the client back.",
     archiveErrorFallback: "Couldn't archive the client. Please try again.",
     deleteIdle: "Delete",
     deleteConfirmTitle: "Delete the client?",
@@ -1265,7 +1407,8 @@ export const en: Dictionary = {
   },
   clientFilesTab: {
     linksTitle: "Links",
-    linksHint: "Brief, Google Photos, Canva, contract: a name and a link. The files stay where they are.",
+    linksHint:
+      "Brief, Google Photos, Canva, contract: a name and a link. The files stay where they are.",
     linkTitle: "Name",
     linkTitlePlaceholder: "For example, Brief",
     linkUrl: "Link address",
@@ -1275,7 +1418,8 @@ export const en: Dictionary = {
     open: "Open",
     deleteLinkConfirmTitle: "Delete the link?",
     filesTitle: "Small files",
-    hintTemplate: "Up to {limit} MB: a logo, a contract, a small document. Big folders are better added as a link.",
+    hintTemplate:
+      "Up to {limit} MB: a logo, a contract, a small document. Big folders are better added as a link.",
     upload: "Upload file",
     uploading: "Uploading…",
     empty: "No files yet.",
@@ -1287,8 +1431,10 @@ export const en: Dictionary = {
     tooLarge: "The file is too large. The limit is 10 MB.",
     unsupportedType: "This file type is not supported.",
     deleteConfirmTitle: "Delete this file?",
-    deleteConfirmMessageTemplate: "“{name}” will be deleted for the whole team. This cannot be undone.",
-    readOnly: "You have read-only access — files are uploaded by whoever has full access to clients.",
+    deleteConfirmMessageTemplate:
+      "“{name}” will be deleted for the whole team. This cannot be undone.",
+    readOnly:
+      "You have read-only access — files are uploaded by whoever has full access to clients.",
   },
   clientPlan: {
     loading: "Loading the client's path and package...",
@@ -1512,7 +1658,8 @@ export const en: Dictionary = {
     allClients: "all",
     typeFilterAll: "All operations",
     deleteConfirmTitle: "Delete this operation?",
-    deleteConfirmMessageTemplate: "“{title}” will be gone from the register for good, and the month's totals will be recalculated.",
+    deleteConfirmMessageTemplate:
+      "“{title}” will be gone from the register for good, and the month's totals will be recalculated.",
   },
   contentPlanExport: {
     button: "Export to PDF",
@@ -1550,9 +1697,16 @@ export const en: Dictionary = {
     nextMonth: "Next month",
     paidLabel: "Paid",
     pendingLabel: "Awaiting payment",
-    privacyNote: "Only your own payouts are shown here. Other team members cannot see your pay, and you cannot see theirs.",
+    privacyNote:
+      "Only your own payouts are shown here. Other team members cannot see your pay, and you cannot see theirs.",
     empty: "No payouts this month.",
-    headers: { payment: "Payout", date: "Date", method: "Method", status: "Status", amount: "Amount" },
+    headers: {
+      payment: "Payout",
+      date: "Date",
+      method: "Method",
+      status: "Status",
+      amount: "Amount",
+    },
   },
   invoicePdf: {
     title: "Invoice",
@@ -1576,9 +1730,11 @@ export const en: Dictionary = {
   planPage: {
     launchName: "Free",
     launchPrice: "0 UAH while we launch",
-    launchStatus: "While we launch, every feature is open for free, with no limits. No card needed.",
+    launchStatus:
+      "While we launch, every feature is open for free, with no limits. No card needed.",
     launchReviewHeading: "Tell us what to improve",
-    launchReviewText: "What you like, what gets in the way, what is missing. We read every review and build Vedy around them.",
+    launchReviewText:
+      "What you like, what gets in the way, what is missing. We read every review and build Vedy around them.",
     title: "Plan",
     loading: "Loading your plan…",
     loadErrorPrefix: "Couldn't load your plan",
@@ -1596,7 +1752,12 @@ export const en: Dictionary = {
     freeStatus: "Free for good, team included",
     paymentSoon: "Card payments are coming soon. Until then, you can use the service for free.",
     days: { one: "{count} day", few: "{count} days", many: "{count} days", other: "{count} days" },
-    weeks: { one: "{count} week", few: "{count} weeks", many: "{count} weeks", other: "{count} weeks" },
+    weeks: {
+      one: "{count} week",
+      few: "{count} weeks",
+      many: "{count} weeks",
+      other: "{count} weeks",
+    },
     reviewBonusHeadingTemplate: "Get another {period} free",
     reviewBonusText:
       "Write an honest review: what you like and what could be better. Any review counts, whether it's praise or criticism.",
@@ -1612,7 +1773,8 @@ export const en: Dictionary = {
     reviewTooShort: "Your review is too short: please write at least 20 characters.",
     reviewLimit: "You've already sent several reviews today. Please try again tomorrow.",
     reviewError: "Couldn't send your review. Please try again.",
-    reviewTelegram: "You can also use Telegram: connect the bot in Settings and send it /feedback with your review.",
+    reviewTelegram:
+      "You can also use Telegram: connect the bot in Settings and send it /feedback with your review.",
     reviewTelegramLink: "Open the bot",
     support: "Questions and support: Telegram bot and email.",
   },
@@ -1651,7 +1813,8 @@ export const en: Dictionary = {
     close: "Close",
     detailsSection: "Details",
     paymentStatusSection: "Payment status",
-    overdueNotice: "This invoice is overdue — its deadline has passed. Mark it paid once the money arrives.",
+    overdueNotice:
+      "This invoice is overdue — its deadline has passed. Mark it paid once the money arrives.",
     fields: {
       type: "Type",
       title: "Name",
@@ -1676,8 +1839,10 @@ export const en: Dictionary = {
     deleteLabel: "Delete operation",
     remindClient: "Remind the client",
     invoicePdfHint: "A PDF invoice for the client, with the payment details from Settings.",
-    reminderHint: "The client gets an email with the amount, due date, your payment details and a link to their cabinet.",
-    reminderConfirmTemplate: "Email {client} a reminder about this invoice at the contact address on their card?",
+    reminderHint:
+      "The client gets an email with the amount, due date, your payment details and a link to their cabinet.",
+    reminderConfirmTemplate:
+      "Email {client} a reminder about this invoice at the contact address on their card?",
     reminderSend: "Send",
     reminderSending: "Sending…",
     reminderCancel: "Cancel",
@@ -1713,13 +1878,15 @@ export const en: Dictionary = {
       OTHER: "Other (company, group 1)",
     },
     pick: "Pick your status and Vedy will work out the month's taxes, show the income limit and remind you of deadlines in Telegram.",
-    other: "For this status taxes are set by hand for now: enter the percent in «Monthly goal» on the overview.",
+    other:
+      "For this status taxes are set by hand for now: enter the percent in «Monthly goal» on the overview.",
     singleTax: "Single tax",
     militaryLevy: "Military levy",
     esv: "Social contribution (ЄСВ)",
     total: "Total this month",
     group3Note: "For group 3 the tax and levy are counted from this month's paid income.",
-    reserveNote: "The «Tax reserve» bar on the overview now uses this sum, so the percent in «Monthly goal» is not needed.",
+    reserveNote:
+      "The «Tax reserve» bar on the overview now uses this sum, so the percent in «Monthly goal» is not needed.",
     reportsNote: {
       FOP2: "Group 2 files its return once a year, within 60 days after the year ends. «How I pay taxes» is only about payments.",
       FOP3: "Group 3 files a return every quarter, within 40 days after the quarter ends, and pays within 10 more days.",
@@ -1727,8 +1894,10 @@ export const en: Dictionary = {
     yearIncome: "Income this year and the group's limit",
     limitWarning: "Income is close to the group's limit. Worth checking with an accountant.",
     next: "Next deadlines",
-    reminders: "A reminder comes in Telegram 5 days before a deadline, if payment reminders are on there.",
-    disclaimerTemplate: "This is a Vedy helper using the {year} rules, not a replacement for an accountant. Deadlines on a weekend move to Monday; public holidays are not counted.",
+    reminders:
+      "A reminder comes in Telegram 5 days before a deadline, if payment reminders are on there.",
+    disclaimerTemplate:
+      "This is a Vedy helper using the {year} rules, not a replacement for an accountant. Deadlines on a weekend move to Monday; public holidays are not counted.",
     error: "Couldn't save. Please try again.",
   },
   financeStrip: {

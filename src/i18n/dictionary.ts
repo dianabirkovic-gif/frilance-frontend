@@ -6,7 +6,12 @@ import type { ClientStage, ClientStatus, MonthItemKey, PaymentTerms } from "../a
 import type { ClientDecision, PostStatus, PostType, SocialPlatform } from "../api/contentPlan";
 import type { EventTag, TodayKind, TodayWhen } from "../api/dashboard";
 import type { TargetTaskKind, TargetTaskStatus } from "../api/target";
-import type { CampaignPlatform, CampaignStatus, CreativeKind, FunnelOutcome } from "../api/targetAds";
+import type {
+  CampaignPlatform,
+  CampaignStatus,
+  CreativeKind,
+  FunnelOutcome,
+} from "../api/targetAds";
 import type { FunnelBudget } from "../data/funnelLibrary";
 import type { FinanceEntryType, PaymentMethod, PaymentStatus } from "../api/finance";
 import type { TeamMemberStatus } from "../api/team";
@@ -15,9 +20,21 @@ import type { PluralForms } from "../utils/plural";
 import type { ChipTone } from "../atoms/Chip/Chip";
 
 export type NavGroupKey = "work" | "business";
-export type NavItemKey = "overview" | "clients" | "content" | "target" | "finance" | "reports" | "analytics" | "team" | "mySalary" | "plan" | "settings";
+export type NavItemKey =
+  | "overview"
+  | "clients"
+  | "content"
+  | "target"
+  | "finance"
+  | "reports"
+  | "analytics"
+  | "team"
+  | "mySalary"
+  | "plan"
+  | "settings";
 export type FilterId = "all" | "active" | "attention" | "archived";
-export type ClientDetailTab = "overview" | "content" | "requests" | "finance" | "files" | "notes" | "portal";
+export type ClientDetailTab =
+  "overview" | "content" | "requests" | "finance" | "files" | "notes" | "portal";
 /** The content plan's three renderings of the same posts — the mockup's view toggle. */
 export type ContentPlanView = "week" | "month" | "list";
 
@@ -45,6 +62,8 @@ export interface Dictionary {
     forgotPassword: string;
     noAccount: string;
     registerLink: string;
+    /** Shown once after «Видалити акаунт» brings the person back here. */
+    accountDeleted: string;
   };
   /** Shared by the public auth screens (sign-up, forgot / reset password). */
   authForm: {
@@ -133,7 +152,10 @@ export interface Dictionary {
       cancel: string;
       save: string;
       error: string;
-      blocks: Record<"today" | "revenue" | "attention" | "content" | "finance" | "team" | "events", string>;
+      blocks: Record<
+        "today" | "revenue" | "attention" | "content" | "finance" | "team" | "events",
+        string
+      >;
     };
     title: string;
     loading: string;
@@ -444,7 +466,10 @@ export interface Dictionary {
     go: string;
     doneLabel: string;
     todoLabel: string;
-    steps: Record<"CLIENT" | "POST" | "CABINET" | "TELEGRAM" | "TEAM" | "PAYMENT_DETAILS", { title: string; hint: string }>;
+    steps: Record<
+      "CLIENT" | "POST" | "CABINET" | "TELEGRAM" | "TEAM" | "PAYMENT_DETAILS",
+      { title: string; hint: string }
+    >;
   };
   landing: {
     kicker: string;
@@ -458,7 +483,14 @@ export interface Dictionary {
     flowTitle: string;
     flow: string[];
     pricesTitle: string;
-    plans: { name: string; price: string; unit: string; for: string; points: string[]; featured: boolean }[];
+    plans: {
+      name: string;
+      price: string;
+      unit: string;
+      for: string;
+      points: string[];
+      featured: boolean;
+    }[];
     bonus: string;
     finalTitle: string;
     terms: string;
@@ -582,6 +614,20 @@ export interface Dictionary {
   settingsPage: {
     title: string;
     appearance: { title: string; hint: string; light: string; dark: string };
+    /** «Видалити акаунт»: what goes depends on who deletes (backend AccountDeletionService). */
+    deleteAccount: {
+      title: string;
+      hintOwner: string;
+      hintFreelancer: string;
+      hintMember: string;
+      open: string;
+      password: string;
+      confirm: string;
+      confirmLoading: string;
+      cancel: string;
+      wrongPassword: string;
+      error: string;
+    };
     subtitle: string;
     loading: string;
     loadError: string;
@@ -895,7 +941,13 @@ export interface Dictionary {
       generatedTemplate: string;
       /** The currency as a word: the PDF's font has no ₴ glyph. */
       currency: string;
-      sections: { totals: string; insights: string; campaigns: string; platforms: string; daily: string };
+      sections: {
+        totals: string;
+        insights: string;
+        campaigns: string;
+        platforms: string;
+        daily: string;
+      };
       headers: { campaign: string; platform: string; date: string };
       insights: {
         summaryTemplate: string;

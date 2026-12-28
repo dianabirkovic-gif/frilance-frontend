@@ -10,6 +10,7 @@ import { useLocale } from "../../i18n/useLocale";
 import { useTheme } from "../../theme/useTheme";
 import { usePageHeader } from "../../templates/AppShell/PageHeaderContext";
 import { ContentCheckSettingsCard } from "./ContentCheckSettingsCard";
+import { DeleteAccountCard } from "./DeleteAccountCard";
 import { PaymentSettingsCard } from "./PaymentSettingsCard";
 import { TelegramSettingsCard } from "./TelegramSettingsCard";
 import styles from "./SettingsPage.module.css";
@@ -36,6 +37,7 @@ export function SettingsPage() {
       {ownsTenant && <ContentCheckSettingsCard />}
       <TelegramSettingsCard />
       <AppearanceCard />
+      <DeleteAccountCard />
     </div>
   );
 }
