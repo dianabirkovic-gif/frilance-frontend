@@ -50,7 +50,7 @@ link in Telegram/Viber opens the app (needs `apple-app-site-association` on the 
 ## TestFlight
 
 `.github/workflows/ios-testflight.yml` signs and uploads a build when a push to `claude/ios-app`
-has `[testflight]` in its commit message. It needs four repository secrets (listed at the top of
+has `[testflight]` in its commit message. It needs four repository secrets (the key as plain text, ASC_KEY_P8) (listed at the top of
 the workflow) from the owner's Apple Developer account; nothing secret lives in the repository.
 Before the first upload the owner creates the app in App Store Connect (My Apps → + → New App:
 iOS, name «Vedy», bundle ID `ua.com.vedy.app` — the bundle ID appears there once the first signed

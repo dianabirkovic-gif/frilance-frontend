@@ -4,7 +4,8 @@
 #   APPLE_TEAM_ID        — Team ID, developer.apple.com → Membership details
 #   ASC_KEY_ID           — App Store Connect → Users and Access → Integrations → key's Key ID
 #   ASC_ISSUER_ID        — the Issuer ID shown on that same page
-#   ASC_KEY_P8_BASE64    — the downloaded AuthKey_XXXX.p8, base64-encoded
+#   ASC_KEY_P8           — the downloaded AuthKey_XXXX.p8, pasted as text (all lines, BEGIN/END included)
+#                          (ASC_KEY_P8_BASE64, the same file base64-encoded, works instead)
 # The key needs the Admin role: Xcode's cloud signing creates the distribution certificate and
 # the profile for ua.com.vedy.app by itself. No certificate or profile is kept in the repository.
 name: iOS TestFlight
@@ -23,13 +24,17 @@ jobs:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
       ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
     steps:
       - name: Stop here until the Apple secrets exist
         run: |
-          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8_BASE64; do
+          for v in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID; do
             if [ -z "${!v}" ]; then echo "::error::Secret $v is not set"; exit 1; fi
           done
+          if [ -z "$ASC_KEY_P8" ] && [ -z "$ASC_KEY_P8_BASE64" ]; then
+            echo "::error::Secret ASC_KEY_P8 is not set"; exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -47,7 +52,12 @@ jobs:
       - name: Put the App Store Connect key in place
         run: |
           mkdir -p "$RUNNER_TEMP/asc"
-          echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$RUNNER_TEMP/asc/AuthKey.p8"
+          if [ -n "$ASC_KEY_P8" ]; then
+            printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey.p8"
+          else
+            echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$RUNNER_TEMP/asc/AuthKey.p8"
+          fi
+          grep -q "BEGIN PRIVATE KEY" "$RUNNER_TEMP/asc/AuthKey.p8" || { echo "::error::The key file does not look like an App Store Connect .p8 key"; exit 1; }
           echo "KEY_PATH=$RUNNER_TEMP/asc/AuthKey.p8" >> "$GITHUB_ENV"
           sed "s/TEAM_ID_PLACEHOLDER/$APPLE_TEAM_ID/" ios/ExportOptions.plist > "$RUNNER_TEMP/ExportOptions.plist"
       - name: Archive (signed by Xcode's cloud signing)
