@@ -17,6 +17,7 @@ export const en: Dictionary = {
     forgotPassword: "Forgot your password?",
     noAccount: "No account yet?",
     registerLink: "Sign up",
+    accountDeleted: "Account deleted.",
     clientQuestion: "Are you a client?",
     clientLink: "Sign in with your link",
   },
@@ -636,6 +637,22 @@ export const en: Dictionary = {
       hint: "Light or dark theme. Remembered in this browser.",
       light: "Light",
       dark: "Dark",
+    },
+    deleteAccount: {
+      title: "Delete account",
+      hintOwner:
+        "The whole agency will be deleted: clients, content plan, files, finances and the team. Your team and clients lose access at once. The data is kept for 30 more days in case of a mistake, then it is gone for good.",
+      hintFreelancer:
+        "Everything of yours will be deleted: clients, content plan, files and finances, and your clients' cabinets stop opening. The data is kept for 30 more days in case of a mistake, then it is gone for good.",
+      hintMember:
+        "Only your own account will be deleted. Clients and the agency's work stay with the owner. The data is kept for 30 more days in case of a mistake, then it is gone for good.",
+      open: "Delete account",
+      password: "Enter your password to confirm",
+      confirm: "Delete for good",
+      confirmLoading: "Deleting…",
+      cancel: "Cancel",
+      wrongPassword: "Wrong password.",
+      error: "Couldn't delete the account. Please try again.",
     },
     title: "Settings",
     subtitle: "Sections, payments and notifications",

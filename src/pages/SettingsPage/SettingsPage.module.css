@@ -243,3 +243,69 @@
   color: #fff;
   font-weight: 600;
 }
+
+/* «Видалити акаунт» */
+.dangerButton,
+.dangerButtonSolid,
+.cancelButton {
+  padding: 9px 14px;
+  border-radius: var(--r-md);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.dangerButton {
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  background: transparent;
+}
+
+.dangerButtonSolid {
+  border: 1px solid var(--danger);
+  color: #fff;
+  background: var(--danger);
+}
+
+.dangerButtonSolid:disabled,
+.cancelButton:disabled {
+  opacity: 0.55;
+}
+
+.cancelButton {
+  border: 1px solid var(--line);
+  color: var(--text-1);
+  background: transparent;
+}
+
+.deleteForm {
+  display: grid;
+  gap: 10px;
+}
+
+.deleteField {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.deleteField input {
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--ink-900, transparent);
+  color: var(--text-1);
+  font-size: 16px;
+}
+
+.deleteError {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--danger);
+}
+
+.deleteActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

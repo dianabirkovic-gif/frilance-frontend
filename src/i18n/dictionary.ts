@@ -45,6 +45,8 @@ export interface Dictionary {
     forgotPassword: string;
     noAccount: string;
     registerLink: string;
+    /** Shown once after «Видалити акаунт» brings the person back here. */
+    accountDeleted: string;
     /** iPhone app only: the way in for an agency's client, who has a cabinet link, not an account. */
     clientQuestion: string;
     clientLink: string;
@@ -604,6 +606,20 @@ export interface Dictionary {
   settingsPage: {
     title: string;
     appearance: { title: string; hint: string; light: string; dark: string };
+    /** «Видалити акаунт»: what goes depends on who deletes (backend AccountDeletionService). */
+    deleteAccount: {
+      title: string;
+      hintOwner: string;
+      hintFreelancer: string;
+      hintMember: string;
+      open: string;
+      password: string;
+      confirm: string;
+      confirmLoading: string;
+      cancel: string;
+      wrongPassword: string;
+      error: string;
+    };
     subtitle: string;
     loading: string;
     loadError: string;
