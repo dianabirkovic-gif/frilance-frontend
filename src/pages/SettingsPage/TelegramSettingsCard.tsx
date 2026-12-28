@@ -53,7 +53,8 @@ export function TelegramSettingsCard() {
   const connected = data.connected;
   const error = connect.error ?? disconnect.error ?? notices.error;
   const current = noticesOf(data);
-  const toggle = (key: keyof TelegramNotices, value: boolean) => notices.mutate({ ...current, [key]: value });
+  const toggle = (key: keyof TelegramNotices, value: boolean) =>
+    notices.mutate({ ...current, [key]: value });
 
   return (
     <section className={styles.card} aria-labelledby="settings-telegram">
@@ -89,7 +90,9 @@ export function TelegramSettingsCard() {
               disabled={connect.isPending}
               onClick={() => connect.mutate()}
             >
-              {connect.isPending ? t.settingsPage.telegramConnecting : t.settingsPage.telegramConnect}
+              {connect.isPending
+                ? t.settingsPage.telegramConnecting
+                : t.settingsPage.telegramConnect}
             </button>
           )}
         </div>
@@ -168,7 +171,11 @@ function NoticeRow({
 }) {
   return (
     <label className={styles.checkRow}>
-      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+      />
       <span className={styles.rowText}>
         <span className={styles.rowTitle}>{title}</span>
         <span className={styles.rowHint}>{hint}</span>

@@ -31,6 +31,8 @@ describe("Topbar", () => {
       </QueryClientProvider>,
     );
 
+    // Diana, Dec 28: the theme switch lives in «Налаштування», not in the top bar.
+    expect(screen.queryByRole("button", { name: uk.themeToggle.ariaLabel })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: uk.topbar.logoutLabel }));
 
     expect(logout).toHaveBeenCalledTimes(1);

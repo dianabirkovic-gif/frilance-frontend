@@ -1,7 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { disconnectTelegram, getTelegramStatus, startTelegramLink, updateTelegramNotices } from "../../api/telegram";
+import {
+  disconnectTelegram,
+  getTelegramStatus,
+  startTelegramLink,
+  updateTelegramNotices,
+} from "../../api/telegram";
 import { LocaleProvider } from "../../i18n/LocaleProvider";
 import { uk } from "../../i18n/locales/uk";
 import { TelegramSettingsCard } from "./TelegramSettingsCard";
@@ -29,8 +34,14 @@ describe("TelegramSettingsCard", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("gives a link to the bot when not connected", async () => {
-    vi.mocked(getTelegramStatus).mockResolvedValue({ available: true, connected: false, botUrl: "https://t.me/FreelanceOSBot" });
-    vi.mocked(startTelegramLink).mockResolvedValue({ url: "https://t.me/FreelanceOSBot?start=abc" });
+    vi.mocked(getTelegramStatus).mockResolvedValue({
+      available: true,
+      connected: false,
+      botUrl: "https://t.me/FreelanceOSBot",
+    });
+    vi.mocked(startTelegramLink).mockResolvedValue({
+      url: "https://t.me/FreelanceOSBot?start=abc",
+    });
     renderCard();
 
     expect(await screen.findByText(uk.settingsPage.telegramNotConnected)).toBeInTheDocument();
@@ -43,8 +54,16 @@ describe("TelegramSettingsCard", () => {
   });
 
   it("disconnects a connected chat", async () => {
-    vi.mocked(getTelegramStatus).mockResolvedValue({ available: true, connected: true, botUrl: "https://t.me/FreelanceOSBot" });
-    vi.mocked(disconnectTelegram).mockResolvedValue({ available: true, connected: false, botUrl: "https://t.me/FreelanceOSBot" });
+    vi.mocked(getTelegramStatus).mockResolvedValue({
+      available: true,
+      connected: true,
+      botUrl: "https://t.me/FreelanceOSBot",
+    });
+    vi.mocked(disconnectTelegram).mockResolvedValue({
+      available: true,
+      connected: false,
+      botUrl: "https://t.me/FreelanceOSBot",
+    });
     renderCard();
 
     expect(await screen.findByText(uk.settingsPage.telegramConnected)).toBeInTheDocument();
@@ -55,11 +74,17 @@ describe("TelegramSettingsCard", () => {
   });
 
   it("says Telegram isn't set up yet when the server has no bot", async () => {
-    vi.mocked(getTelegramStatus).mockResolvedValue({ available: false, connected: false, botUrl: null });
+    vi.mocked(getTelegramStatus).mockResolvedValue({
+      available: false,
+      connected: false,
+      botUrl: null,
+    });
     renderCard();
 
     expect(await screen.findByText(uk.settingsPage.telegramUnavailable)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: uk.settingsPage.telegramConnect })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: uk.settingsPage.telegramConnect }),
+    ).not.toBeInTheDocument();
   });
 
   it("lets the owner switch off the morning plan, event reminders and payments", async () => {
@@ -77,11 +102,19 @@ describe("TelegramSettingsCard", () => {
     vi.mocked(updateTelegramNotices).mockResolvedValue({ ...status, morningPlan: false });
     renderCard();
 
-    const plan = await screen.findByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramMorningPlan) });
+    const plan = await screen.findByRole("checkbox", {
+      name: new RegExp(uk.settingsPage.telegramMorningPlan),
+    });
     expect(plan).toBeChecked();
-    expect(screen.getByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramPayments) })).toBeChecked();
-    expect(screen.getByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramAllClients) })).toBeChecked();
-    expect(screen.getByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramTeamActivity) })).toBeChecked();
+    expect(
+      screen.getByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramPayments) }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramAllClients) }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramTeamActivity) }),
+    ).toBeChecked();
     fireEvent.click(plan);
 
     await waitFor(() =>
@@ -94,7 +127,9 @@ describe("TelegramSettingsCard", () => {
       }),
     );
     await waitFor(() =>
-      expect(screen.getByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramMorningPlan) })).not.toBeChecked(),
+      expect(
+        screen.getByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramMorningPlan) }),
+      ).not.toBeChecked(),
     );
   });
 
@@ -111,9 +146,19 @@ describe("TelegramSettingsCard", () => {
     });
     renderCard();
 
-    expect(await screen.findByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramEventReminders) })).not.toBeChecked();
-    expect(screen.queryByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramPayments) })).toBeNull();
-    expect(screen.queryByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramAllClients) })).toBeNull();
-    expect(screen.queryByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramTeamActivity) })).toBeNull();
+    expect(
+      await screen.findByRole("checkbox", {
+        name: new RegExp(uk.settingsPage.telegramEventReminders),
+      }),
+    ).not.toBeChecked();
+    expect(
+      screen.queryByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramPayments) }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramAllClients) }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("checkbox", { name: new RegExp(uk.settingsPage.telegramTeamActivity) }),
+    ).toBeNull();
   });
 });

@@ -612,6 +612,12 @@ export const en: Dictionary = {
     footer: "Made with Vedy",
   },
   settingsPage: {
+    appearance: {
+      title: "Appearance",
+      hint: "Light or dark theme. Remembered in this browser.",
+      light: "Light",
+      dark: "Dark",
+    },
     title: "Settings",
     subtitle: "Sections, payments and notifications",
     loading: "Loading…",

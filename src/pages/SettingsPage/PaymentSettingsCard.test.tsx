@@ -25,13 +25,18 @@ function renderCard() {
 
 describe("PaymentSettingsCard", () => {
   it("saves the payment details and the morning email switch", async () => {
-    vi.mocked(getPaymentSettings).mockResolvedValue({ paymentDetails: "IBAN UA00", reminderEmails: true });
+    vi.mocked(getPaymentSettings).mockResolvedValue({
+      paymentDetails: "IBAN UA00",
+      reminderEmails: true,
+    });
     vi.mocked(updatePaymentSettings).mockImplementation(async (payload) => payload);
     renderCard();
 
     const textarea = await screen.findByDisplayValue("IBAN UA00");
     fireEvent.change(textarea, { target: { value: "  ФОП Тест\nIBAN UA11  " } });
-    fireEvent.click(screen.getByRole("checkbox", { name: new RegExp(uk.settingsPage.reminderEmailsLabel) }));
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: new RegExp(uk.settingsPage.reminderEmailsLabel) }),
+    );
     fireEvent.click(screen.getByRole("button", { name: uk.settingsPage.save }));
 
     await waitFor(() => expect(updatePaymentSettings).toHaveBeenCalled());

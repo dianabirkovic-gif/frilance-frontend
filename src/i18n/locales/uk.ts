@@ -612,6 +612,12 @@ export const uk: Dictionary = {
     footer: "Зроблено у Vedy",
   },
   settingsPage: {
+    appearance: {
+      title: "Вигляд",
+      hint: "Світла чи темна тема. Запам'ятовується в цьому браузері.",
+      light: "Світла",
+      dark: "Темна",
+    },
     title: "Налаштування",
     subtitle: "Розділи, оплата і сповіщення",
     loading: "Завантаження…",

@@ -581,6 +581,7 @@ export interface Dictionary {
   };
   settingsPage: {
     title: string;
+    appearance: { title: string; hint: string; light: string; dark: string };
     subtitle: string;
     loading: string;
     loadError: string;

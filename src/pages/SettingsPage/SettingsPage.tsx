@@ -1,8 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AppSection } from "../../api/auth";
-import { getSectionSettings, sectionSettingsQueryKey, updateSectionSettings } from "../../api/settings";
+import {
+  getSectionSettings,
+  sectionSettingsQueryKey,
+  updateSectionSettings,
+} from "../../api/settings";
 import { useAuth } from "../../hooks/useAuth";
 import { useLocale } from "../../i18n/useLocale";
+import { useTheme } from "../../theme/useTheme";
 import { usePageHeader } from "../../templates/AppShell/PageHeaderContext";
 import { ContentCheckSettingsCard } from "./ContentCheckSettingsCard";
 import { PaymentSettingsCard } from "./PaymentSettingsCard";
@@ -30,7 +35,42 @@ export function SettingsPage() {
       {ownsTenant && <OwnerSettings />}
       {ownsTenant && <ContentCheckSettingsCard />}
       <TelegramSettingsCard />
+      <AppearanceCard />
     </div>
+  );
+}
+
+/**
+ * Light or dark (Diana, Dec 28): here rather than as a sun in the top bar, which made the site look
+ * generated. The choice is kept in this browser, as before.
+ */
+export function AppearanceCard() {
+  const { t } = useLocale();
+  const { theme, toggleTheme } = useTheme();
+  const copy = t.settingsPage.appearance;
+  return (
+    <section className={styles.card} aria-labelledby="settings-appearance">
+      <h2 id="settings-appearance" className={styles.cardTitle}>
+        {copy.title}
+      </h2>
+      <p className={styles.hint}>{copy.hint}</p>
+      <div className={styles.segmented} role="radiogroup" aria-label={copy.title}>
+        {(["light", "dark"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            role="radio"
+            aria-checked={theme === option}
+            className={theme === option ? `${styles.segment} ${styles.segmentOn}` : styles.segment}
+            onClick={() => {
+              if (theme !== option) toggleTheme();
+            }}
+          >
+            {copy[option]}
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -83,7 +123,8 @@ function OwnerSettings() {
 
   function wouldLeaveNoWork(section: AppSection) {
     if (disabled.has(section)) return false;
-    const other: AppSection | null = section === "CONTENT" ? "TARGET" : section === "TARGET" ? "CONTENT" : null;
+    const other: AppSection | null =
+      section === "CONTENT" ? "TARGET" : section === "TARGET" ? "CONTENT" : null;
     return other !== null && disabled.has(other);
   }
 
@@ -117,7 +158,9 @@ function OwnerSettings() {
                   onClick={() => toggle(section)}
                 >
                   <span className={styles.knob} />
-                  <span className={styles.switchLabel}>{isOn ? t.settingsPage.on : t.settingsPage.off}</span>
+                  <span className={styles.switchLabel}>
+                    {isOn ? t.settingsPage.on : t.settingsPage.off}
+                  </span>
                 </button>
               </li>
             );

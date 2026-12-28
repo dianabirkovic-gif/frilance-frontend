@@ -1,7 +1,6 @@
 import { initials } from "../../utils/initials";
 import { LogoutIcon } from "../../atoms/icons/icons";
 import { LocaleToggleButton } from "../../atoms/LocaleToggleButton/LocaleToggleButton";
-import { ThemeToggleButton } from "../../atoms/ThemeToggleButton/ThemeToggleButton";
 import { useAuth } from "../../hooks/useAuth";
 import { useLogout } from "../../hooks/useLogout";
 import { useLocale } from "../../i18n/useLocale";
@@ -30,7 +29,6 @@ export function MobileHeader({ title, greeting, userName }: MobileHeaderProps) {
         </div>
         <div className={styles.actions}>
           <LocaleToggleButton size="mobile" />
-          <ThemeToggleButton size="mobile" />
           <button
             type="button"
             className={styles.iconBtn}
