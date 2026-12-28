@@ -56,7 +56,8 @@ describe("demo data for the app's screenshots", () => {
   it.each([
     ["/", "Студія краси Lumi"],
     ["/clients", "Кав'ярня «Зерно»"],
-    ["/content", "Ранкова кава за 30 секунд"],
+    // The post planned for today: the week view always shows it, whatever day the tests run.
+    ["/content", "Новорічні знижки на номери"],
     ["/client", "Вхід для клієнта"],
     [`/portal/${DEMO_CABINET_TOKEN}`, "Студія краси Lumi"],
   ])("renders %s from the demo data", async (path, text) => {
