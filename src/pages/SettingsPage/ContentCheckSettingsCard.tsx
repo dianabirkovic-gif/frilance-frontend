@@ -98,7 +98,9 @@ export function ContentCheckSettingsCard() {
                     </span>
                   </label>
                 ))}
-                {picked.length === 0 && <span className={styles.rowHint}>{copy.defaultCheckers}</span>}
+                {picked.length === 0 && (
+                  <span className={styles.rowHint}>{copy.defaultCheckers}</span>
+                )}
               </fieldset>
             );
           })}

@@ -1,6 +1,5 @@
 import { LogoutIcon } from "../../atoms/icons/icons";
 import { LocaleToggleButton } from "../../atoms/LocaleToggleButton/LocaleToggleButton";
-import { ThemeToggleButton } from "../../atoms/ThemeToggleButton/ThemeToggleButton";
 import { useLogout } from "../../hooks/useLogout";
 import { useLocale } from "../../i18n/useLocale";
 import styles from "./Topbar.module.css";
@@ -26,7 +25,6 @@ export function Topbar({ title, subtitle }: TopbarProps) {
       </div>
       <div className={styles.actions}>
         <LocaleToggleButton />
-        <ThemeToggleButton />
         <button
           type="button"
           className={styles.iconBtn}

@@ -215,3 +215,31 @@
   margin-bottom: 8px;
   padding: 0;
 }
+
+/* «Вигляд»: light or dark, two buttons side by side. */
+.segmented {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--ink-800);
+}
+
+.segment {
+  min-height: 36px;
+  padding: 6px 18px;
+  border: none;
+  border-radius: var(--r-pill);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.segmentOn {
+  background: var(--brand-500, var(--brand-400));
+  color: #fff;
+  font-weight: 600;
+}
