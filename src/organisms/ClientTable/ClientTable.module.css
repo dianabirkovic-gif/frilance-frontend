@@ -194,3 +194,25 @@
   font-weight: 600;
   color: var(--text-1);
 }
+
+/* «Запросити»: the cabinet invite on each row (Diana, Dec 29). */
+.inviteBtn {
+  margin-right: 10px;
+  padding: 4px 10px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--ink-800);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.inviteBtn:hover {
+  border-color: var(--brand-500);
+  color: var(--brand-500);
+}
+
+.cardRight .inviteBtn {
+  margin: 6px 0 0;
+}

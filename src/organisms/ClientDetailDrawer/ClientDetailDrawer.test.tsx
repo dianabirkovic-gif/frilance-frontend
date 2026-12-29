@@ -24,7 +24,14 @@ const sample: ClientDetail = {
   tariffPlan: null,
   cooperationStartDate: null,
   serviceCost: null,
-  activity: [{ timeLabel: "2 год тому", actorInitials: "ОК", actorName: "Оксана", description: "Опублікувала Reels" }],
+  activity: [
+    {
+      timeLabel: "2 год тому",
+      actorInitials: "ОК",
+      actorName: "Оксана",
+      description: "Опублікувала Reels",
+    },
+  ],
 };
 
 const members = [
@@ -99,8 +106,12 @@ describe("ClientDetailDrawer", () => {
       fireEvent.click(screen.getByRole("button", { name: uk.clientDetailDrawer.editAssignees }));
       fireEvent.click(screen.getByRole("button", { name: uk.clientDetailDrawer.saveAssignees }));
 
-      expect(await screen.findByText(uk.clientDetailDrawer.assigneesErrorFallback)).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: uk.clientDetailDrawer.saveAssignees })).toBeInTheDocument();
+      expect(
+        await screen.findByText(uk.clientDetailDrawer.assigneesErrorFallback),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: uk.clientDetailDrawer.saveAssignees }),
+      ).toBeInTheDocument();
     });
 
     it("offers no way to restaff under a read-only grant", () => {
@@ -125,10 +136,10 @@ describe("ClientDetailDrawer", () => {
           isArchiving={false}
           isDeleting={false}
           assignableMembers={members}
-      onSaveAssignees={vi.fn().mockResolvedValue(undefined)}
-      canEdit
-      canManageClient
-      onEdit={vi.fn()}
+          onSaveAssignees={vi.fn().mockResolvedValue(undefined)}
+          canEdit
+          canManageClient
+          onEdit={vi.fn()}
           onClose={vi.fn()}
           onArchive={vi.fn()}
           onDelete={vi.fn()}
@@ -155,10 +166,10 @@ describe("ClientDetailDrawer", () => {
           isArchiving={false}
           isDeleting={false}
           assignableMembers={members}
-      onSaveAssignees={vi.fn().mockResolvedValue(undefined)}
-      canEdit
-      canManageClient
-      onEdit={vi.fn()}
+          onSaveAssignees={vi.fn().mockResolvedValue(undefined)}
+          canEdit
+          canManageClient
+          onEdit={vi.fn()}
           onClose={vi.fn()}
           onArchive={vi.fn()}
           onDelete={vi.fn()}
@@ -198,10 +209,10 @@ describe("ClientDetailDrawer", () => {
           isArchiving={false}
           isDeleting={false}
           assignableMembers={members}
-      onSaveAssignees={vi.fn().mockResolvedValue(undefined)}
-      canEdit
-      canManageClient
-      onEdit={vi.fn()}
+          onSaveAssignees={vi.fn().mockResolvedValue(undefined)}
+          canEdit
+          canManageClient
+          onEdit={vi.fn()}
           onClose={vi.fn()}
           onArchive={vi.fn()}
           onDelete={vi.fn()}
@@ -224,10 +235,10 @@ describe("ClientDetailDrawer", () => {
           isArchiving={false}
           isDeleting={false}
           assignableMembers={members}
-      onSaveAssignees={vi.fn().mockResolvedValue(undefined)}
-      canEdit
-      canManageClient
-      onEdit={vi.fn()}
+          onSaveAssignees={vi.fn().mockResolvedValue(undefined)}
+          canEdit
+          canManageClient
+          onEdit={vi.fn()}
           onClose={vi.fn()}
           onArchive={onArchive}
           onDelete={vi.fn()}
@@ -239,10 +250,14 @@ describe("ClientDetailDrawer", () => {
 
     const dialog = screen.getByRole("alertdialog");
     expect(
-      within(dialog).getByText(interpolate(uk.clientDetailDrawer.archiveConfirmMessageTemplate, { name: "MUSE'23" })),
+      within(dialog).getByText(
+        interpolate(uk.clientDetailDrawer.archiveConfirmMessageTemplate, { name: "MUSE'23" }),
+      ),
     ).toBeInTheDocument();
 
-    fireEvent.click(within(dialog).getByRole("button", { name: uk.clientDetailDrawer.archiveIdle }));
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: uk.clientDetailDrawer.archiveIdle }),
+    );
 
     await waitFor(() => expect(onArchive).toHaveBeenCalledWith("1"));
   });
@@ -259,10 +274,10 @@ describe("ClientDetailDrawer", () => {
           isArchiving={false}
           isDeleting={false}
           assignableMembers={members}
-      onSaveAssignees={vi.fn().mockResolvedValue(undefined)}
-      canEdit
-      canManageClient
-      onEdit={vi.fn()}
+          onSaveAssignees={vi.fn().mockResolvedValue(undefined)}
+          canEdit
+          canManageClient
+          onEdit={vi.fn()}
           onClose={vi.fn()}
           onArchive={onArchive}
           onDelete={vi.fn()}
@@ -272,7 +287,9 @@ describe("ClientDetailDrawer", () => {
 
     fireEvent.click(screen.getByRole("button", { name: uk.clientDetailDrawer.archiveIdle }));
     const dialog = screen.getByRole("alertdialog");
-    fireEvent.click(within(dialog).getByRole("button", { name: uk.confirmationDialog.cancelLabel }));
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: uk.confirmationDialog.cancelLabel }),
+    );
 
     expect(onArchive).not.toHaveBeenCalled();
   });
@@ -282,16 +299,21 @@ describe("ClientDetailDrawer", () => {
       <LocaleProvider>
         <ClientDetailDrawer
           open
-          detail={{ ...sample, status: "ARCHIVED", dataDeletesOn: "2027-01-26", dataCleared: false }}
+          detail={{
+            ...sample,
+            status: "ARCHIVED",
+            dataDeletesOn: "2027-01-26",
+            dataCleared: false,
+          }}
           isLoading={false}
           isError={false}
           isArchiving={false}
           isDeleting={false}
           assignableMembers={members}
-      onSaveAssignees={vi.fn().mockResolvedValue(undefined)}
-      canEdit
-      canManageClient
-      onEdit={vi.fn()}
+          onSaveAssignees={vi.fn().mockResolvedValue(undefined)}
+          canEdit
+          canManageClient
+          onEdit={vi.fn()}
           onClose={vi.fn()}
           onArchive={vi.fn()}
           onDelete={vi.fn()}
@@ -315,10 +337,10 @@ describe("ClientDetailDrawer", () => {
           isArchiving={false}
           isDeleting={false}
           assignableMembers={members}
-      onSaveAssignees={vi.fn().mockResolvedValue(undefined)}
-      canEdit={false}
-      canManageClient={false}
-      onEdit={vi.fn()}
+          onSaveAssignees={vi.fn().mockResolvedValue(undefined)}
+          canEdit={false}
+          canManageClient={false}
+          onEdit={vi.fn()}
           onClose={vi.fn()}
           onArchive={vi.fn()}
           onDelete={vi.fn()}
@@ -328,7 +350,9 @@ describe("ClientDetailDrawer", () => {
 
     // The card itself still reads normally — READ opens it, it just can't change it.
     expect(screen.getByText("MUSE'23")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: uk.clientDetailDrawer.archiveIdle })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: uk.clientDetailDrawer.archiveIdle }),
+    ).not.toBeInTheDocument();
   });
 
   // The plan belongs to another module: the drawer only owns the slot, and
@@ -416,15 +440,21 @@ describe("ClientDetailDrawer", () => {
 
       fireEvent.click(screen.getByRole("button", { name: uk.clientDetailDrawer.editClient }));
       expect(onEdit).toHaveBeenCalled();
-      expect(screen.getByRole("button", { name: uk.clientDetailDrawer.archiveIdle })).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: uk.clientDetailDrawer.archiveIdle }),
+      ).toBeInTheDocument();
     });
 
     /** Full Clients access still staffs and annotates a client — it does not edit its terms. */
     it("hides both from a member even with full Clients access", () => {
       renderDrawer({ canEdit: true, canManageClient: false });
 
-      expect(screen.queryByRole("button", { name: uk.clientDetailDrawer.editClient })).not.toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: uk.clientDetailDrawer.archiveIdle })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: uk.clientDetailDrawer.editClient }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: uk.clientDetailDrawer.archiveIdle }),
+      ).not.toBeInTheDocument();
       expect(screen.getByText(uk.clientDetailDrawer.editAssignees)).toBeInTheDocument();
     });
 
@@ -445,7 +475,9 @@ describe("ClientDetailDrawer", () => {
       fireEvent.click(screen.getByRole("button", { name: uk.clientDetailDrawer.deleteIdle }));
 
       const dialog = screen.getByRole("alertdialog");
-      expect(within(dialog).getByText(uk.clientDetailDrawer.deleteConfirmTitle)).toBeInTheDocument();
+      expect(
+        within(dialog).getByText(uk.clientDetailDrawer.deleteConfirmTitle),
+      ).toBeInTheDocument();
       // Not "permanent": the client goes to the trash and can be restored from there.
       expect(dialog).toHaveTextContent("кошика");
       expect(dialog).toHaveTextContent("30 дн.");
@@ -460,7 +492,9 @@ describe("ClientDetailDrawer", () => {
 
       fireEvent.click(screen.getByRole("button", { name: uk.clientDetailDrawer.deleteIdle }));
       fireEvent.click(
-        within(screen.getByRole("alertdialog")).getByRole("button", { name: uk.clientDetailDrawer.deleteConfirmLabel }),
+        within(screen.getByRole("alertdialog")).getByRole("button", {
+          name: uk.clientDetailDrawer.deleteConfirmLabel,
+        }),
       );
 
       await waitFor(() => expect(onDelete).toHaveBeenCalledWith("1"));
@@ -473,7 +507,9 @@ describe("ClientDetailDrawer", () => {
 
       fireEvent.click(screen.getByRole("button", { name: uk.clientDetailDrawer.deleteIdle }));
       fireEvent.click(
-        within(screen.getByRole("alertdialog")).getByRole("button", { name: uk.confirmationDialog.cancelLabel }),
+        within(screen.getByRole("alertdialog")).getByRole("button", {
+          name: uk.confirmationDialog.cancelLabel,
+        }),
       );
 
       expect(onDelete).not.toHaveBeenCalled();
@@ -486,10 +522,14 @@ describe("ClientDetailDrawer", () => {
 
       fireEvent.click(screen.getByRole("button", { name: uk.clientDetailDrawer.deleteIdle }));
       fireEvent.click(
-        within(screen.getByRole("alertdialog")).getByRole("button", { name: uk.clientDetailDrawer.deleteConfirmLabel }),
+        within(screen.getByRole("alertdialog")).getByRole("button", {
+          name: uk.clientDetailDrawer.deleteConfirmLabel,
+        }),
       );
 
-      await waitFor(() => expect(alert).toHaveBeenCalledWith(uk.clientDetailDrawer.deleteErrorFallback));
+      await waitFor(() =>
+        expect(alert).toHaveBeenCalledWith(uk.clientDetailDrawer.deleteErrorFallback),
+      );
       expect(onClose).not.toHaveBeenCalled();
       alert.mockRestore();
     });
@@ -498,7 +538,9 @@ describe("ClientDetailDrawer", () => {
     it("offers no delete action to anyone who cannot manage the client", () => {
       renderDrawer({ canManageClient: false });
 
-      expect(screen.queryByRole("button", { name: uk.clientDetailDrawer.deleteIdle })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: uk.clientDetailDrawer.deleteIdle }),
+      ).not.toBeInTheDocument();
     });
   });
 });

@@ -34,8 +34,11 @@ const fetchMock = vi.fn();
 beforeEach(() => {
   fetchMock.mockReset();
   // The server sends each file with its own type, as the media endpoint does.
-  fetchMock.mockImplementation(async (url: string) =>
-    new Response("bytes of " + url, { headers: { "Content-Type": url.endsWith("m2") ? "video/mp4" : "image/jpeg" } }),
+  fetchMock.mockImplementation(
+    async (url: string) =>
+      new Response("bytes of " + url, {
+        headers: { "Content-Type": url.endsWith("m2") ? "video/mp4" : "image/jpeg" },
+      }),
   );
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -64,7 +67,9 @@ describe("PostSaveActions", () => {
       expect.stringContaining("/portal/tok/media/m1"),
       expect.stringContaining("/portal/tok/media/m2"),
     ]);
-    expect(await screen.findByRole("button", { name: uk.clientPortal.save.done })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: uk.clientPortal.save.done }),
+    ).toBeInTheDocument();
   });
 
   it("asks for a second tap when the phone refuses the sheet after a long download, without fetching again", async () => {
@@ -83,7 +88,10 @@ describe("PostSaveActions", () => {
 
   it("downloads the files where the browser can't share them", async () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
-    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: vi.fn(() => "blob:x"), revokeObjectURL: vi.fn() }));
+    vi.stubGlobal(
+      "URL",
+      Object.assign(URL, { createObjectURL: vi.fn(() => "blob:x"), revokeObjectURL: vi.fn() }),
+    );
     renderActions();
 
     fireEvent.click(screen.getByRole("button", { name: uk.clientPortal.save.button }));

@@ -13,9 +13,36 @@ function Revenue({ amount }: { amount: number | null }) {
   return <>₴{REVENUE_FORMAT.format(amount)}</>;
 }
 
+function InviteButton({
+  client,
+  onInvite,
+  label,
+}: {
+  client: ClientListItem;
+  onInvite: (client: ClientListItem) => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      className={styles.inviteBtn}
+      aria-label={`${label}: ${client.name}`}
+      onClick={(event) => {
+        // The row itself opens the card.
+        event.stopPropagation();
+        onInvite(client);
+      }}
+    >
+      {label}
+    </button>
+  );
+}
+
 interface ClientTableProps {
   clients: ClientListItem[];
   onSelectClient: (id: string) => void;
+  /** «Запросити»: the cabinet invite, straight from the list. Omitted, no button. */
+  onInvite?: (client: ClientListItem) => void;
 }
 
 /**
@@ -24,7 +51,7 @@ interface ClientTableProps {
  * layout is the documented mobile adaptation (DESIGN_SYSTEM.md §10), not a
  * "boxes-in-boxes" desktop pattern — the desktop view stays a real table.
  */
-export function ClientTable({ clients, onSelectClient }: ClientTableProps) {
+export function ClientTable({ clients, onSelectClient, onInvite }: ClientTableProps) {
   const { t } = useLocale();
 
   if (clients.length === 0) {
@@ -73,7 +100,16 @@ export function ClientTable({ clients, onSelectClient }: ClientTableProps) {
                   <Revenue amount={client.monthlyRevenue} />
                 </td>
                 <td className={styles.mutedCell}>{client.lastActivityLabel}</td>
-                <td className={styles.chevronCell}>→</td>
+                <td className={styles.chevronCell}>
+                  {onInvite && client.status !== "ARCHIVED" && (
+                    <InviteButton
+                      client={client}
+                      onInvite={onInvite}
+                      label={t.clientTable.invite}
+                    />
+                  )}
+                  →
+                </td>
               </tr>
             ))}
           </tbody>
@@ -95,6 +131,9 @@ export function ClientTable({ clients, onSelectClient }: ClientTableProps) {
               <div className={styles.cardRevenue}>
                 <Revenue amount={client.monthlyRevenue} />
               </div>
+              {onInvite && client.status !== "ARCHIVED" && (
+                <InviteButton client={client} onInvite={onInvite} label={t.clientTable.invite} />
+              )}
             </div>
           </li>
         ))}

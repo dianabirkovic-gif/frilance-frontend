@@ -1,0 +1,123 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  backdrop-filter: blur(6px);
+  z-index: 60;
+}
+
+.dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 440px;
+  max-width: 94vw;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--ink-900);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-lg);
+  padding: var(--sp-5);
+  z-index: 70;
+}
+
+.title {
+  font-family: var(--f-display);
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 28px 10px 0;
+}
+
+.text {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.5;
+  margin: 0 0 14px;
+}
+
+.label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+  margin-bottom: 6px;
+}
+
+.message {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-1);
+  background: var(--ink-800);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--text-3, var(--text-2));
+  line-height: 1.5;
+  margin: 10px 0 0;
+}
+
+.hint a {
+  color: var(--brand-500);
+}
+
+.note {
+  font-size: 12px;
+  color: var(--brand-500);
+  margin: 10px 0 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.primary,
+.secondary {
+  padding: 9px 16px;
+  border-radius: var(--r-md);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.primary {
+  background: var(--brand-500);
+  color: var(--on-brand);
+}
+
+.primary:hover {
+  background: var(--brand-600);
+}
+
+.secondary {
+  background: var(--ink-800);
+  border: 1px solid var(--line);
+  color: var(--text-2);
+}
+
+.secondary:hover {
+  background: var(--ink-700);
+  color: var(--text-1);
+}
+
+.close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--text-2);
+  background: none;
+}

@@ -10,13 +10,21 @@ import styles from "./ClientDetailDrawer.module.css";
  * last node instead of the final stage label — presentational only, no
  * separate backend field.
  */
-export function CooperationTimeline({ stage, status }: { stage: ClientStage; status: ClientStatus }) {
+export function CooperationTimeline({
+  stage,
+  status,
+}: {
+  stage: ClientStage;
+  status: ClientStatus;
+}) {
   const { t } = useLocale();
   const step = Math.max(0, CLIENT_STAGE_ORDER.indexOf(stage));
   const stageLabels = CLIENT_STAGE_ORDER.map((value) => t.clientStage[value]);
   const count = stageLabels.length;
   const labels =
-    status === "ARCHIVED" ? [...stageLabels.slice(0, -1), t.cooperationTimeline.completedOverride] : stageLabels;
+    status === "ARCHIVED"
+      ? [...stageLabels.slice(0, -1), t.cooperationTimeline.completedOverride]
+      : stageLabels;
   const progressX = timelineNodeX(step, count);
 
   return (
@@ -34,7 +42,9 @@ export function CooperationTimeline({ stage, status }: { stage: ClientStage; sta
               cy={30}
               r={isCurrent ? 6 : 4.5}
               fill={done ? (isCurrent ? "var(--ink-900)" : "var(--brand-400)") : "var(--ink-800)"}
-              stroke={isCurrent ? "var(--gold-500)" : done ? "var(--brand-400)" : "var(--line-strong)"}
+              stroke={
+                isCurrent ? "var(--gold-500)" : done ? "var(--brand-400)" : "var(--line-strong)"
+              }
               strokeWidth={isCurrent ? 2.5 : 1.5}
             />
             <text

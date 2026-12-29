@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { loadErrorReason } from "../../i18n/apiErrorMessage";
 import { useSearchParams } from "react-router-dom";
-import type { ClientListItem, ClientStatus, CreateClientPayload, TrashedClient } from "../../api/clients";
+import type {
+  ClientListItem,
+  ClientStatus,
+  CreateClientPayload,
+  TrashedClient,
+} from "../../api/clients";
 import { PlusIcon } from "../../atoms/icons/icons";
 import { useAuth } from "../../hooks/useAuth";
 import type { ClientDetailTab, FilterId } from "../../i18n/dictionary";
@@ -9,6 +14,10 @@ import { interpolate } from "../../i18n/interpolate";
 import { useLocale } from "../../i18n/useLocale";
 import { AddClientDrawer } from "../../organisms/AddClientDrawer/AddClientDrawer";
 import { ClientDetailDrawer } from "../../organisms/ClientDetailDrawer/ClientDetailDrawer";
+import {
+  InviteToCabinetDialog,
+  type InviteTarget,
+} from "../../organisms/InviteToCabinetDialog/InviteToCabinetDialog";
 import { ClientTable } from "../../organisms/ClientTable/ClientTable";
 import { ClientTrashTable } from "../../organisms/ClientTrashTable/ClientTrashTable";
 import { ConfirmationDialog } from "../../organisms/ConfirmationDialog/ConfirmationDialog";
@@ -56,7 +65,9 @@ export function ClientsPage() {
   const updateAssignees = useUpdateClientAssignees();
   const [activeFilter, setActiveFilter] = useState<FilterId>("all");
   const [searchParams, setSearchParams] = useSearchParams();
-  const [selectedClientId, setSelectedClientId] = useState<string | null>(() => searchParams.get("client"));
+  const [selectedClientId, setSelectedClientId] = useState<string | null>(() =>
+    searchParams.get("client"),
+  );
   const [initialTab, setInitialTab] = useState<ClientDetailTab | undefined>(() =>
     searchParams.get("tab") === "requests" ? "requests" : undefined,
   );
@@ -73,6 +84,9 @@ export function ClientsPage() {
   const [isEditClientOpen, setIsEditClientOpen] = useState(false);
   const clientDetail = useClientDetail(selectedClientId);
   const createClient = useCreateClient();
+  const [inviteTarget, setInviteTarget] = useState<InviteTarget | null>(null);
+  const inviteDetail = (client: { id: string; name: string }) =>
+    setInviteTarget({ id: client.id, name: client.name });
   const updateClient = useUpdateClient();
   const archiveClient = useArchiveClient();
   const deleteClient = useDeleteClient();
@@ -86,7 +100,9 @@ export function ClientsPage() {
   const [purgeTarget, setPurgeTarget] = useState<TrashedClient | null>(null);
   const [isEmptyConfirmOpen, setIsEmptyConfirmOpen] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
-  const [trashNotice, setTrashNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [trashNotice, setTrashNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(
+    null,
+  );
   const trashCount = trash.data?.clients.length ?? 0;
   const trashRetentionDays = trash.data?.retentionDays ?? 30;
 
@@ -100,7 +116,10 @@ export function ClientsPage() {
     title: t.clientsPage.title,
     subtitle:
       view === "trash"
-        ? interpolate(t.clientsPage.trash.subtitleTemplate, { count: trashCount, days: trashRetentionDays })
+        ? interpolate(t.clientsPage.trash.subtitleTemplate, {
+            count: trashCount,
+            days: trashRetentionDays,
+          })
         : data
           ? interpolate(t.clientsPage.subtitleTemplate, { count: data.length, attentionCount })
           : "",
@@ -115,11 +134,15 @@ export function ClientsPage() {
     [selectedClientId, updateAssignees],
   );
 
-  usePageFab(canEditClients ? { label: t.clientsPage.newClientButton, onClick: openAddClient } : null);
+  usePageFab(
+    canEditClients ? { label: t.clientsPage.newClientButton, onClick: openAddClient } : null,
+  );
 
   async function handleCreateClient(payload: CreateClientPayload) {
-    await createClient.mutateAsync(payload);
+    const created = await createClient.mutateAsync(payload);
     setIsAddClientOpen(false);
+    // Diana, Dec 29: offer the cabinet invite right away, so it isn't forgotten.
+    setInviteTarget({ id: created.id, name: created.name, offer: true });
   }
 
   async function handleUpdateClient(payload: CreateClientPayload) {
@@ -133,7 +156,10 @@ export function ClientsPage() {
     setRestoringId(client.id);
     try {
       await restoreClient.mutateAsync(client.id);
-      setTrashNotice({ kind: "ok", text: interpolate(t.clientsPage.trash.restoredTemplate, { name: client.name }) });
+      setTrashNotice({
+        kind: "ok",
+        text: interpolate(t.clientsPage.trash.restoredTemplate, { name: client.name }),
+      });
     } catch {
       setTrashNotice({ kind: "error", text: t.clientsPage.trash.restoreError });
     } finally {
@@ -196,7 +222,9 @@ export function ClientsPage() {
             <button
               key={filter.id}
               className={
-                view === "clients" && filter.id === activeFilter ? `${styles.filterChip} ${styles.active}` : styles.filterChip
+                view === "clients" && filter.id === activeFilter
+                  ? `${styles.filterChip} ${styles.active}`
+                  : styles.filterChip
               }
               onClick={() => {
                 setActiveFilter(filter.id);
@@ -208,7 +236,9 @@ export function ClientsPage() {
           ))}
           {canManageClient && (
             <button
-              className={view === "trash" ? `${styles.filterChip} ${styles.active}` : styles.filterChip}
+              className={
+                view === "trash" ? `${styles.filterChip} ${styles.active}` : styles.filterChip
+              }
               onClick={() => setView("trash")}
             >
               {t.clientsPage.trash.chip} <span className={styles.count}>{trashCount}</span>
@@ -225,7 +255,15 @@ export function ClientsPage() {
       </div>
 
       {view === "clients" ? (
-        <ClientTable clients={filteredClients} onSelectClient={setSelectedClientId} />
+        <ClientTable
+          clients={filteredClients}
+          onSelectClient={setSelectedClientId}
+          onInvite={
+            canEditClients
+              ? (client) => setInviteTarget({ id: client.id, name: client.name })
+              : undefined
+          }
+        />
       ) : (
         <>
           <p className={styles.trashHint}>
@@ -260,7 +298,11 @@ export function ClientsPage() {
               />
               {trash.data.clients.length > 0 && (
                 <div className={styles.trashFooter}>
-                  <button type="button" className={styles.emptyTrashBtn} onClick={() => setIsEmptyConfirmOpen(true)}>
+                  <button
+                    type="button"
+                    className={styles.emptyTrashBtn}
+                    onClick={() => setIsEmptyConfirmOpen(true)}
+                  >
                     {t.clientsPage.trash.emptyTrash}
                   </button>
                 </div>
@@ -275,24 +317,37 @@ export function ClientsPage() {
         /* Built as an element, not mounted here: the drawer renders it only
            while its «Контент-план» tab is selected, so opening a client — which
            always lands on Огляд — costs the content plan no request. */
-        contentTab={selectedClientId ? <ClientContentPlanTab clientId={selectedClientId} /> : undefined}
+        contentTab={
+          selectedClientId ? <ClientContentPlanTab clientId={selectedClientId} /> : undefined
+        }
         financeTab={selectedClientId ? <ClientFinanceTab clientId={selectedClientId} /> : undefined}
         filesTab={selectedClientId ? <ClientFilesTab clientId={selectedClientId} /> : undefined}
         notesTab={selectedClientId ? <ClientNotesTab clientId={selectedClientId} /> : undefined}
         portalTab={
-          selectedClientId ? <ClientPortalTab clientId={selectedClientId} canEdit={canEditClients} /> : undefined
+          selectedClientId ? (
+            <ClientPortalTab clientId={selectedClientId} canEdit={canEditClients} />
+          ) : undefined
         }
         requestsTab={
-          selectedClientId ? <ClientRequestsTab clientId={selectedClientId} canEdit={canEditClients} /> : undefined
+          selectedClientId ? (
+            <ClientRequestsTab clientId={selectedClientId} canEdit={canEditClients} />
+          ) : undefined
         }
         planSection={
           selectedClientId ? (
-            <ClientPlanSection clientId={selectedClientId} canManage={canManageClient} canEdit={canEditClients} />
+            <ClientPlanSection
+              clientId={selectedClientId}
+              canManage={canManageClient}
+              canEdit={canEditClients}
+            />
           ) : undefined
         }
         initialTab={initialTab}
         canManageClient={canManageClient}
         onEdit={() => setIsEditClientOpen(true)}
+        onInvite={
+          canEditClients && clientDetail.data ? () => inviteDetail(clientDetail.data) : undefined
+        }
         onSaveAssignees={handleSaveAssignees}
         open={selectedClientId !== null}
         detail={clientDetail.data}
@@ -314,7 +369,9 @@ export function ClientsPage() {
         open={purgeTarget !== null}
         tone="danger"
         title={t.clientsPage.trash.purgeConfirmTitle}
-        message={interpolate(t.clientsPage.trash.purgeConfirmMessageTemplate, { name: purgeTarget?.name ?? "" })}
+        message={interpolate(t.clientsPage.trash.purgeConfirmMessageTemplate, {
+          name: purgeTarget?.name ?? "",
+        })}
         confirmLabel={t.clientsPage.trash.purgeConfirmLabel}
         cancelLabel={t.confirmationDialog.cancelLabel}
         isConfirming={purgeClient.isPending}
@@ -326,12 +383,20 @@ export function ClientsPage() {
         open={isEmptyConfirmOpen}
         tone="danger"
         title={t.clientsPage.trash.emptyConfirmTitle}
-        message={interpolate(t.clientsPage.trash.emptyConfirmMessageTemplate, { count: trashCount })}
+        message={interpolate(t.clientsPage.trash.emptyConfirmMessageTemplate, {
+          count: trashCount,
+        })}
         confirmLabel={t.clientsPage.trash.emptyConfirmLabel}
         cancelLabel={t.confirmationDialog.cancelLabel}
         isConfirming={emptyTrash.isPending}
         onConfirm={handleConfirmEmptyTrash}
         onCancel={() => setIsEmptyConfirmOpen(false)}
+      />
+
+      <InviteToCabinetDialog
+        target={inviteTarget}
+        canEdit={canEditClients}
+        onClose={() => setInviteTarget(null)}
       />
 
       {canManageClient && (

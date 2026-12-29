@@ -74,6 +74,8 @@ interface ClientDetailDrawerProps {
    */
   canManageClient: boolean;
   onEdit: () => void;
+  /** «Запросити в кабінет». Omitted (no right to edit clients), there is no button. */
+  onInvite?: () => void;
   onSaveAssignees: (assigneeIds: string[]) => Promise<unknown>;
   onClose: () => void;
   onArchive: (clientId: string) => Promise<unknown>;
@@ -110,6 +112,7 @@ export function ClientDetailDrawer({
   initialTab,
   canManageClient,
   onEdit,
+  onInvite,
   onSaveAssignees,
   onClose,
   onArchive,
@@ -155,6 +158,7 @@ export function ClientDetailDrawer({
             initialTab={initialTab}
             canManageClient={canManageClient}
             onEdit={onEdit}
+            onInvite={onInvite}
             onSaveAssignees={onSaveAssignees}
             onClose={onClose}
             onArchive={onArchive}
@@ -183,6 +187,7 @@ function ClientDetailContent({
   initialTab,
   canManageClient,
   onEdit,
+  onInvite,
   onSaveAssignees,
   onClose,
   onArchive,
@@ -205,6 +210,8 @@ function ClientDetailContent({
   initialTab?: ClientDetailTab;
   canManageClient: boolean;
   onEdit: () => void;
+  /** «Запросити в кабінет». Omitted (no right to edit clients), there is no button. */
+  onInvite?: () => void;
   onSaveAssignees: (assigneeIds: string[]) => Promise<unknown>;
   onClose: () => void;
   onArchive: (clientId: string) => Promise<unknown>;
@@ -277,9 +284,16 @@ function ClientDetailContent({
         <div className={styles.quickActions}>
           {/* «Написати» opens the user's own mail app to the client's contact.
               «Виставити рахунок» comes back with invoices (January). */}
+          {onInvite && !isArchived && (
+            <button className={`${styles.qaBtn} ${styles.primary}`} onClick={onInvite}>
+              {t.clientDetailDrawer.inviteAction}
+            </button>
+          )}
           {detail.contactEmail && (
             <a
-              className={`${styles.qaBtn} ${styles.primary}`}
+              className={
+                onInvite && !isArchived ? styles.qaBtn : `${styles.qaBtn} ${styles.primary}`
+              }
               href={`mailto:${detail.contactEmail}`}
             >
               {t.clientDetailDrawer.writeAction}

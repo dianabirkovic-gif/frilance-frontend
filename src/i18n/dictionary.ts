@@ -385,6 +385,29 @@ export interface Dictionary {
   };
   /** Workspace settings — owner or freelancer only. */
   /** The client card's «Кабінет» tab: the agency makes and shares the link. */
+  /** The cabinet invite: the client's link with a ready message to send in Telegram or Viber. */
+  inviteDialog: {
+    offerTitleTemplate: string;
+    offerText: string;
+    offerYes: string;
+    offerLater: string;
+    titleTemplate: string;
+    intro: string;
+    loading: string;
+    loadError: string;
+    noRights: string;
+    messageLabel: string;
+    /** {link} is the cabinet address. */
+    messageTemplate: string;
+    share: string;
+    copy: string;
+    copied: string;
+    copyFailed: string;
+    forPersonTemplate: string;
+    morePeople: string;
+    preview: string;
+    close: string;
+  };
   clientPortalLink: {
     title: string;
     intro: string;
@@ -512,6 +535,21 @@ export interface Dictionary {
     reload: string;
   };
   clientPortal: {
+    /** «Як працює кабінет»: shown on a client's first visit, then behind a link. */
+    help: {
+      open: string;
+      title: string;
+      close: string;
+      content: string;
+      contentNoApprove: string;
+      save: string;
+      ads: string;
+      payments: string;
+      requests: string;
+      agreements: string;
+      telegram: string;
+      link: string;
+    };
     telegram: {
       title: string;
       hint: string;
@@ -1134,6 +1172,8 @@ export interface Dictionary {
     close: string;
     notImplemented: string;
     writeAction: string;
+    /** «Запросити в кабінет»: opens the invite with the client's link and a ready message. */
+    inviteAction: string;
     invoiceAction: string;
     callAriaLabel: string;
     messageAriaLabel: string;
@@ -1313,6 +1353,8 @@ export interface Dictionary {
     hint: string;
   };
   clientTable: {
+    /** The small «Запросити» on each row: opens the cabinet invite. */
+    invite: string;
     empty: string;
     headers: {
       client: string;

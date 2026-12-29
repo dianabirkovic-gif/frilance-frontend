@@ -17,7 +17,11 @@ export function PortalTelegram({ token }: { token: string }) {
   const key = ["portalTelegram", token];
   const [link, setLink] = useState<string | null>(null);
 
-  const { data } = useQuery({ queryKey: key, queryFn: () => getPortalTelegram(token), retry: false });
+  const { data } = useQuery({
+    queryKey: key,
+    queryFn: () => getPortalTelegram(token),
+    retry: false,
+  });
   const start = useMutation({
     mutationFn: () => startPortalTelegram(token),
     onSuccess: (result) => setLink(result.url),
@@ -39,7 +43,12 @@ export function PortalTelegram({ token }: { token: string }) {
         <p className={styles.muted}>{data.connected ? copy.connected : copy.hint}</p>
       </div>
       {data.connected ? (
-        <button type="button" className={styles.secondary} disabled={stop.isPending} onClick={() => stop.mutate()}>
+        <button
+          type="button"
+          className={styles.secondary}
+          disabled={stop.isPending}
+          onClick={() => stop.mutate()}
+        >
           {copy.turnOff}
         </button>
       ) : link ? (
@@ -47,7 +56,12 @@ export function PortalTelegram({ token }: { token: string }) {
           {copy.open}
         </a>
       ) : (
-        <button type="button" className={styles.primary} disabled={start.isPending} onClick={() => start.mutate()}>
+        <button
+          type="button"
+          className={styles.primary}
+          disabled={start.isPending}
+          onClick={() => start.mutate()}
+        >
           {copy.connect}
         </button>
       )}

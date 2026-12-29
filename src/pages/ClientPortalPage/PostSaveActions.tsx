@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { portalMediaUrl, type PortalPost } from "../../api/portal";
 import { useLocale } from "../../i18n/useLocale";
-import { canShareFiles, copyText, downloadFiles, fetchFiles, shareFiles } from "../../utils/saveToPhone/saveToPhone";
+import {
+  canShareFiles,
+  copyText,
+  downloadFiles,
+  fetchFiles,
+  shareFiles,
+} from "../../utils/saveToPhone/saveToPhone";
 import styles from "./ClientPortalPage.module.css";
 
 type SaveState = "idle" | "preparing" | "again" | "done" | "error";
@@ -57,7 +63,9 @@ export function PostSaveActions({ post, token }: { post: PortalPost; token: stri
     }
     setState("preparing");
     try {
-      const files = await fetchFiles(post.media.map((item) => ({ url: portalMediaUrl(token, item.id), name: item.name })));
+      const files = await fetchFiles(
+        post.media.map((item) => ({ url: portalMediaUrl(token, item.id), name: item.name })),
+      );
       await hand(files);
     } catch {
       setState("error");
@@ -75,12 +83,23 @@ export function PostSaveActions({ post, token }: { post: PortalPost; token: stri
   }
 
   const saveLabel =
-    state === "preparing" ? copy.preparing : state === "again" ? copy.again : state === "done" ? copy.done : copy.button;
+    state === "preparing"
+      ? copy.preparing
+      : state === "again"
+        ? copy.again
+        : state === "done"
+          ? copy.done
+          : copy.button;
 
   return (
     <div className={styles.saveRow}>
       {post.media.length > 0 && (
-        <button type="button" className={styles.secondary} onClick={save} disabled={state === "preparing"}>
+        <button
+          type="button"
+          className={styles.secondary}
+          onClick={save}
+          disabled={state === "preparing"}
+        >
           {saveLabel}
         </button>
       )}

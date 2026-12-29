@@ -384,6 +384,29 @@ export const en: Dictionary = {
     requestDetail: { URGENT: "Urgent", NEW: "New", IN_PROGRESS: "In progress" },
     openLabel: "Open",
   },
+  inviteDialog: {
+    offerTitleTemplate: "«{name}» added",
+    offerText:
+      "Invite them to their portal now: they approve posts, send requests and see invoices there.",
+    offerYes: "Invite to the portal",
+    offerLater: "Later",
+    titleTemplate: "Invite «{name}» to the portal",
+    intro: "Send this message to the client in Telegram or Viber. You can edit it before sending.",
+    loading: "Preparing the link…",
+    loadError: "Couldn't prepare the link. Please try again.",
+    noRights: "Only someone who can edit clients can create the link.",
+    messageLabel: "Message for the client",
+    messageTemplate:
+      "Hi! Here is your portal in Vedy:\n{link}\n\nIt opens with no sign-up and no password. There you approve posts from the content plan or say what to change, send us requests and see how the work is going.\n\nYou can turn on Telegram notifications in the portal so you don't miss new posts to approve.\n\nThe link is personal, so better not to forward it. Save it to come back to the portal easily.",
+    share: "Share",
+    copy: "Copy",
+    copied: "Copied. Paste it into your chat with the client.",
+    copyFailed: "Couldn't copy. Select the text and copy it by hand.",
+    forPersonTemplate: "Link for: {who}",
+    morePeople: "Separate links for other people on the client's side are in the «Portal» tab.",
+    preview: "See it as the client",
+    close: "Close",
+  },
   clientPortalLink: {
     title: "Client portal",
     intro:
@@ -496,7 +519,7 @@ export const en: Dictionary = {
       },
       CABINET: {
         title: "Open a cabinet for the client",
-        hint: "On the client card, the «Cabinet» tab: add a person and send them the link.",
+        hint: "Clients → the client → «Invite to the portal»: send them the ready message with the link.",
       },
       TELEGRAM: {
         title: "Connect Telegram",
@@ -598,6 +621,24 @@ export const en: Dictionary = {
     reload: "Reload page",
   },
   clientPortal: {
+    help: {
+      open: "How the portal works",
+      title: "How the portal works",
+      close: "Got it",
+      content:
+        "«Content plan»: the posts being prepared for you. A post marked «Waiting for approval» can be approved with «Approve», or press «Request changes» and write what to change.",
+      contentNoApprove:
+        "«Content plan»: the posts being prepared for you. Another person on your side approves them.",
+      save: "You can save a post's photos, video and text to your phone with «Save to phone».",
+      ads: "«Ads»: the month's ad results: spend, leads, sales.",
+      payments: "«Payments»: your invoices, amounts, due dates and payment details.",
+      requests:
+        "«Requests»: write what needs doing. Mark it «Urgent» if it's for today or tomorrow. The reply shows up right there.",
+      agreements: "«Agreements»: what we agreed with you: scope, deadlines, price.",
+      telegram:
+        "Turn on «Telegram notifications» so new posts to approve and replies to your requests reach you at once.",
+      link: "There is no password: your personal link is how you get in. Save it and don't forward it. If someone else needs access, ask for a separate link for them.",
+    },
     telegram: {
       title: "Telegram notifications",
       hint: "New content to approve, reminders and finished requests, right in Telegram.",
@@ -1337,6 +1378,7 @@ export const en: Dictionary = {
     close: "Close",
     notImplemented: "Not implemented yet",
     writeAction: "Message",
+    inviteAction: "Invite to the portal",
     invoiceAction: "Issue invoice",
     callAriaLabel: "Call",
     messageAriaLabel: "Send a message",
@@ -1538,6 +1580,7 @@ export const en: Dictionary = {
     hint: "A member sees only the clients they are staffed on.",
   },
   clientTable: {
+    invite: "Invite",
     empty: "No clients found.",
     headers: {
       client: "Client",
