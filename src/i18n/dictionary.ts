@@ -567,27 +567,29 @@ export interface Dictionary {
     >;
   };
   landing: {
-    kicker: string;
+    forWho: string;
     title: string;
     lead: string;
     tryFree: string;
     noCard: string;
     login: string;
-    featuresTitle: string;
-    features: { icon: string; title: string; text: string }[];
-    flowTitle: string;
-    flow: string[];
-    pricesTitle: string;
-    plans: {
-      name: string;
-      price: string;
-      unit: string;
-      for: string;
+    nav: { features: string; who: string; price: string };
+    sample: string;
+    scenesTitle: string;
+    /** A line SMM people know from their chats, and what Vedy changes about it. */
+    scenes: { pain: string; fix: string }[];
+    features: {
+      id: "cabinet" | "plan" | "meetings" | "report" | "money";
+      title: string;
+      text: string;
       points: string[];
-      featured: boolean;
     }[];
-    bonus: string;
-    finalTitle: string;
+    whoTitle: string;
+    who: { title: string; text: string }[];
+    pricesTitle: string;
+    price: string;
+    priceText: string;
+    finalCta: string;
     terms: string;
     privacy: string;
   };

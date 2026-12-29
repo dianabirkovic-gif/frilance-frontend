@@ -8,7 +8,7 @@ import { uk } from "../../i18n/locales/uk";
 import { LandingPage } from "./LandingPage";
 
 describe("LandingPage", () => {
-  it("says what Vedy is, shows the free plan and the way in", () => {
+  it("opens with the client's approval, shows the everyday pains, the free price and the way in", () => {
     render(
       <MemoryRouter>
         <LocaleProvider>
@@ -18,14 +18,19 @@ describe("LandingPage", () => {
     );
 
     expect(screen.getByRole("heading", { level: 1, name: uk.landing.title })).toBeInTheDocument();
+    expect(screen.queryByText(/Заробляй так само/)).toBeNull();
+    expect(screen.getByText(/Скиньте ще раз/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: uk.landing.features[0].title }),
+    ).toBeInTheDocument();
     expect(screen.getByText("0 грн")).toBeInTheDocument();
-    expect(screen.getByText("Скільки завгодно клієнтів")).toBeInTheDocument();
     expect(screen.queryByText(/Pro|назавжди|До 3 клієнтів/)).toBeNull();
     expect(screen.queryByText(/299|699/)).toBeNull();
-    for (const link of screen.getAllByRole("link", { name: uk.landing.tryFree })) {
-      expect(link).toHaveAttribute("href", "/register");
+    for (const name of [uk.landing.tryFree, uk.landing.finalCta]) {
+      expect(screen.getByRole("link", { name })).toHaveAttribute("href", "/register");
     }
     expect(screen.getByRole("link", { name: uk.landing.login })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: uk.landing.terms })).toHaveAttribute("href", "/terms");
   });
 
   it.skipIf(!SHOW_FRONT_PAGE)("is where a signed-out visitor to the bare address lands", () => {
