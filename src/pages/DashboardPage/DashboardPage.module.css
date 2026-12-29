@@ -160,7 +160,7 @@
 }
 
 .orderOpen {
-  align-self: flex-end;
+  align-self: center;
   padding: 8px 14px;
   font-size: 13px;
   font-weight: 600;

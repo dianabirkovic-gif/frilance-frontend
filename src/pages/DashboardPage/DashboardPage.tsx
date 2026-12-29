@@ -124,7 +124,7 @@ export function DashboardPage() {
     <div className={styles.page}>
       {ownsTenant && <FirstStepsPanel />}
 
-      {arranging ? (
+      {arranging && (
         <div className={styles.arrangeBar} role="region" aria-label={t.dashboardPage.order.title}>
           <p className={styles.orderHint}>{t.dashboardPage.order.hint}</p>
           {saveOrder.isError && (
@@ -155,14 +155,6 @@ export function DashboardPage() {
             </button>
           </div>
         </div>
-      ) : (
-        <button
-          type="button"
-          className={styles.orderOpen}
-          onClick={() => setArrangeOrder(visibleOrder)}
-        >
-          {t.dashboardPage.order.open}
-        </button>
       )}
 
       {/* One flat list of blocks, so a block stays the same element while it folds and moves.
@@ -227,6 +219,17 @@ export function DashboardPage() {
           );
         })}
       </div>
+
+      {/* Diana, Dec 29: under all the blocks, out of the way. */}
+      {!arranging && (
+        <button
+          type="button"
+          className={styles.orderOpen}
+          onClick={() => setArrangeOrder(visibleOrder)}
+        >
+          {t.dashboardPage.order.open}
+        </button>
+      )}
 
       {addingEvent && (
         <AddEventDialog canPickClient={canView("CLIENTS")} onClose={() => setAddingEvent(false)} />
