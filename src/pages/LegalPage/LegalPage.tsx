@@ -1,9 +1,11 @@
 import { Fragment, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import { getLegalOwner } from "../../api/legal";
 import { BrandMark } from "../../atoms/BrandMark/BrandMark";
 import { BRAND_NAME } from "../../config/brand";
 import { useLocale } from "../../i18n/useLocale";
-import { PRIVACY_UK, TERMS_UK } from "./legalText";
+import { fillOwner, PRIVACY_UK, TERMS_UK } from "./legalText";
 import styles from "./LegalPage.module.css";
 
 type Block =
@@ -53,7 +55,15 @@ interface LegalPageProps {
 export function LegalPage({ document }: LegalPageProps) {
   const { t, locale } = useLocale();
   const title = document === "terms" ? t.legalPage.termsTitle : t.legalPage.privacyTitle;
-  const blocks = parseLegalText(document === "terms" ? TERMS_UK : PRIVACY_UK);
+  const { data: owner } = useQuery({
+    queryKey: ["legal-owner"],
+    queryFn: getLegalOwner,
+    staleTime: 60 * 60 * 1000,
+    retry: 1,
+  });
+  const blocks = parseLegalText(
+    fillOwner(document === "terms" ? TERMS_UK : PRIVACY_UK, owner, "уточнюється"),
+  );
 
   return (
     <div className={styles.page}>
