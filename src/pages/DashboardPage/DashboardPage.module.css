@@ -35,28 +35,128 @@
   background: var(--ink-700);
 }
 
-/* One row of blocks: one column on a phone, the row's own columns on a desktop. */
-.row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-}
-
-@media (min-width: 900px) {
-  .row {
-    grid-template-columns: var(--row-columns, minmax(0, 1fr));
-    gap: 20px;
-    align-items: stretch;
-  }
+/* The blocks: one flat list, so a block stays the same element while it is folded and moved
+   (Diana, Dec 29). One column on a phone; on a desktop the blocks between two breaks share a row
+   by their --cell-grow, as the old grid rows did. */
+.blocks {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 20px;
+  align-items: stretch;
 }
 
 .cell {
+  position: relative;
   display: flex;
   flex-direction: column;
+  flex: 1 1 100%;
+  min-width: 0;
+  margin-bottom: 16px;
 }
 
-.cell > * {
+.cell:last-of-type {
+  margin-bottom: 0;
+}
+
+.cellBody {
+  display: flex;
+  flex-direction: column;
   flex: 1;
+}
+
+.cellBody > * {
+  flex: 1;
+}
+
+.cellBody[hidden] {
+  display: none;
+}
+
+.rowBreak {
+  flex-basis: 100%;
+  height: 0;
+}
+
+@media (min-width: 900px) {
+  .blocks:not(.arranging) .cell {
+    flex: var(--cell-grow, 1) 1 0;
+    margin-bottom: 22px;
+  }
+}
+
+/* A finger's long press shouldn't select text or open the phone's menu. */
+@media (hover: none) {
+  .blocks .cell {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
+
+/* The mouse's grip: in a block's top-right corner, seen when the pointer is over the block. */
+.dragHandle {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  padding: 2px 6px;
+  font-size: 13px;
+  letter-spacing: -2px;
+  color: var(--text-3);
+  border-radius: var(--r-sm, 6px);
+  cursor: grab;
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-standard);
+}
+
+.cell:hover > .dragHandle,
+.dragHandle:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .dragHandle {
+    display: none;
+  }
+}
+
+.arranging .cell {
+  margin-bottom: 8px;
+}
+
+.arrangeCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--ink-900);
+  font-size: 14px;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.cellMoving {
+  z-index: 3;
+}
+
+.cellMoving .arrangeCard {
+  cursor: grabbing;
+  border-color: var(--brand-500);
+  box-shadow: var(--sh-lg);
+}
+
+.arrangeBar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--ink-800);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg, 16px);
 }
 
 .orderOpen {
@@ -73,60 +173,10 @@
   background: var(--ink-800);
 }
 
-.orderEditor {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-  background: var(--ink-800);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg, 16px);
-  max-width: 520px;
-  width: 100%;
-  align-self: center;
-}
-
 .orderHint {
   margin: 4px 0 0;
   font-size: 13px;
   color: var(--text-2);
-}
-
-.orderList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.orderItem {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 6px 6px 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  font-size: 14px;
-}
-
-/* Hold and drag (Diana, Dec 29). */
-.orderItem {
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  background: var(--ink-900);
-}
-
-.orderDragging {
-  position: relative;
-  z-index: 2;
-  cursor: grabbing;
-  border-color: var(--brand-500);
-  box-shadow: var(--sh-lg);
 }
 
 .orderGrip {

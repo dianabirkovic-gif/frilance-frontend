@@ -6,9 +6,12 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 
-const LONG_PRESS_MS = 350;
+const LONG_PRESS_MS = 400;
 const MOUSE_START_PX = 6;
 const TOUCH_SLOP = 8;
+
+/** What a press may start a drag from: the handle only (a mouse on a full block), or anywhere. */
+export type DragFrom = "anywhere" | "handle";
 
 interface DragState {
   index: number;
@@ -17,27 +20,54 @@ interface DragState {
   startY: number;
   touch: boolean;
   active: boolean;
+  offset: number;
   timer?: number;
+  /** The element pressed: a finger's touchmove keeps going to it even if it is hidden meanwhile. */
+  target: EventTarget;
 }
 
+const INTERACTIVE = "button, a, input, select, textarea, label, [data-no-drag]";
+
 /**
- * Hold an item and drag it up or down a short vertical list (Diana, Dec 29: «рухати
- * ячейки» like the content plan). Mouse: starts after a few pixels. Finger: hold
- * for a moment first, so a plain swipe still scrolls the page. Escape cancels.
+ * Hold a block and drag it up or down (Diana, Dec 29: «хочу тягати блоки»).
+ * Mouse: from the handle, after a few pixels. Finger: hold for a moment anywhere
+ * that isn't a button or a link, so a plain swipe still scrolls the page.
+ * `onActivate` runs as a drag starts (the page folds its blocks into short cards
+ * then); the moved block follows the pointer and swaps with a neighbour once the
+ * pointer passes that neighbour's middle. Escape cancels the drag.
  */
-export function useListReorder<T>(items: T[], onChange: (next: T[]) => void) {
+export function useListReorder<T>(
+  items: T[],
+  onChange: (next: T[]) => void,
+  onActivate?: () => void,
+) {
   const refs = useRef<(HTMLElement | null)[]>([]);
   const drag = useRef<DragState | null>(null);
-  const latest = useRef({ items, onChange });
-  latest.current = { items, onChange };
+  const latest = useRef({ items, onChange, onActivate });
+  latest.current = { items, onChange, onActivate };
   const [dragging, setDragging] = useState<{ index: number; offset: number } | null>(null);
+  const preventScrollRef = useRef<((event: Event) => void) | null>(null);
+  const activateRef = useRef<((state: DragState) => void) | null>(null);
 
   useEffect(() => {
+    function preventScroll(event: Event) {
+      // Once a held block is moving, the finger moves the block, not the page.
+      if (drag.current?.active) event.preventDefault();
+    }
+
     function finish() {
       const state = drag.current;
-      if (state?.timer) window.clearTimeout(state.timer);
+      if (!state) return;
+      if (state.timer) window.clearTimeout(state.timer);
+      state.target.removeEventListener("touchmove", preventScroll);
       drag.current = null;
       setDragging(null);
+    }
+
+    function activate(state: DragState) {
+      state.active = true;
+      latest.current.onActivate?.();
+      setDragging({ index: state.index, offset: 0 });
     }
 
     function move(event: PointerEvent) {
@@ -51,43 +81,41 @@ export function useListReorder<T>(items: T[], onChange: (next: T[]) => void) {
           return;
         }
         if (Math.hypot(dx, dy) < MOUSE_START_PX) return;
-        state.active = true;
+        activate(state);
+        return;
       }
-      // Swap with a neighbour once the pointer passes its middle.
-      const { items: list, onChange: change } = latest.current;
+      const element = refs.current[state.index];
+      if (!element) return;
+      // Where the block sits with no drag: measured each time, since the layout may just have changed.
+      const rect = element.getBoundingClientRect();
+      const restMid = rect.top - state.offset + rect.height / 2;
       const y = event.clientY;
-      const neighbourAbove = refs.current[state.index - 1];
-      const neighbourBelow = refs.current[state.index + 1];
-      if (neighbourBelow) {
-        const rect = neighbourBelow.getBoundingClientRect();
-        if (y > rect.top + rect.height / 2) {
-          const next = [...list];
-          [next[state.index], next[state.index + 1]] = [next[state.index + 1], next[state.index]];
-          state.index += 1;
-          state.startY += rect.height + 6;
-          change(next);
-        }
+      const { items: list, onChange: change } = latest.current;
+      const below = refs.current[state.index + 1];
+      const above = refs.current[state.index - 1];
+      let target = state.index;
+      if (below) {
+        const next = below.getBoundingClientRect();
+        if (y > next.top + next.height / 2) target = state.index + 1;
       }
-      if (neighbourAbove) {
-        const rect = neighbourAbove.getBoundingClientRect();
-        if (y < rect.top + rect.height / 2) {
-          const next = [...list];
-          [next[state.index], next[state.index - 1]] = [next[state.index - 1], next[state.index]];
-          state.index -= 1;
-          state.startY -= rect.height + 6;
-          change(next);
-        }
+      if (target === state.index && above) {
+        const prev = above.getBoundingClientRect();
+        if (y < prev.top + prev.height / 2) target = state.index - 1;
       }
-      setDragging({ index: state.index, offset: event.clientY - state.startY });
+      const changed = target !== state.index;
+      if (changed) {
+        const next = [...list];
+        [next[state.index], next[target]] = [next[target], next[state.index]];
+        state.index = target;
+        change(next);
+      }
+      // After a swap the block moves in the next render; keep the offset until then.
+      if (!changed) state.offset = y - restMid;
+      setDragging({ index: state.index, offset: state.offset });
     }
 
     function up(event: PointerEvent) {
       if (drag.current && event.pointerId === drag.current.pointerId) finish();
-    }
-
-    function touchMove(event: TouchEvent) {
-      // Once a held item is moving, the finger moves the item, not the page.
-      if (drag.current?.active) event.preventDefault();
     }
 
     function key(event: KeyboardEvent) {
@@ -97,28 +125,32 @@ export function useListReorder<T>(items: T[], onChange: (next: T[]) => void) {
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
     window.addEventListener("pointercancel", up);
-    window.addEventListener("touchmove", touchMove, { passive: false });
+    window.addEventListener("touchmove", preventScroll, { passive: false });
     window.addEventListener("keydown", key);
+    preventScrollRef.current = preventScroll;
+    activateRef.current = activate;
     return () => {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", up);
-      window.removeEventListener("touchmove", touchMove);
+      window.removeEventListener("touchmove", preventScroll);
       window.removeEventListener("keydown", key);
-      if (drag.current?.timer) window.clearTimeout(drag.current.timer);
+      finish();
     };
   }, []);
 
-  function itemProps(index: number) {
+  function itemProps(index: number, from: DragFrom = "anywhere") {
     return {
       ref: (element: HTMLElement | null) => {
         refs.current[index] = element;
       },
       onPointerDown: (event: ReactPointerEvent<HTMLElement>) => {
         if (event.pointerType === "mouse" && event.button !== 0) return;
-        // The ↑ ↓ buttons keep working as buttons.
-        if ((event.target as HTMLElement).closest("button")) return;
+        const target = event.target as HTMLElement;
+        const onHandle = Boolean(target.closest("[data-drag-handle]"));
         const touch = event.pointerType !== "mouse";
+        if (!onHandle && target.closest(INTERACTIVE)) return;
+        if (!touch && from === "handle" && !onHandle) return;
         const state: DragState = {
           index,
           pointerId: event.pointerId,
@@ -126,12 +158,17 @@ export function useListReorder<T>(items: T[], onChange: (next: T[]) => void) {
           startY: event.clientY,
           touch,
           active: false,
+          offset: 0,
+          target,
         };
         if (touch) {
+          // On iPhone a finger's touchmove keeps going to the element first touched, even once it is
+          // hidden and so no longer reaches the window: hold the page still from there too.
+          const stop = preventScrollRef.current;
+          if (stop) target.addEventListener("touchmove", stop, { passive: false });
           state.timer = window.setTimeout(() => {
             if (drag.current !== state) return;
-            state.active = true;
-            setDragging({ index: state.index, offset: 0 });
+            activateRef.current?.(state);
             navigator.vibrate?.(10);
           }, LONG_PRESS_MS);
         }

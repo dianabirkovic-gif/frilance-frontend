@@ -53,6 +53,11 @@ const UNITS: Record<DashboardBlock, number> = {
 };
 const SHARE: Partial<Record<DashboardBlock, string>> = { revenue: "1.7fr", team: "1.1fr" };
 
+/** A block's share of a shared desktop row, as a flex grow (the same shares the row's columns use). */
+export function blockShare(block: DashboardBlock): number {
+  return Number.parseFloat(SHARE[block] ?? "1fr");
+}
+
 /**
  * Lays the visible blocks out in rows the way the page always did: a block of three units takes a
  * row alone, smaller ones share a row until it holds three. The default order gives the old rows:

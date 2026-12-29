@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DashboardOverview } from "../../api/dashboard";
 import { createEvent } from "../../api/events";
 import { getDashboardOrder, saveDashboardOrder } from "../../api/dashboardOrder";
@@ -172,10 +172,13 @@ describe("DashboardPage panels by role", () => {
     renderPage();
     const copy = uk.dashboardPage.order;
 
-    fireEvent.click(screen.getByRole("button", { name: copy.open }));
-    const editor = screen.getByRole("region", { name: copy.title });
+    fireEvent.click(await screen.findByRole("button", { name: copy.open }));
+    expect(screen.getByRole("region", { name: copy.title })).toBeInTheDocument();
+    // While arranging, the blocks fold into short cards named by the block.
     const items = () =>
-      Array.from(editor.querySelectorAll("li")).map((li) => li.children[1]?.textContent);
+      Array.from(document.querySelectorAll("[class*='arrangeCard']")).map(
+        (card) => card.children[1]?.textContent,
+      );
     expect(items()[0]).toBe(copy.blocks.today);
 
     fireEvent.click(screen.getByRole("button", { name: `${copy.up}: ${copy.blocks.attention}` }));
@@ -228,5 +231,146 @@ describe("DashboardPage panels by role", () => {
     fireEvent.click(screen.getByRole("button", { name: uk.eventLedger.nextMonth }));
     expect((await screen.findAllByText("Зйомка влітку")).length).toBeGreaterThan(0);
     expect(screen.queryAllByText(/Оплатила рахунок/)).toHaveLength(0);
+  });
+});
+
+// jsdom has no PointerEvent; a MouseEvent with the pointer fields is enough for the drag hook.
+beforeAll(() => {
+  if (!("PointerEvent" in window)) {
+    class PointerEventPolyfill extends MouseEvent {
+      pointerId: number;
+      pointerType: string;
+      constructor(type: string, init: PointerEventInit = {}) {
+        super(type, init);
+        this.pointerId = init.pointerId ?? 1;
+        this.pointerType = init.pointerType ?? "mouse";
+      }
+    }
+    Object.assign(window, { PointerEvent: PointerEventPolyfill });
+  }
+});
+
+describe("DashboardPage: dragging the blocks themselves (Diana, Dec 29)", () => {
+  const copy = uk.dashboardPage.order;
+  const cells = () =>
+    Array.from(document.querySelectorAll("[class*='blocks'] > [class*='cell']")) as HTMLElement[];
+  const cardNames = () =>
+    Array.from(document.querySelectorAll("[class*='arrangeCard']")).map(
+      (card) => card.children[1]?.textContent,
+    );
+
+  beforeEach(() => {
+    role = "OWNER";
+    overview = ownerOverview();
+    vi.mocked(saveDashboardOrder).mockReset();
+    vi.mocked(saveDashboardOrder).mockImplementation((order) => Promise.resolve({ order }));
+    // jsdom lays nothing out: each block gets a place 50px apart by its current position.
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const top = cells().indexOf(this) * 50;
+      return {
+        top,
+        bottom: top + 44,
+        height: 44,
+        left: 0,
+        right: 300,
+        width: 300,
+        x: 0,
+        y: top,
+        toJSON: () => ({}),
+      };
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("a mouse drags a block by its grip: the blocks fold, the block moves, «Зберегти» keeps it", async () => {
+    renderPage();
+    const grip = await screen.findByRole("button", { name: `${copy.open}: ${copy.blocks.today}` });
+
+    fireEvent.pointerDown(grip, {
+      pointerId: 1,
+      pointerType: "mouse",
+      button: 0,
+      clientX: 10,
+      clientY: 20,
+    });
+    fireEvent.pointerMove(window, { pointerId: 1, pointerType: "mouse", clientX: 10, clientY: 30 });
+    expect(screen.getByRole("region", { name: copy.title })).toBeInTheDocument();
+    fireEvent.pointerMove(window, { pointerId: 1, pointerType: "mouse", clientX: 10, clientY: 80 });
+    fireEvent.pointerUp(window, { pointerId: 1, pointerType: "mouse" });
+
+    expect(cardNames().slice(0, 2)).toEqual([copy.blocks.revenue, copy.blocks.today]);
+    fireEvent.click(screen.getByRole("button", { name: copy.save }));
+    await waitFor(() =>
+      expect(vi.mocked(saveDashboardOrder).mock.calls[0][0].slice(0, 2)).toEqual([
+        "revenue",
+        "today",
+      ]),
+    );
+    await waitFor(() => expect(screen.queryByRole("region", { name: copy.title })).toBeNull());
+  });
+
+  it("a finger holds a block anywhere, then drags it; a quick swipe only scrolls", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderPage();
+      await screen.findByRole("button", { name: `${copy.open}: ${copy.blocks.today}` });
+      const first = cells()[0];
+
+      // A swipe: moves at once, so it is the page scrolling.
+      fireEvent.pointerDown(first, {
+        pointerId: 2,
+        pointerType: "touch",
+        clientX: 10,
+        clientY: 20,
+      });
+      fireEvent.pointerMove(window, {
+        pointerId: 2,
+        pointerType: "touch",
+        clientX: 10,
+        clientY: 90,
+      });
+      act(() => vi.advanceTimersByTime(500));
+      fireEvent.pointerUp(window, { pointerId: 2, pointerType: "touch" });
+      expect(screen.queryByRole("region", { name: copy.title })).toBeNull();
+
+      // A hold, then a drag.
+      fireEvent.pointerDown(first, {
+        pointerId: 3,
+        pointerType: "touch",
+        clientX: 10,
+        clientY: 20,
+      });
+      act(() => vi.advanceTimersByTime(500));
+      expect(screen.getByRole("region", { name: copy.title })).toBeInTheDocument();
+      fireEvent.pointerMove(window, {
+        pointerId: 3,
+        pointerType: "touch",
+        clientX: 10,
+        clientY: 80,
+      });
+      fireEvent.pointerMove(window, {
+        pointerId: 3,
+        pointerType: "touch",
+        clientX: 10,
+        clientY: 130,
+      });
+      fireEvent.pointerUp(window, { pointerId: 3, pointerType: "touch" });
+      expect(cardNames().slice(0, 3)).toEqual([
+        copy.blocks.revenue,
+        copy.blocks.attention,
+        copy.blocks.today,
+      ]);
+
+      fireEvent.click(screen.getByRole("button", { name: copy.cancel }));
+      expect(screen.queryByRole("region", { name: copy.title })).toBeNull();
+      expect(vi.mocked(saveDashboardOrder)).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
