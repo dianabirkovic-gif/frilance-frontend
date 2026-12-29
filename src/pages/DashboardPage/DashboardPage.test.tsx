@@ -175,7 +175,7 @@ describe("DashboardPage panels by role", () => {
     fireEvent.click(screen.getByRole("button", { name: copy.open }));
     const editor = screen.getByRole("region", { name: copy.title });
     const items = () =>
-      Array.from(editor.querySelectorAll("li")).map((li) => li.firstChild?.textContent);
+      Array.from(editor.querySelectorAll("li")).map((li) => li.children[1]?.textContent);
     expect(items()[0]).toBe(copy.blocks.today);
 
     fireEvent.click(screen.getByRole("button", { name: `${copy.up}: ${copy.blocks.attention}` }));

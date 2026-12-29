@@ -93,7 +93,7 @@ export const en: Dictionary = {
     order: {
       open: "Change block order",
       title: "Order of the overview blocks",
-      hint: "Move the blocks with the arrows. The order is kept for you on every device.",
+      hint: "Hold a block and drag it, or use the arrows. The order is kept for you on every device.",
       up: "Up",
       down: "Down",
       reset: "Default",

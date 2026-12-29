@@ -2,10 +2,11 @@ import { useState } from "react";
 import { DEFAULT_DASHBOARD_ORDER, type DashboardBlock } from "../../api/dashboardOrder";
 import { useLocale } from "../../i18n/useLocale";
 import styles from "./DashboardPage.module.css";
+import { useListReorder } from "./useListReorder";
 
 /**
- * «Змінити порядок»: the blocks this person sees, each with ↑ and ↓. Buttons rather than dragging,
- * so it works the same with a finger on a phone and with a keyboard.
+ * «Змінити порядок»: the blocks this person sees. Hold a block and drag it (Diana, Dec 29); the
+ * ↑ and ↓ buttons stay for a keyboard and for anyone who'd rather tap.
  */
 export function DashboardOrderEditor({
   visible,
@@ -23,6 +24,7 @@ export function DashboardOrderEditor({
   const { t } = useLocale();
   const copy = t.dashboardPage.order;
   const [order, setOrder] = useState(visible);
+  const { itemProps, dragging } = useListReorder(order, setOrder);
 
   function move(index: number, by: number) {
     const next = [...order];
@@ -39,8 +41,24 @@ export function DashboardOrderEditor({
       </div>
       <ol className={styles.orderList}>
         {order.map((block, index) => (
-          <li key={block} className={styles.orderItem}>
-            <span>{copy.blocks[block]}</span>
+          <li
+            key={block}
+            {...itemProps(index)}
+            className={
+              dragging?.index === index
+                ? `${styles.orderItem} ${styles.orderDragging}`
+                : styles.orderItem
+            }
+            style={
+              dragging?.index === index
+                ? { transform: `translateY(${dragging.offset}px)` }
+                : undefined
+            }
+          >
+            <span className={styles.orderGrip} aria-hidden="true">
+              ⋮⋮
+            </span>
+            <span className={styles.orderName}>{copy.blocks[block]}</span>
             <span className={styles.orderButtons}>
               <button
                 type="button"

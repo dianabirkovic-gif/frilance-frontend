@@ -60,7 +60,7 @@
 }
 
 .orderOpen {
-  align-self: center;
+  align-self: flex-end;
   padding: 8px 14px;
   font-size: 13px;
   font-weight: 600;
@@ -110,6 +110,32 @@
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   font-size: 14px;
+}
+
+/* Hold and drag (Diana, Dec 29). */
+.orderItem {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  background: var(--ink-900);
+}
+
+.orderDragging {
+  position: relative;
+  z-index: 2;
+  cursor: grabbing;
+  border-color: var(--brand-500);
+  box-shadow: var(--sh-lg);
+}
+
+.orderGrip {
+  color: var(--text-3);
+  letter-spacing: -2px;
+}
+
+.orderName {
+  flex: 1;
 }
 
 .orderButtons {

@@ -110,20 +110,6 @@ export function DashboardPage() {
     <div className={styles.page}>
       {ownsTenant && <FirstStepsPanel />}
 
-      {rowsOf(visible).map((row) => (
-        <div
-          key={row.blocks.join("-")}
-          className={styles.row}
-          style={{ "--row-columns": row.columns } as CSSProperties}
-        >
-          {row.blocks.map((block) => (
-            <div key={block} className={styles.cell}>
-              {blocks[block]}
-            </div>
-          ))}
-        </div>
-      ))}
-
       {editingOrder ? (
         <DashboardOrderEditor
           visible={visible}
@@ -137,6 +123,20 @@ export function DashboardPage() {
           {t.dashboardPage.order.open}
         </button>
       )}
+
+      {rowsOf(visible).map((row) => (
+        <div
+          key={row.blocks.join("-")}
+          className={styles.row}
+          style={{ "--row-columns": row.columns } as CSSProperties}
+        >
+          {row.blocks.map((block) => (
+            <div key={block} className={styles.cell}>
+              {blocks[block]}
+            </div>
+          ))}
+        </div>
+      ))}
 
       {addingEvent && (
         <AddEventDialog canPickClient={canView("CLIENTS")} onClose={() => setAddingEvent(false)} />
