@@ -37,7 +37,8 @@ export interface DashboardOverview {
   today: TodayItem[];
 }
 
-export type TodayKind = "CLIENT_REQUEST" | "EVENT" | "PUBLICATION" | "CHECK" | "APPROVAL" | "TARGET_TASK" | "PAYMENT";
+export type TodayKind =
+  "CLIENT_REQUEST" | "EVENT" | "PUBLICATION" | "CHECK" | "APPROVAL" | "TARGET_TASK" | "PAYMENT";
 export type TodayWhen = "OVERDUE" | "TODAY" | "TOMORROW";
 
 export interface TodayItem {
@@ -57,6 +58,8 @@ export interface TodayItem {
   platforms: string[];
   /** Events added by hand: `HH:mm`. */
   time?: string | null;
+  /** An event added by hand: where to join (Zoom, Meet). */
+  meetingUrl?: string | null;
 }
 
 export interface Revenue {
@@ -135,6 +138,9 @@ export interface LedgerEntry {
   kind?: EventKind | null;
   id?: string | null;
   canDelete?: boolean;
+  /** An event added by hand: shown in the client's cabinet, and where to join. */
+  showToClient?: boolean;
+  meetingUrl?: string | null;
 }
 
 export function getDashboardOverview(): Promise<DashboardOverview> {

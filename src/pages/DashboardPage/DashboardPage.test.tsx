@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import type { DashboardOverview } from "../../api/dashboard";
 import { createEvent } from "../../api/events";
 import { getDashboardOrder, saveDashboardOrder } from "../../api/dashboardOrder";
+import { getClients, type ClientListItem } from "../../api/clients";
 import type { Role } from "../../api/auth";
 import { LocaleProvider } from "../../i18n/LocaleProvider";
 import { uk } from "../../i18n/locales/uk";
@@ -12,7 +13,11 @@ import { PageFabProvider } from "../../templates/AppShell/PageFabContext";
 import { PageHeaderProvider } from "../../templates/AppShell/PageHeaderContext";
 import { DashboardPage } from "./DashboardPage";
 
-vi.mock("../../api/events", () => ({ createEvent: vi.fn(), deleteEvent: vi.fn() }));
+vi.mock("../../api/events", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../api/events")>()),
+  createEvent: vi.fn(),
+  deleteEvent: vi.fn(),
+}));
 vi.mock("../../api/dashboard", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../api/dashboard")>()),
   getEventLedger: vi.fn().mockResolvedValue([
@@ -163,6 +168,42 @@ describe("DashboardPage panels by role", () => {
       ),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("a Zoom with a client: a link, and shown to the client unless unticked (Diana, Dec 29)", async () => {
+    vi.mocked(createEvent).mockReset();
+    vi.mocked(createEvent).mockResolvedValue({ id: "e2" });
+    vi.mocked(getClients).mockResolvedValue([{ id: "c1", name: "Готель" } as ClientListItem]);
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: uk.eventLedger.add }));
+    fireEvent.change(screen.getByLabelText(uk.addEvent.nameLabel), {
+      target: { value: "Стратегія" },
+    });
+    fireEvent.change(screen.getByLabelText(uk.addEvent.linkLabel), {
+      target: { value: "https://zoom.us/j/123" },
+    });
+    expect(screen.queryByLabelText(new RegExp(uk.addEvent.showToClient))).toBeNull();
+    await screen.findByRole("option", { name: "Готель" });
+    fireEvent.change(screen.getByLabelText(uk.addEvent.clientLabel), { target: { value: "c1" } });
+    const show = screen.getByRole("checkbox", { name: new RegExp(uk.addEvent.showToClient) });
+    expect(show).toBeChecked();
+    // A shoot is not shown by default.
+    fireEvent.click(screen.getByRole("radio", { name: uk.eventLedger.kind.SHOOT }));
+    expect(show).not.toBeChecked();
+    fireEvent.click(screen.getByRole("radio", { name: uk.eventLedger.kind.ZOOM }));
+    fireEvent.click(screen.getByRole("button", { name: uk.addEvent.save }));
+
+    await waitFor(() =>
+      expect(createEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          clientId: "c1",
+          showToClient: true,
+          meetingUrl: "https://zoom.us/j/123",
+        }),
+      ),
+    );
+    vi.mocked(getClients).mockResolvedValue([]);
   });
 
   it("lets a person move a block and keeps their order", async () => {

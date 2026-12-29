@@ -116,6 +116,40 @@ describe("ClientPortalPage", () => {
     createRequestMock.mockReset();
   });
 
+  it("lists the meetings the team shows, with «Приєднатися» (Diana, Dec 29)", async () => {
+    getMock.mockResolvedValue(
+      portal({
+        meetings: [
+          {
+            id: "m1",
+            title: "Стратегія на січень",
+            kind: "ZOOM",
+            startsAt: "2027-01-05T10:00:00Z",
+            meetingUrl: "https://zoom.us/j/1",
+          },
+          {
+            id: "m2",
+            title: "Зйомка",
+            kind: "SHOOT",
+            startsAt: "2027-01-06T10:00:00Z",
+            meetingUrl: null,
+          },
+        ],
+      }),
+    );
+    renderPage();
+
+    expect(
+      await screen.findByRole("heading", { name: uk.clientPortal.meetings.title }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Стратегія на січень/)).toBeInTheDocument();
+    // 10:00 UTC is 12:00 in Kyiv in winter.
+    expect(screen.getAllByText(/12:00/).length).toBeGreaterThan(0);
+    const join = screen.getAllByRole("link", { name: uk.clientPortal.meetings.join });
+    expect(join).toHaveLength(1);
+    expect(join[0]).toHaveAttribute("href", "https://zoom.us/j/1");
+  });
+
   it("explains the cabinet on the first visit, then folds it into a link", async () => {
     window.localStorage.clear();
     getMock.mockResolvedValue(portal({ canApprove: true, financeEnabled: false }));

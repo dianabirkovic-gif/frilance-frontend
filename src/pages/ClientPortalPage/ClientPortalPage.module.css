@@ -476,3 +476,40 @@
   color: var(--brand-400);
   text-decoration: underline;
 }
+
+/* «Найближчі зустрічі» */
+.meetings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.meetingList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.meeting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.meetingWhen {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.meetingTitle {
+  font-size: 15px;
+  font-weight: 600;
+}

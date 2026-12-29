@@ -2,6 +2,7 @@ import { ClientAnswerList } from "../../molecules/ClientAnswerList/ClientAnswerL
 import { PostSaveActions } from "./PostSaveActions";
 import { PortalTelegram } from "./PortalTelegram";
 import { PortalHelp } from "./PortalHelp";
+import { PortalMeetings } from "./PortalMeetings";
 import { MediaLightbox } from "../../molecules/MediaLightbox/MediaLightbox";
 import { useState, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
@@ -112,6 +113,8 @@ export function ClientPortalPage() {
           </p>
         )}
       </header>
+
+      <PortalMeetings meetings={data.meetings ?? []} />
 
       <PortalHelp token={token} portal={data} />
 

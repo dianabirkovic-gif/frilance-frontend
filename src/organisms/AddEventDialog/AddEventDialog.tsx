@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getClients } from "../../api/clients";
-import { createEvent, type EventKind } from "../../api/events";
+import { createEvent, shownToClientByDefault, type EventKind } from "../../api/events";
 import { apiErrorMessage } from "../../i18n/apiErrorMessage";
 import { useLocale } from "../../i18n/useLocale";
 import styles from "./AddEventDialog.module.css";
@@ -16,7 +16,13 @@ function todayInKyiv(): string {
  * «+» → «Подія»: a Zoom call, a shoot, a meeting. Mounted only while open, so
  * every opening starts from a clean form.
  */
-export function AddEventDialog({ canPickClient, onClose }: { canPickClient: boolean; onClose: () => void }) {
+export function AddEventDialog({
+  canPickClient,
+  onClose,
+}: {
+  canPickClient: boolean;
+  onClose: () => void;
+}) {
   const { t } = useLocale();
   const copy = t.addEvent;
   const queryClient = useQueryClient();
@@ -25,12 +31,24 @@ export function AddEventDialog({ canPickClient, onClose }: { canPickClient: bool
   const [date, setDate] = useState(todayInKyiv);
   const [time, setTime] = useState("");
   const [clientId, setClientId] = useState("");
+  const [meetingUrl, setMeetingUrl] = useState("");
+  // Null until someone ticks or unticks it: then a Zoom or a meeting is shown, anything else not.
+  const [showChoice, setShowChoice] = useState<boolean | null>(null);
+  const showToClient = showChoice ?? shownToClientByDefault(kind);
 
   const clients = useQuery({ queryKey: ["clients"], queryFn: getClients, enabled: canPickClient });
 
   const save = useMutation({
     mutationFn: () =>
-      createEvent({ title: title.trim(), kind, date, time: time || null, clientId: clientId || null }),
+      createEvent({
+        title: title.trim(),
+        kind,
+        date,
+        time: time || null,
+        clientId: clientId || null,
+        showToClient: Boolean(clientId) && showToClient,
+        meetingUrl: meetingUrl.trim() || null,
+      }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
       onClose();
@@ -86,7 +104,12 @@ export function AddEventDialog({ canPickClient, onClose }: { canPickClient: bool
         <div className={styles.row}>
           <label className={styles.field}>
             {copy.dateLabel}
-            <input type="date" value={date} required onChange={(event) => setDate(event.target.value)} />
+            <input
+              type="date"
+              value={date}
+              required
+              onChange={(event) => setDate(event.target.value)}
+            />
           </label>
           <label className={styles.field}>
             {copy.timeLabel}
@@ -108,14 +131,49 @@ export function AddEventDialog({ canPickClient, onClose }: { canPickClient: bool
           </label>
         )}
 
+        <label className={styles.field}>
+          {copy.linkLabel}
+          <input
+            type="url"
+            inputMode="url"
+            value={meetingUrl}
+            maxLength={500}
+            placeholder={copy.linkPlaceholder}
+            onChange={(event) => setMeetingUrl(event.target.value)}
+          />
+        </label>
+
+        {clientId && (
+          <label className={styles.check}>
+            <input
+              type="checkbox"
+              checked={showToClient}
+              onChange={(event) => setShowChoice(event.target.checked)}
+            />
+            <span>
+              {copy.showToClient}
+              <span className={styles.checkHint}>{copy.showToClientHint}</span>
+            </span>
+          </label>
+        )}
+
         <p className={styles.hint}>{copy.hint}</p>
         {save.isError && <p className={styles.error}>{apiErrorMessage(save.error, t)}</p>}
 
         <div className={styles.actions}>
-          <button type="button" className={styles.secondary} onClick={onClose} disabled={save.isPending}>
+          <button
+            type="button"
+            className={styles.secondary}
+            onClick={onClose}
+            disabled={save.isPending}
+          >
             {copy.cancel}
           </button>
-          <button type="submit" className={styles.primary} disabled={save.isPending || !title.trim() || !date}>
+          <button
+            type="submit"
+            className={styles.primary}
+            disabled={save.isPending || !title.trim() || !date}
+          >
             {save.isPending ? copy.saving : copy.save}
           </button>
         </div>

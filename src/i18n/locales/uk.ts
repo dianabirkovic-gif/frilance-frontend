@@ -228,6 +228,7 @@ export const uk: Dictionary = {
     },
   },
   apiError: {
+    badMeetingUrl: "Посилання на зустріч має починатися з https://",
     clientCompleted:
       "Співпрацю з цим клієнтом завершено — нові публікації та завдання для нього не додаються.",
     noteTooLong: "Нотатка задовга. Скороти її й спробуй зберегти ще раз.",
@@ -360,6 +361,7 @@ export const uk: Dictionary = {
     PINTEREST: "Pinterest",
   },
   todayPanel: {
+    join: "Приєднатися",
     title: "На сьогодні",
     countTemplate: "{count}",
     empty: "На сьогодні й завтра нічого термінового. Гарного дня!",
@@ -621,7 +623,10 @@ export const uk: Dictionary = {
     reload: "Оновити сторінку",
   },
   clientPortal: {
+    meetings: { title: "Найближчі зустрічі", join: "Приєднатися" },
     help: {
+      meetings:
+        "«Найближчі зустрічі»: дзвінки й зустрічі з вами, з кнопкою «Приєднатися». Нагадування прийде в Telegram за годину, якщо сповіщення підключено.",
       open: "Як працює кабінет",
       title: "Як працює кабінет",
       close: "Зрозуміло",
@@ -1611,6 +1616,8 @@ export const uk: Dictionary = {
     empty: "На цей тиждень ще нічого не заплановано.",
   },
   eventLedger: {
+    join: "Приєднатися",
+    shownToClient: "Клієнт бачить у кабінеті",
     title: "Реєстр подій",
     emptyMonth: "У цьому місяці подій немає.",
     prevMonth: "Попередній місяць",
@@ -1648,6 +1655,11 @@ export const uk: Dictionary = {
     saving: "Додаємо…",
     cancel: "Скасувати",
     hint: "Подію побачить уся команда (а з клієнтом — ті, хто веде цього клієнта) у «Реєстрі подій» і в «На сьогодні» напередодні та в той день.",
+    linkLabel: "Посилання на зустріч (за бажанням)",
+    linkPlaceholder: "https://zoom.us/j/… або https://meet.google.com/…",
+    showToClient: "Показати клієнту в кабінеті",
+    showToClientHint:
+      "Клієнт побачить зустріч у «Найближчих зустрічах» з кнопкою «Приєднатися» і отримає нагадування в Telegram за годину.",
   },
   financeProjects: {
     title: "Проєкти",

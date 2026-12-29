@@ -26,6 +26,7 @@ const LOCALIZED_CODES: Record<string, keyof Dictionary["apiError"]> = {
   TOO_MANY_OPEN_REQUESTS: "tooManyOpenRequests",
   INVALID_LINK: "invalidLink",
   TOO_MANY_LINKS: "tooManyLinks",
+  EVENT_BAD_MEETING_URL: "badMeetingUrl",
 };
 
 /**

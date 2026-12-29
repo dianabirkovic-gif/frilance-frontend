@@ -47,6 +47,7 @@ export function PortalHelp({ token, portal }: { token: string; portal: Portal })
   }
 
   const lines = [
+    ...((portal.meetings?.length ?? 0) > 0 ? [copy.meetings] : []),
     ...(portal.contentEnabled
       ? [portal.canApprove === false ? copy.contentNoApprove : copy.content, copy.save]
       : []),

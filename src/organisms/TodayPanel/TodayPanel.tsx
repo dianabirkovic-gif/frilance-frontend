@@ -6,6 +6,7 @@ import type { TargetTaskKind } from "../../api/target";
 import { useLocale } from "../../i18n/useLocale";
 import { interpolate } from "../../i18n/interpolate";
 import { formatMoney } from "../../utils/money";
+import { safeHttpUrl } from "../../utils/safeLink/safeLink";
 import styles from "./TodayPanel.module.css";
 
 const GROUP_ORDER: TodayWhen[] = ["OVERDUE", "TODAY", "TOMORROW"];
@@ -37,7 +38,9 @@ export function TodayPanel({ items }: { items: TodayItem[] }) {
           {t.todayPanel.title}
         </h2>
         {items.length > 0 && (
-          <span className={styles.count}>{interpolate(t.todayPanel.countTemplate, { count: items.length })}</span>
+          <span className={styles.count}>
+            {interpolate(t.todayPanel.countTemplate, { count: items.length })}
+          </span>
         )}
       </div>
 
@@ -50,7 +53,13 @@ export function TodayPanel({ items }: { items: TodayItem[] }) {
             if (group.length === 0) return null;
             return (
               <div key={when} className={styles.group}>
-                <div className={when === "OVERDUE" ? `${styles.groupLabel} ${styles.overdue}` : styles.groupLabel}>
+                <div
+                  className={
+                    when === "OVERDUE"
+                      ? `${styles.groupLabel} ${styles.overdue}`
+                      : styles.groupLabel
+                  }
+                >
                   {t.todayPanel.groups[when]}
                 </div>
                 <ul className={styles.list}>
@@ -75,8 +84,20 @@ export function TodayPanel({ items }: { items: TodayItem[] }) {
                             </span>
                           )}
                         </span>
-                        {item.amount !== null && <span className={styles.amount}>{formatMoney(item.amount)}</span>}
+                        {item.amount !== null && (
+                          <span className={styles.amount}>{formatMoney(item.amount)}</span>
+                        )}
                       </Link>
+                      {safeHttpUrl(item.meetingUrl) && (
+                        <a
+                          className={styles.join}
+                          href={safeHttpUrl(item.meetingUrl) ?? undefined}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {t.todayPanel.join}
+                        </a>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -100,7 +121,9 @@ function itemPath(item: TodayItem): string {
 function detailLabel(item: TodayItem, t: ReturnType<typeof useLocale>["t"]): string | null {
   if (!item.detail) return null;
   if (item.kind === "CLIENT_REQUEST") {
-    return t.todayPanel.requestDetail[item.detail as keyof typeof t.todayPanel.requestDetail] ?? null;
+    return (
+      t.todayPanel.requestDetail[item.detail as keyof typeof t.todayPanel.requestDetail] ?? null
+    );
   }
   if (item.kind === "EVENT") {
     const kind = t.eventLedger.kind[item.detail as EventKind] ?? null;

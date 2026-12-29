@@ -228,6 +228,7 @@ export const en: Dictionary = {
     },
   },
   apiError: {
+    badMeetingUrl: "The meeting link must start with https://",
     clientCompleted:
       "Cooperation with this client is completed — no new posts or tasks can be added for them.",
     noteTooLong: "The note is too long. Shorten it and try saving again.",
@@ -366,6 +367,7 @@ export const en: Dictionary = {
     PINTEREST: "Pinterest",
   },
   todayPanel: {
+    join: "Join",
     title: "For today",
     countTemplate: "{count}",
     empty: "Nothing urgent today or tomorrow. Have a good day!",
@@ -623,7 +625,10 @@ export const en: Dictionary = {
     reload: "Reload page",
   },
   clientPortal: {
+    meetings: { title: "Upcoming meetings", join: "Join" },
     help: {
+      meetings:
+        "«Upcoming meetings»: calls and meetings with you, with a «Join» button. A reminder comes to Telegram an hour before if notifications are on.",
       open: "How the portal works",
       title: "How the portal works",
       close: "Got it",
@@ -1608,6 +1613,8 @@ export const en: Dictionary = {
     empty: "Nothing planned for this week yet.",
   },
   eventLedger: {
+    join: "Join",
+    shownToClient: "The client sees it in their portal",
     emptyMonth: "No events this month.",
     prevMonth: "Previous month",
     nextMonth: "Next month",
@@ -1645,6 +1652,11 @@ export const en: Dictionary = {
     saving: "Adding…",
     cancel: "Cancel",
     hint: "The whole team (or, with a client, those on that client) sees it in the event log and in «Today» the day before and on the day.",
+    linkLabel: "Meeting link (optional)",
+    linkPlaceholder: "https://zoom.us/j/… or https://meet.google.com/…",
+    showToClient: "Show to the client in their portal",
+    showToClientHint:
+      "The client sees it under «Upcoming meetings» with a «Join» button and gets a Telegram reminder an hour before.",
   },
   financeProjects: {
     title: "Projects",

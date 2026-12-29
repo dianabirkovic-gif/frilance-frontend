@@ -3,6 +3,7 @@ import { Panel } from "../../molecules/Panel/Panel";
 import type { LedgerEntry } from "../../api/dashboard";
 import { useLocale } from "../../i18n/useLocale";
 import { formatDayMonth } from "../../utils/calendarDays";
+import { safeHttpUrl } from "../../utils/safeLink/safeLink";
 import styles from "./EventLedger.module.css";
 
 const CURRENCY_FORMAT = new Intl.NumberFormat("uk-UA", {
@@ -53,6 +54,21 @@ export function EventLedger({
     entry.tag === "EVENT" && entry.kind
       ? t.eventLedger.kind[entry.kind]
       : t.eventLedger.tag[entry.tag];
+  // Diana, Dec 29: everyone who sees the event can join from here, and sees whether the client does.
+  const meetingNote = (entry: LedgerEntry) => {
+    const url = safeHttpUrl(entry.meetingUrl);
+    if (!url && !entry.showToClient) return null;
+    return (
+      <span className={styles.meeting}>
+        {url && (
+          <a href={url} target="_blank" rel="noopener noreferrer">
+            {t.eventLedger.join}
+          </a>
+        )}
+        {entry.showToClient && <span className={styles.shown}>{t.eventLedger.shownToClient}</span>}
+      </span>
+    );
+  };
   const deleteButton = (entry: LedgerEntry) =>
     entry.canDelete && entry.id && onDelete ? (
       <button
@@ -105,6 +121,7 @@ export function EventLedger({
                   </td>
                   <td>
                     {entry.description}
+                    {meetingNote(entry)}
                     {entry.amount !== null && (
                       <>
                         {" "}
@@ -131,6 +148,7 @@ export function EventLedger({
                   <div className={styles.mobileLine1}>
                     <b>{entry.actorName}</b> {entry.description}
                   </div>
+                  {meetingNote(entry)}
                   <div className={styles.mobileLine2}>
                     <span className={styles.time}>{when(entry)}</span>
                     <span className={`${styles.tag} ${styles[entry.tag.toLowerCase()]}`}>

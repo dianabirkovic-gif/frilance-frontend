@@ -266,6 +266,7 @@ export interface Dictionary {
    * and must never reach a user.
    */
   apiError: {
+    badMeetingUrl: string;
     clientCompleted: string;
     noteTooLong: string;
     dueBeforeIssue: string;
@@ -375,6 +376,7 @@ export interface Dictionary {
   socialPlatform: Record<SocialPlatform, string>;
   /** The «На сьогодні» block at the top of the Overview. */
   todayPanel: {
+    join: string;
     title: string;
     /** `{count}` things in the block. */
     countTemplate: string;
@@ -538,8 +540,10 @@ export interface Dictionary {
     reload: string;
   };
   clientPortal: {
+    meetings: { title: string; join: string };
     /** «Як працює кабінет»: shown on a client's first visit, then behind a link. */
     help: {
+      meetings: string;
       open: string;
       title: string;
       close: string;
@@ -1383,6 +1387,9 @@ export interface Dictionary {
     empty: string;
   };
   eventLedger: {
+    /** «Приєднатися»: the event's meeting link. */
+    join: string;
+    shownToClient: string;
     title: string;
     emptyMonth: string;
     prevMonth: string;
@@ -1416,6 +1423,12 @@ export interface Dictionary {
     saving: string;
     cancel: string;
     hint: string;
+    /** Where to join: a Zoom or Google Meet link. */
+    linkLabel: string;
+    linkPlaceholder: string;
+    /** «Показати клієнту»: the event in the client's cabinet and its reminder to them. */
+    showToClient: string;
+    showToClientHint: string;
   };
   /** «Фінанси» by project: one card per client for the month, and what is still unpaid. */
   financeProjects: {

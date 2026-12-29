@@ -226,3 +226,21 @@
   color: var(--danger);
   background: var(--danger-bg);
 }
+
+/* An event's «Приєднатися» link and whether the client sees it. */
+.meeting {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.meeting a {
+  color: var(--brand-500);
+  font-weight: 600;
+}
+
+.shown {
+  color: var(--text-2);
+}

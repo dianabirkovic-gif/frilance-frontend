@@ -142,6 +142,17 @@ export interface Portal {
   /** Whether this person may approve posts and send requests; missing means yes. */
   canApprove?: boolean;
   canRequest?: boolean;
+  /** «Найближчі зустрічі»: the Zoom calls and meetings the team chose to show, soonest first. */
+  meetings?: PortalMeeting[];
+}
+
+/** Mirrors PortalDtos.PortalMeetingDto. `startsAt` is an ISO instant. */
+export interface PortalMeeting {
+  id: string;
+  title: string;
+  kind: "ZOOM" | "SHOOT" | "MEETING" | "OTHER";
+  startsAt: string;
+  meetingUrl: string | null;
 }
 
 export type PortalDecision = "APPROVE" | "REQUEST_CHANGES";
@@ -152,8 +163,14 @@ export function getPortalPeople(clientId: string): Promise<PortalPerson[]> {
   return apiRequest<PortalPerson[]>(`/clients/${clientId}/portal-people`);
 }
 
-export function addPortalPerson(clientId: string, payload: PortalPersonPayload): Promise<PortalPerson> {
-  return apiRequest<PortalPerson>(`/clients/${clientId}/portal-people`, { method: "POST", body: payload });
+export function addPortalPerson(
+  clientId: string,
+  payload: PortalPersonPayload,
+): Promise<PortalPerson> {
+  return apiRequest<PortalPerson>(`/clients/${clientId}/portal-people`, {
+    method: "POST",
+    body: payload,
+  });
 }
 
 export function updatePortalPerson(
@@ -161,12 +178,17 @@ export function updatePortalPerson(
   personId: string,
   payload: PortalPersonPayload,
 ): Promise<PortalPerson> {
-  return apiRequest<PortalPerson>(`/clients/${clientId}/portal-people/${personId}`, { method: "PUT", body: payload });
+  return apiRequest<PortalPerson>(`/clients/${clientId}/portal-people/${personId}`, {
+    method: "PUT",
+    body: payload,
+  });
 }
 
 /** A new address for the same person: the old one stops working at once. */
 export function renewPortalPerson(clientId: string, personId: string): Promise<PortalPerson> {
-  return apiRequest<PortalPerson>(`/clients/${clientId}/portal-people/${personId}/renew`, { method: "POST" });
+  return apiRequest<PortalPerson>(`/clients/${clientId}/portal-people/${personId}/renew`, {
+    method: "POST",
+  });
 }
 
 export function removePortalPerson(clientId: string, personId: string): Promise<void> {
@@ -216,7 +238,9 @@ export interface PortalTelegram {
 }
 
 export function getPortalTelegram(token: string): Promise<PortalTelegram> {
-  return apiRequest<PortalTelegram>(`/portal/${encodeURIComponent(token)}/telegram`, { auth: false });
+  return apiRequest<PortalTelegram>(`/portal/${encodeURIComponent(token)}/telegram`, {
+    auth: false,
+  });
 }
 
 /** A one-time bot link (30 minutes) that ties this person's Telegram to this cabinet link. */
