@@ -413,6 +413,73 @@ export interface Dictionary {
     preview: string;
     close: string;
   };
+  /** «Аналітика» (Diana, Dec 29): content and ads for a month, side by side. */
+  analyticsPage: {
+    title: string;
+    subtitleTemplate: string;
+    prevMonth: string;
+    nextMonth: string;
+    allClients: string;
+    clientLabel: string;
+    loading: string;
+    loadError: string;
+    retry: string;
+    contentTitle: string;
+    planned: string;
+    published: string;
+    inWork: string;
+    averageRating: string;
+    noRating: string;
+    approvedFirstTime: string;
+    approvedFirstTimeTemplate: string;
+    withChanges: string;
+    notSentYet: string;
+    byFormat: string;
+    byClient: string;
+    clientColumn: string;
+    emptyContent: string;
+    adsTitle: string;
+    adsEmpty: string;
+    adsMore: string;
+    spend: string;
+    leads: string;
+    cpl: string;
+    sales: string;
+    reportButton: string;
+  };
+  /** «Звіти»: the monthly report a client gets as a PDF. */
+  reportsPage: {
+    title: string;
+    intro: string;
+    clientLabel: string;
+    pickClient: string;
+    monthLabel: string;
+    download: string;
+    preparing: string;
+    error: string;
+    nothing: string;
+    includes: string;
+    includesContent: string;
+    includesAds: string;
+    noClients: string;
+    pdf: {
+      kicker: string;
+      contentSection: string;
+      publishedSection: string;
+      adsSection: string;
+      noAds: string;
+      noPublished: string;
+      planned: string;
+      published: string;
+      approvedFirstTime: string;
+      averageRating: string;
+      date: string;
+      post: string;
+      format: string;
+      rating: string;
+      generatedTemplate: string;
+    };
+  };
   clientPortalLink: {
     title: string;
     intro: string;

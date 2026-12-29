@@ -42,7 +42,9 @@ function renderTabBar(
  * open class, not via the link's absence from the DOM.
  */
 function isOpenClass(element: Element) {
-  return element.className.split(" ").some((cls) => cls.startsWith("open") || cls.includes("_open_"));
+  return element.className
+    .split(" ")
+    .some((cls) => cls.startsWith("open") || cls.includes("_open_"));
 }
 
 describe("MobileTabBar", () => {
@@ -51,24 +53,42 @@ describe("MobileTabBar", () => {
 
     const moreButton = screen.getByRole("button", { name: uk.mobileTabBar.moreTab });
     expect(moreButton).toHaveAttribute("aria-expanded", "false");
-    expect(isOpenClass(screen.getByRole("link", { name: uk.nav.items.team })
-      .closest("div")!)).toBe(false);
+    expect(isOpenClass(screen.getByRole("link", { name: uk.nav.items.team }).closest("div")!)).toBe(
+      false,
+    );
   });
 
-  it("opens a menu with the built modules as real links and the unbuilt ones disabled", () => {
+  it("opens a menu with the modules as real links", () => {
     renderTabBar();
 
     fireEvent.click(screen.getByRole("button", { name: uk.mobileTabBar.moreTab }));
 
-    expect(screen.getByRole("button", { name: uk.mobileTabBar.moreTab })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: uk.mobileTabBar.moreTab })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
     const teamLink = screen.getByRole("link", { name: uk.nav.items.team });
     expect(teamLink).toHaveAttribute("href", "/team");
     expect(isOpenClass(teamLink.closest("div")!)).toBe(true);
     // The content plan is the mobile route reached from here rather than from
     // a pinned tab — a real link, unlike the modules that aren't built yet.
-    expect(screen.getByRole("link", { name: uk.nav.items.content })).toHaveAttribute("href", "/content");
-    expect(screen.getByRole("link", { name: uk.nav.items.target })).toHaveAttribute("href", "/target");
-    expect(screen.getByText(uk.nav.items.reports)).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("link", { name: uk.nav.items.content })).toHaveAttribute(
+      "href",
+      "/content",
+    );
+    expect(screen.getByRole("link", { name: uk.nav.items.target })).toHaveAttribute(
+      "href",
+      "/target",
+    );
+    // «Звіти» and «Аналітика» are built since Dec 29.
+    expect(screen.getByRole("link", { name: uk.nav.items.reports })).toHaveAttribute(
+      "href",
+      "/reports",
+    );
+    expect(screen.getByRole("link", { name: uk.nav.items.analytics })).toHaveAttribute(
+      "href",
+      "/analytics",
+    );
     // Фінанси is pinned after the FAB, so it is never in this menu.
     expect(screen.queryAllByRole("link", { name: uk.nav.items.finance })).toHaveLength(1);
   });
@@ -81,7 +101,10 @@ describe("MobileTabBar", () => {
   it("pins Фінанси as a real tab after the FAB", () => {
     renderTabBar();
 
-    expect(screen.getByRole("link", { name: uk.nav.items.finance })).toHaveAttribute("href", "/finance");
+    expect(screen.getByRole("link", { name: uk.nav.items.finance })).toHaveAttribute(
+      "href",
+      "/finance",
+    );
   });
 
   it("leaves out the sections the owner granted no access to", () => {
@@ -121,8 +144,12 @@ describe("MobileTabBar", () => {
     fireEvent.click(screen.getByRole("button", { name: uk.mobileTabBar.moreTab }));
     fireEvent.click(screen.getByRole("link", { name: uk.nav.items.team }));
 
-    expect(screen.getByRole("button", { name: uk.mobileTabBar.moreTab })).toHaveAttribute("aria-expanded", "false");
-    expect(isOpenClass(screen.getByRole("link", { name: uk.nav.items.team })
-      .closest("div")!)).toBe(false);
+    expect(screen.getByRole("button", { name: uk.mobileTabBar.moreTab })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    expect(isOpenClass(screen.getByRole("link", { name: uk.nav.items.team }).closest("div")!)).toBe(
+      false,
+    );
   });
 });

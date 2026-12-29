@@ -10,7 +10,7 @@ import { fromIsoDate, toIsoDate } from "../calendarDays";
  * them against. They are the design tokens' light-theme values — a printed page
  * is always white, whichever theme the app is in.
  */
-const COLOR = {
+export const COLOR = {
   brand: "#3e6549",
   ink: "#17140f",
   muted: "#6b675d",
@@ -32,16 +32,16 @@ export interface AdReportInput {
  * never the ₴ sign: the font embedded in the PDF has no glyph for it, and a
  * missing glyph prints as a box and corrupts the text that follows.
  */
-function money(amount: number, t: Dictionary): string {
+export function money(amount: number, t: Dictionary): string {
   return `${formatCount(amount)} ${t.adReport.pdf.currency}`;
 }
 
 /** A per-unit price (CPL, CPC, CPM) keeps its kopiykas; "no figure" stays a bare dash. */
-function unitMoney(amount: number | null, t: Dictionary): string {
+export function unitMoney(amount: number | null, t: Dictionary): string {
   return amount === null ? NO_FIGURE : `${formatDecimal(amount)} ${t.adReport.pdf.currency}`;
 }
 
-function formatLongDate(iso: string, t: Dictionary): string {
+export function formatLongDate(iso: string, t: Dictionary): string {
   const date = fromIsoDate(iso);
   return `${date.getDate()} ${t.calendar.monthsShort[date.getMonth()]} ${date.getFullYear()}`;
 }
@@ -73,7 +73,12 @@ export function buildInsights(analytics: Analytics, t: Dictionary): string[] {
   );
 
   if (totals.roas !== null) {
-    lines.push(interpolate(text.roasTemplate, { revenue: money(totals.revenue, t), roas: formatRoas(totals.roas) }));
+    lines.push(
+      interpolate(text.roasTemplate, {
+        revenue: money(totals.revenue, t),
+        roas: formatRoas(totals.roas),
+      }),
+    );
   }
 
   const withCpl = analytics.byCampaign.filter((row) => row.metrics.cpl !== null);
@@ -110,17 +115,23 @@ export function buildInsights(analytics: Analytics, t: Dictionary): string[] {
   return lines;
 }
 
-function tile(label: string, value: string): Content {
+export function tile(label: string, value: string): Content {
   return {
     stack: [
-      { text: label.toUpperCase(), fontSize: 7.5, bold: true, color: COLOR.muted, characterSpacing: 0.6 },
+      {
+        text: label.toUpperCase(),
+        fontSize: 7.5,
+        bold: true,
+        color: COLOR.muted,
+        characterSpacing: 0.6,
+      },
       { text: value, fontSize: 14, bold: true, margin: [0, 2, 0, 0] },
     ],
   };
 }
 
 /** Four tiles to a row, padded so the last row's table has equal cells. */
-function totalsGrid(m: Metrics, t: Dictionary): Content {
+export function totalsGrid(m: Metrics, t: Dictionary): Content {
   const tiles: Content[] = [
     tile(t.metrics.spend, money(m.spend, t)),
     tile(t.metrics.impressions, formatCount(m.impressions)),
@@ -151,27 +162,34 @@ function totalsGrid(m: Metrics, t: Dictionary): Content {
   };
 }
 
-function section(title: string): Content {
+export function section(title: string): Content {
   return { text: title, fontSize: 12, bold: true, color: COLOR.brand, margin: [0, 16, 0, 6] };
 }
 
-const TABLE_LAYOUT = {
+export const TABLE_LAYOUT = {
   hLineWidth: (i: number, node: { table: { body: unknown[] } }) =>
     i === 0 || i === node.table.body.length ? 0 : i === 1 ? 1 : 0.5,
   vLineWidth: () => 0,
   hLineColor: () => COLOR.line,
-  fillColor: (rowIndex: number) => (rowIndex === 0 ? COLOR.headFill : rowIndex % 2 === 0 ? COLOR.zebra : null),
+  fillColor: (rowIndex: number) =>
+    rowIndex === 0 ? COLOR.headFill : rowIndex % 2 === 0 ? COLOR.zebra : null,
   paddingTop: () => 5,
   paddingBottom: () => 5,
   paddingLeft: () => 6,
   paddingRight: () => 6,
 };
 
-function th(text: string, alignRight = false): Content {
-  return { text, bold: true, fontSize: 8, color: COLOR.brand, alignment: alignRight ? "right" : "left" };
+export function th(text: string, alignRight = false): Content {
+  return {
+    text,
+    bold: true,
+    fontSize: 8,
+    color: COLOR.brand,
+    alignment: alignRight ? "right" : "left",
+  };
 }
 
-function num(text: string): Content {
+export function num(text: string): Content {
   return { text, alignment: "right", fontSize: 9 };
 }
 
@@ -185,7 +203,12 @@ function num(text: string): Content {
  * Every figure is the server's (ratios come from sums there), only formatted
  * here.
  */
-export function buildAdReportPdf({ clientName, analytics, generatedAt, t }: AdReportInput): TDocumentDefinitions {
+export function buildAdReportPdf({
+  clientName,
+  analytics,
+  generatedAt,
+  t,
+}: AdReportInput): TDocumentDefinitions {
   const pdf = t.adReport.pdf;
   const insights = buildInsights(analytics, t);
 
@@ -223,14 +246,22 @@ export function buildAdReportPdf({ clientName, analytics, generatedAt, t }: AdRe
     info: { title: `${pdf.title} — ${clientName}`, author: "Vedy" },
     defaultStyle: { font: "Roboto", fontSize: 10, color: COLOR.ink, lineHeight: 1.15 },
     content: [
-      { text: pdf.title.toUpperCase(), fontSize: 9, bold: true, color: COLOR.brand, characterSpacing: 1.5 },
+      {
+        text: pdf.title.toUpperCase(),
+        fontSize: 9,
+        bold: true,
+        color: COLOR.brand,
+        characterSpacing: 1.5,
+      },
       { text: clientName, fontSize: 22, bold: true, margin: [0, 4, 0, 2] },
       {
         text: `${pdf.periodLabel}: ${formatLongDate(analytics.from, t)} — ${formatLongDate(analytics.to, t)}`,
         color: COLOR.muted,
       },
       {
-        canvas: [{ type: "line", x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 1.5, lineColor: COLOR.brand }],
+        canvas: [
+          { type: "line", x1: 0, y1: 0, x2: 515, y2: 0, lineWidth: 1.5, lineColor: COLOR.brand },
+        ],
         margin: [0, 10, 0, 4],
       },
 
@@ -312,7 +343,12 @@ export function buildAdReportPdf({ clientName, analytics, generatedAt, t }: AdRe
           fontSize: 8,
           color: COLOR.muted,
         },
-        { text: `${currentPage} / ${pageCount}`, alignment: "right", fontSize: 8, color: COLOR.muted },
+        {
+          text: `${currentPage} / ${pageCount}`,
+          alignment: "right",
+          fontSize: 8,
+          color: COLOR.muted,
+        },
       ],
       margin: [40, 18, 40, 0],
     }),

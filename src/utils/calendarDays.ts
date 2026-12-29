@@ -190,3 +190,9 @@ export function formatSentAt(instant: string, locale: string): string {
     minute: "2-digit",
   }).format(new Date(instant));
 }
+
+/** First and last day of a `YYYY-MM`, as `YYYY-MM-DD`. */
+export function monthRange(month: string): { from: string; to: string } {
+  const [year, number] = month.split("-").map(Number);
+  return { from: `${month}-01`, to: toIsoDate(new Date(year, number, 0)) };
+}

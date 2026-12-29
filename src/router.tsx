@@ -16,6 +16,8 @@ import { DashboardPage } from "./pages/DashboardPage/DashboardPage";
 import { ClientsPage } from "./pages/ClientsPage/ClientsPage";
 import { ContentPlanPage } from "./pages/ContentPlanPage/ContentPlanPage";
 import { FinancePage } from "./pages/FinancePage/FinancePage";
+import { AnalyticsPage } from "./pages/AnalyticsPage/AnalyticsPage";
+import { ReportsPage } from "./pages/ReportsPage/ReportsPage";
 import { MySalaryPage } from "./pages/MySalaryPage/MySalaryPage";
 import { PlanPage } from "./pages/PlanPage/PlanPage";
 import { TargetPage } from "./pages/TargetPage/TargetPage";
@@ -78,6 +80,22 @@ export const router = createBrowserRouter([
         element: (
           <RequireSection section="FINANCE">
             <FinancePage />
+          </RequireSection>
+        ),
+      },
+      {
+        path: "analytics",
+        element: (
+          <RequireSection section="ANALYTICS">
+            <AnalyticsPage />
+          </RequireSection>
+        ),
+      },
+      {
+        path: "reports",
+        element: (
+          <RequireSection section="ANALYTICS">
+            <ReportsPage />
           </RequireSection>
         ),
       },

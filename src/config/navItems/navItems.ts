@@ -71,8 +71,9 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { labelKey: "finance", icon: FinanceIcon, path: "/finance", section: "FINANCE" },
       { labelKey: "mySalary", icon: FinanceIcon, path: "/my-salary", memberOnly: true },
-      { labelKey: "reports", icon: ReportsIcon },
-      { labelKey: "analytics", icon: AnalyticsIcon, section: "ANALYTICS" },
+      // Diana, Dec 29: «Звіти» is the monthly client report; invoices stay in «Фінанси».
+      { labelKey: "reports", icon: ReportsIcon, path: "/reports", section: "ANALYTICS" },
+      { labelKey: "analytics", icon: AnalyticsIcon, path: "/analytics", section: "ANALYTICS" },
       { labelKey: "team", icon: TeamIcon, path: "/team", ownerOnly: true },
       // No section and no role flag: everyone has a plan (a member's is the owner's).
       { labelKey: "plan", icon: FinanceIcon, path: "/plan" },
