@@ -5,6 +5,7 @@ import {
   nextPostStatus,
   postStatusOrder,
   type Post,
+  type PostStatus,
   type UpdatePostPayload,
 } from "../../api/contentPlan";
 import {
@@ -110,12 +111,26 @@ export function ContentPlanPage() {
   const movePostMutation = useMovePost();
   const drag = usePostDrag(canEdit, (post, date) => movePostMutation.mutate({ id: post.id, date }));
 
+  // Diana, Dec 29: tap a status in the legend to see only those posts (several at once; tap again to undo).
+  const [statusFilter, setStatusFilter] = useState<ReadonlySet<PostStatus>>(() => new Set());
+  const toggleStatus = (status: PostStatus) =>
+    setStatusFilter((current) => {
+      const next = new Set(current);
+      if (next.has(status)) next.delete(status);
+      else next.add(status);
+      return next;
+    });
+  const shownPosts = useMemo(
+    () => (statusFilter.size === 0 ? posts : posts.filter((post) => statusFilter.has(post.status))),
+    [posts, statusFilter],
+  );
+
   const days = useMemo(
     () =>
       view === "week"
-        ? buildWeekDays(range.from, posts, today)
-        : buildMonthDays(month, posts, today),
-    [view, range.from, month, posts, today],
+        ? buildWeekDays(range.from, shownPosts, today)
+        : buildMonthDays(month, shownPosts, today),
+    [view, range.from, month, shownPosts, today],
   );
 
   const visiblePosts = useMemo(() => days.flatMap((day) => day.posts), [days]);
@@ -315,19 +330,34 @@ export function ContentPlanPage() {
         </div>
       )}
 
-      {/* The legend decodes the board's colour-coded cards. The list view names
-          every status in its own column, so there it is redundant — and its
-          chips are a different shape, which made the key read as a mismatch. */}
-      {view !== "list" && (
-        <div className={styles.legend} role="group" aria-label={t.contentPlanPage.legendLabel}>
-          {postStatusOrder(agencyCheck).map((status) => (
-            <span key={status} className={styles.legendItem}>
+      {/* The legend decodes the colours and is also the status filter: each
+          status is a toggle; none pressed shows every post. */}
+      <div className={styles.legend} role="group" aria-label={t.contentPlanPage.statusFilterLabel}>
+        {postStatusOrder(agencyCheck).map((status) => {
+          const on = statusFilter.has(status);
+          return (
+            <button
+              key={status}
+              type="button"
+              aria-pressed={on}
+              className={on ? `${styles.legendItem} ${styles.legendOn}` : styles.legendItem}
+              onClick={() => toggleStatus(status)}
+            >
               <span className={`${styles.legendDot} ${styles[status.toLowerCase()]}`} />
               {t.postStatusShort[status]}
-            </span>
-          ))}
-        </div>
-      )}
+            </button>
+          );
+        })}
+        {statusFilter.size > 0 && (
+          <button
+            type="button"
+            className={styles.legendClear}
+            onClick={() => setStatusFilter(new Set())}
+          >
+            {t.contentPlanPage.statusFilterClear}
+          </button>
+        )}
+      </div>
 
       <div
         className={isFetching ? `${styles.viewport} ${styles.busy}` : styles.viewport}
@@ -336,7 +366,7 @@ export function ContentPlanPage() {
         {view === "list" ? (
           <ContentPlanCalendar
             month={month}
-            posts={posts}
+            posts={shownPosts}
             canEdit={canEdit}
             showClientName={selectedClientId === null}
             onAddPost={openCreateDrawer}

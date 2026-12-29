@@ -195,6 +195,8 @@ export const uk: Dictionary = {
       list: "Список",
     },
     legendLabel: "Позначення статусів",
+    statusFilterLabel: "Показати пости зі статусом",
+    statusFilterClear: "Усі",
     clientFilterLabelTemplate: "Клієнт: {client}",
     allClients: "усі",
     deleteConfirmTitle: "Видалити публікацію?",

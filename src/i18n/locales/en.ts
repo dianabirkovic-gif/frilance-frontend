@@ -195,6 +195,8 @@ export const en: Dictionary = {
       list: "List",
     },
     legendLabel: "Status key",
+    statusFilterLabel: "Show posts with status",
+    statusFilterClear: "All",
     clientFilterLabelTemplate: "Client: {client}",
     allClients: "all",
     deleteConfirmTitle: "Delete the post?",

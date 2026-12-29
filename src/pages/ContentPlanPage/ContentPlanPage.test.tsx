@@ -84,7 +84,7 @@ function toggle(label: string) {
 /** The closed PostDrawer is still in the DOM, and its stepper repeats the
  *  status names — so legend assertions have to be scoped to the legend. */
 function legend() {
-  return screen.queryByRole("group", { name: uk.contentPlanPage.legendLabel });
+  return screen.queryByRole("group", { name: uk.contentPlanPage.statusFilterLabel });
 }
 
 /** Same reason: the drawer owns two more comboboxes, one of them labelled
@@ -143,14 +143,45 @@ describe("ContentPlanPage", () => {
       expect(within(legend()!).getByText(uk.postStatusShort.READY)).toBeInTheDocument();
     });
 
-    it("is hidden over the list view, which names every status in its own column", async () => {
+    it("filters posts by status: tap to show only those, several at once, «Усі» resets", async () => {
+      getContentPlanMock.mockImplementation((month) =>
+        Promise.resolve(
+          plan(
+            month,
+            month === "2026-08"
+              ? [
+                  post({ id: "a", title: "Чернетка поста" }),
+                  post({ id: "b", title: "Готовий пост", status: "READY" }),
+                  post({ id: "c", title: "Опублікований пост", status: "PUBLISHED" }),
+                ]
+              : [],
+          ),
+        ),
+      );
       await renderLoaded();
+      await waitFor(() => expect(screen.getAllByText("Готовий пост").length).toBeGreaterThan(0));
 
+      const ready = within(legend()!).getByRole("button", { name: uk.postStatusShort.READY });
+      fireEvent.click(ready);
+      expect(ready).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getAllByText("Готовий пост").length).toBeGreaterThan(0);
+      expect(screen.queryAllByText("Чернетка поста")).toHaveLength(0);
+      expect(screen.queryAllByText("Опублікований пост")).toHaveLength(0);
+
+      fireEvent.click(
+        within(legend()!).getByRole("button", { name: uk.postStatusShort.PUBLISHED }),
+      );
+      expect(screen.getAllByText("Опублікований пост").length).toBeGreaterThan(0);
+
+      // The list view filters the same way.
       fireEvent.click(toggle(uk.contentPlanPage.views.list));
+      expect(screen.getAllByText("Готовий пост").length).toBeGreaterThan(0);
+      expect(screen.queryAllByText("Чернетка поста")).toHaveLength(0);
 
-      expect(legend()).not.toBeInTheDocument();
-      // The table still names the status in its own column.
-      expect(screen.getAllByText(uk.postStatus.DRAFT).length).toBeGreaterThan(0);
+      fireEvent.click(
+        within(legend()!).getByRole("button", { name: uk.contentPlanPage.statusFilterClear }),
+      );
+      expect(screen.getAllByText("Чернетка поста").length).toBeGreaterThan(0);
     });
   });
 

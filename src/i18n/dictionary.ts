@@ -227,6 +227,9 @@ export interface Dictionary {
     views: Record<ContentPlanView, string>;
     /** Names the status colour key, for screen readers and tests alike. */
     legendLabel: string;
+    /** The legend as a filter: tap a status to show only those posts. */
+    statusFilterLabel: string;
+    statusFilterClear: string;
     clientFilterLabelTemplate: string;
     allClients: string;
     deleteConfirmTitle: string;
