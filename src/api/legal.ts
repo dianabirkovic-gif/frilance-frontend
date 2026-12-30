@@ -8,5 +8,5 @@ export interface LegalOwner {
 }
 
 export function getLegalOwner(): Promise<LegalOwner> {
-  return apiRequest<LegalOwner>("/api/v1/legal/owner", { auth: false });
+  return apiRequest<LegalOwner>("/legal/owner", { auth: false });
 }
