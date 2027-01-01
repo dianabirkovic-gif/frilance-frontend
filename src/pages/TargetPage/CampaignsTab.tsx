@@ -11,12 +11,23 @@ import { CampaignStatsDrawer } from "../../organisms/CampaignStatsDrawer/Campaig
 import { ConfirmationDialog } from "../../organisms/ConfirmationDialog/ConfirmationDialog";
 import { usePageFab } from "../../templates/AppShell/PageFabContext";
 import { usePageHeader } from "../../templates/AppShell/PageHeaderContext";
-import { formatCount, formatPercent, formatUnitMoney, paybackSentence } from "../../utils/adMetrics";
+import {
+  formatCount,
+  formatPercent,
+  formatUnitMoney,
+  paybackSentence,
+} from "../../utils/adMetrics";
 import { funnelPeriodText } from "./funnelPeriod";
 import { formatMoney } from "../../utils/money";
 import { ClientFilter } from "./ClientFilter";
+import { MetaSyncButton } from "./MetaSyncButton";
 import styles from "./TargetPage.module.css";
-import { useCampaigns, useCreateCampaign, useDeleteCampaign, useUpdateCampaign } from "./useTargetAds";
+import {
+  useCampaigns,
+  useCreateCampaign,
+  useDeleteCampaign,
+  useUpdateCampaign,
+} from "./useTargetAds";
 
 /**
  * The Кампанії tab: the client's ad campaigns with their all-time figures, and
@@ -43,7 +54,10 @@ export function CampaignsTab() {
   usePageHeader({
     title: t.targetPage.title,
     subtitle: data
-      ? interpolate(t.campaignsTab.subtitleTemplate, { count: data.campaigns.length, spend: formatMoney(totalSpend) })
+      ? interpolate(t.campaignsTab.subtitleTemplate, {
+          count: data.campaigns.length,
+          spend: formatMoney(totalSpend),
+        })
       : "",
   });
 
@@ -100,6 +114,7 @@ export function CampaignsTab() {
           labelTemplate={t.targetPage.clientFilterLabelTemplate}
         />
         <div className={styles.spacer} />
+        {canEdit && <MetaSyncButton />}
         {canEdit && (
           <button type="button" className={styles.newTaskBtn} onClick={openCreate}>
             <PlusIcon width={15} height={15} />
@@ -110,7 +125,10 @@ export function CampaignsTab() {
 
       {data.campaigns.length === 0 && <p className={styles.emptyBoard}>{t.campaignsTab.empty}</p>}
 
-      <ul className={isFetching ? `${styles.campaignGrid} ${styles.busy}` : styles.campaignGrid} aria-busy={isFetching}>
+      <ul
+        className={isFetching ? `${styles.campaignGrid} ${styles.busy}` : styles.campaignGrid}
+        aria-busy={isFetching}
+      >
         {data.campaigns.map((campaign) => (
           <li key={campaign.id} className={styles.campaignCard}>
             <div className={styles.chips}>
@@ -131,9 +149,17 @@ export function CampaignsTab() {
                     from: date(campaign.startDate),
                     to: date(campaign.endDate),
                   })
-                : interpolate(t.campaignsTab.periodOpenTemplate, { from: date(campaign.startDate) })}
+                : interpolate(t.campaignsTab.periodOpenTemplate, {
+                    from: date(campaign.startDate),
+                  })}
               {campaign.budget !== null && (
-                <span> · {interpolate(t.campaignsTab.budgetTemplate, { budget: formatMoney(campaign.budget) })}</span>
+                <span>
+                  {" "}
+                  ·{" "}
+                  {interpolate(t.campaignsTab.budgetTemplate, {
+                    budget: formatMoney(campaign.budget),
+                  })}
+                </span>
               )}
             </div>
 
@@ -175,7 +201,11 @@ export function CampaignsTab() {
                   >
                     {t.campaignsTab.edit}
                   </button>
-                  <button type="button" className={styles.actionBtn} onClick={() => setPendingDeletion(campaign)}>
+                  <button
+                    type="button"
+                    className={styles.actionBtn}
+                    onClick={() => setPendingDeletion(campaign)}
+                  >
                     {t.campaignsTab.delete}
                   </button>
                 </>
@@ -197,12 +227,18 @@ export function CampaignsTab() {
         />
       )}
 
-      <CampaignStatsDrawer campaignId={statsCampaignId} canEdit={canEdit} onClose={() => setStatsCampaignId(null)} />
+      <CampaignStatsDrawer
+        campaignId={statsCampaignId}
+        canEdit={canEdit}
+        onClose={() => setStatsCampaignId(null)}
+      />
 
       <ConfirmationDialog
         open={pendingDeletion !== null}
         title={t.campaignsTab.deleteConfirmTitle}
-        message={interpolate(t.campaignsTab.deleteConfirmMessageTemplate, { name: pendingDeletion?.name ?? "" })}
+        message={interpolate(t.campaignsTab.deleteConfirmMessageTemplate, {
+          name: pendingDeletion?.name ?? "",
+        })}
         isConfirming={remove.isPending}
         onConfirm={handleConfirmDeletion}
         onCancel={() => setPendingDeletion(null)}
@@ -239,16 +275,26 @@ function FunnelLine({ campaign }: { campaign: Campaign }) {
           {t.campaignsTab.funnelLabel} {found.funnel.title[locale]}
         </span>
         {campaign.funnelOutcome && (
-          <span className={`${styles.outcome} ${tone}`}>{t.funnelOutcome[campaign.funnelOutcome]}</span>
+          <span className={`${styles.outcome} ${tone}`}>
+            {t.funnelOutcome[campaign.funnelOutcome]}
+          </span>
         )}
       </div>
       {campaign.funnelOutcome && campaign.funnelFrom && campaign.funnelTo && (
-        <p className={styles.note}>{funnelPeriodText(campaign.funnelFrom, campaign.funnelTo, t, locale)}</p>
+        <p className={styles.note}>
+          {funnelPeriodText(campaign.funnelFrom, campaign.funnelTo, t, locale)}
+        </p>
       )}
       {totals && (
         <p className={styles.note}>
-          {t.metrics.spend} {formatMoney(totals.spend)} · {t.metrics.sales} {formatCount(totals.sales)}
-          {totals.costPerSale !== null && <> · {t.metrics.costPerSale} {formatUnitMoney(totals.costPerSale)}</>}
+          {t.metrics.spend} {formatMoney(totals.spend)} · {t.metrics.sales}{" "}
+          {formatCount(totals.sales)}
+          {totals.costPerSale !== null && (
+            <>
+              {" "}
+              · {t.metrics.costPerSale} {formatUnitMoney(totals.costPerSale)}
+            </>
+          )}
           <br />
           {paybackSentence(totals, t.metrics, formatMoney)}
         </p>

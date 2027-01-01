@@ -29,6 +29,7 @@ import { ClientFinanceTab } from "./ClientFinanceTab";
 import { ClientNotesTab } from "./ClientNotesTab";
 import { ClientPortalTab } from "./ClientPortalTab";
 import { ClientPlanSection } from "./ClientPlanSection";
+import { ClientMetaSection } from "./ClientMetaSection";
 import { ClientRequestsTab } from "./ClientRequestsTab";
 import styles from "./ClientsPage.module.css";
 import { useArchiveClient } from "./useArchiveClient";
@@ -335,11 +336,14 @@ export function ClientsPage() {
         }
         planSection={
           selectedClientId ? (
-            <ClientPlanSection
-              clientId={selectedClientId}
-              canManage={canManageClient}
-              canEdit={canEditClients}
-            />
+            <>
+              <ClientPlanSection
+                clientId={selectedClientId}
+                canManage={canManageClient}
+                canEdit={canEditClients}
+              />
+              {ownsTenant && <ClientMetaSection clientId={selectedClientId} />}
+            </>
           ) : undefined
         }
         initialTab={initialTab}

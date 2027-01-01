@@ -606,6 +606,22 @@ export const en: Dictionary = {
       },
     },
   },
+  clientMeta: {
+    title: "Meta",
+    hint: "Campaigns from this ad account show up in «Target» every morning. View-only access.",
+    adAccount: "Ad account",
+    instagram: "Instagram",
+    none: "Not selected",
+    save: "Save",
+    saved: "Saved",
+    error: "Couldn't save. Please try again.",
+  },
+  targetMeta: {
+    sync: "Update from Meta",
+    syncing: "Updating…",
+    done: "Updated: {campaigns} campaigns",
+    error: "Couldn't get data from Meta",
+  },
   landing: {
     forWho: "A workspace for social media managers and agencies",
     title: "Clients approve a post with one tap. Not with a voice note at 11:40 pm.",

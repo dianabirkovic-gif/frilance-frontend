@@ -566,6 +566,17 @@ export interface Dictionary {
       { title: string; hint: string }
     >;
   };
+  clientMeta: {
+    title: string;
+    hint: string;
+    adAccount: string;
+    instagram: string;
+    none: string;
+    save: string;
+    saved: string;
+    error: string;
+  };
+  targetMeta: { sync: string; syncing: string; done: string; error: string };
   landing: {
     forWho: string;
     title: string;
